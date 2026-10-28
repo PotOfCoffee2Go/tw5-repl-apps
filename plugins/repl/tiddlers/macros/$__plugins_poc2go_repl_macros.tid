@@ -1,0 +1,22 @@
+title: $:/plugins/poc2go/repl/macros
+tags: $:/tags/Global
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+\procedure repl-nav(text,tab)
+<$button class="tc-btn-invisible tc-tiddlylink" to="$:/plugins/poc2go/repl">
+<$action-setfield $tiddler="$:/state/plugin-info-52646808-$:/plugins/poc2go/repl--1781534763" text=<<tab>>/>
+<<text>>
+</$button>
+\end
+
+\procedure repl-nav-usage(text,subtiddler)
+<$button class="tc-btn-invisible tc-tiddlylink" to="$:/plugins/poc2go/repl">
+<$action-setfield $tiddler="$:/state/plugin-info-52646808-$:/plugins/poc2go/repl--1781534763" text="usage"/>
+<$action-setfield $tiddler="$:/state/repl/usage-tabs--474948070" text=<<subtiddler>>/>
+<<text>>
+</$button>
+\end

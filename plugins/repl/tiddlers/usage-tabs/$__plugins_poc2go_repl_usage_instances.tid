@@ -1,0 +1,47 @@
+title: $:/plugins/poc2go/repl/usage/instances
+caption: @@.ptg-capt instances@@
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+!!! Instances
+
+At the REPL prompt type `$` and press {tab}{tab} (tab twice). TiddlyWiki instances added to the REPL context begin with `$`.
+
+> Play around with pressing tab twice when entering text at the prompt. Is very handy for displaying available sub-functions and objects.
+```
+$nodeServer  $rt  $server  $tw
+```
+| variable | module | list functions/objects | description |h
+| $nodeServer | node:http |@@.ptg-mono $nodeServer.@@@@.ptg-key {tab}{tab}@@ |Low-level http server |
+| $rt | node:repl |@@.ptg-mono $rt.@@@@.ptg-key {tab}{tab}@@ |Current REPL instance |
+| $server | tiddlywiki:Server |@@.ptg-mono $server.@@@@.ptg-key {tab}{tab}@@ |TiddlyWiki WebServer |
+| $tw | tiddlywiki |@@.ptg-mono $tw.@@@@.ptg-key {tab}{tab}@@ |Server-side TiddlyWiki |
+
+For example - to list all tiddler titles in the server-side wiki:
+
+```
+$tw.wiki.allTitles()
+```
+Functions to add (or update) tiddler text and show a tiddler:
+```
+function $addText(title, text) {$tw.wiki.setText(title,null,null,text)}
+function $show(title) {return JSON.parse($tw.wiki.getTiddlerAsJson(title))}
+$addText('my tiddler','hello')
+$show('my tiddler')
+```
+
+Display $:/StoryList tiddler
+
+```
+$tw.wiki.getTiddler('$:/StoryList')
+// or
+$tw.wiki.getTiddler('$:/StoryList').fields
+```
+List system tiddlers using a filter:
+
+```
+$tw.wiki.filterTiddlers('[is[system]]')
+```

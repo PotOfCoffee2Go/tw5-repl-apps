@@ -1,0 +1,33 @@
+title: $:/plugins/poc2go/repl/readme
+caption: Readme
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+TW5 Plugin '''REPL''' v{{!!version}}: Node.js REPL with access to server-side TiddlyWiki
+
+See <<repl-nav license license>>
+
+[[TiddlyWiki on Node.js|https://tiddlywiki.com/static/TiddlyWiki%2520on%2520Node.js.html]], sometimes called 'server' edition, implements a HTTP server [[WebServer|https://tiddlywiki.com/static/WebServer.html]]. Thus there are two wikis, the wiki that is presented to the user via the browser, and a wiki via Node.js which is a database of tiddlers exchanged with the browser. The __handling__ of some tiddlers (for example: plugins, system, shadow, temp, and state tiddlers) differ between the two wikis. 
+
+> This plugin does not pertian to [[single-file|https://tiddlywiki.com/static/SingleFileApplication.html]] TiddlyWikis, If a [[TiddlyWiki on Node.js|https://tiddlywiki.com/static/TiddlyWiki%2520on%2520Node.js.html]] wiki is exported @@.ptg-mono 'for offline use'@@ - the plugin will remain installed but dormant without negative effects.
+
+The browser can access the TiddlyWiki @@.ptg-emph $tw@@ instance using the browser dev-tools. For example typing the statement
+`$tw.wiki.allTitles()` in the dev-tools console will display all the tiddlers in the browser wiki. This is not possible for the WebServer wiki as there is no command prompt displayed when starting the server...
+
+<pre style="background:#303030;border-radius:3px;"><span style="color:#87cefa">$ </span><span style="color:#fffffd">tiddlywiki mywiki &#45;&#45;listen port=8080 host=0.0.0.0</span>
+<span style="color:#ffff00">Serving on ~http://0.0.0.0:8080</span>
+<span style="color:#ff0000">(press ctrl-C to exit)</span>
+</pre>
+
+This plugin provides a Node.js REPL prompt which has access to the WebServer @@.ptg-emph $tw@@ instance. Handy for debugging server-side TiddlyWiki JavaScript macros.
+
+<pre style="background:#303030;border-radius:3px;"><span style="color:#87cefa">$ </span><span style="color:#fffffd">tiddlywiki mywiki &#45;&#45;listen port=8080 host=0.0.0.0</span>
+<span style="color:#ffff00">Serving on ~http://0.0.0.0:8080</span>
+<span style="color:#ff0000">(press ctrl-C to exit)</span>
+<span style="color:#00ff00">mywiki> </span><span style="color:#fffffd">_</span>
+</pre>
+
+Typing the statement `$tw.wiki.allTitles()` at the prompt displays all WebServer wiki tiddlers.

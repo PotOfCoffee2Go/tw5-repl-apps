@@ -1,0 +1,17 @@
+title: $:/plugins/poc2go/repl/styles
+caption: REPL Styles
+tags: $:/tags/Stylesheet
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+.ptg-mono { font-family:monospace; }
+.ptg-capt { font-family:monospace; }
+.ptg-emph { font-family:monospace;color:<<colour code-foreground>>; }
+.ptg-key  { font-family:monospace;color:#808080; }
+
+[data-tiddler-title*="$:/plugins/poc2go/repl"].tc-tiddler-view-frame button.tc-tab-selected {
+    font-family:monospace;font-weight:bold;
+}
