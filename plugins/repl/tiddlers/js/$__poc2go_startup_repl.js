@@ -20,7 +20,8 @@ exports.synchronous = true;
 exports.startup = function() { }
 
 if ($tw.node) {
-	const replPrompt = `${$tw.boot.wikiPath}> `; 
+	// The wiki's directory (ie: directory containing the 'tiddlers' folder)
+	const replPrompt = `${$tw.boot.wikiTiddlersPath.split('/').splice(-2, 2)[0]}> `; 
 
 	// Candy & Helpers loaded into REPL context
 	const { log, dir }     = console;

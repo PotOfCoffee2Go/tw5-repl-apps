@@ -6,11 +6,8 @@ modified: 20260724190403326
 modifier: poc2go
 type: text/vnd.tiddlywiki
 
-!!! Instances
+At the REPL prompt type `$` and press @@.ptg-key {tab}{tab}@@. TiddlyWiki instances added to the REPL context begin with a `$`. This is done to insure we do not step on any standard functions automatically loaded by the REPL.
 
-At the REPL prompt type `$` and press {tab}{tab} (tab twice). TiddlyWiki instances added to the REPL context begin with `$`.
-
-> Play around with pressing tab twice when entering text at the prompt. Is very handy for displaying available sub-functions and objects.
 ```
 $nodeServer  $rt  $server  $tw
 ```
@@ -20,12 +17,31 @@ $nodeServer  $rt  $server  $tw
 | $server | tiddlywiki:Server |@@.ptg-mono $server.@@@@.ptg-key {tab}{tab}@@ |TiddlyWiki WebServer |
 | $tw | tiddlywiki |@@.ptg-mono $tw.@@@@.ptg-key {tab}{tab}@@ |Server-side TiddlyWiki |
 
+@@.ptg-mono $tw@@ is by far the object of most interest. @@.ptg-mono $tw.@@@@.ptg-key {tab}{tab}@@ displays the root TiddlyWiki objects. Some common objects are:
+
+```
+$tw.version $tw.wiki $tw.utils $tw.boot $tw.packageInfo $tw.config
+```
+
+<hr class="ptg-hr"/>
+
 For example - to list all tiddler titles in the server-side wiki:
+
+<$macrocall $name="copy-to-clipboard-above-right" src="""$tw.wiki.allTitles()"""/>
 
 ```
 $tw.wiki.allTitles()
 ```
+
+<hr class="ptg-hr"/>
+
 Functions to add (or update) tiddler text and show a tiddler:
+
+<$macrocall $name="copy-to-clipboard-above-right" src="""function $addText(title, text) {$tw.wiki.setText(title,null,null,text)}
+function $show(title) {return JSON.parse($tw.wiki.getTiddlerAsJson(title))}
+$addText('my tiddler','hello')
+$show('my tiddler')"""/>
+
 ```
 function $addText(title, text) {$tw.wiki.setText(title,null,null,text)}
 function $show(title) {return JSON.parse($tw.wiki.getTiddlerAsJson(title))}
@@ -33,14 +49,15 @@ $addText('my tiddler','hello')
 $show('my tiddler')
 ```
 
-Display $:/StoryList tiddler
+The browser periodically polls WebServer for tiddlers that have added/changed/deleted. Eventually, 'my tiddler' will show up in the browser.
 
-```
-$tw.wiki.getTiddler('$:/StoryList')
-// or
-$tw.wiki.getTiddler('$:/StoryList').fields
-```
+> Can click the cloud icon in the sidebar and select @@border:1px solid #007bb8;.ptg-emph {{$:/plugins/tiddlywiki/tiddlyweb/syncer-actions/refresh}}@@ &nbsp;to get the tiddler.
+
+<hr class="ptg-hr"/>
+
 List system tiddlers using a filter:
+
+<$macrocall $name="copy-to-clipboard-above-right" src="""$tw.wiki.filterTiddlers('[is[system]]')"""/>
 
 ```
 $tw.wiki.filterTiddlers('[is[system]]')

@@ -3,7 +3,15 @@
   "title": "$:/plugins/poc2go/repl",
   "description": "Node.js REPL with access to server-side TiddlyWiki",
   "version": "1.2.4",
-  "keywords": ["Node.js", "REPL" "tiddlywiki", "plugin"],
+  "dependencies": {
+    "fs-extra": "^11.4.1"
+  },
+  "keywords": [
+    "Node.js",
+    "REPL",
+    "tiddlywiki",
+    "plugin"
+  ],
   "author": "PotOfCoffee2go",
   "license": "MIT"
 }

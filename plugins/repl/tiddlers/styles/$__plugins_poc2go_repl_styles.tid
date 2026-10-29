@@ -11,6 +11,8 @@ type: text/vnd.tiddlywiki
 .ptg-capt { font-family:monospace; }
 .ptg-emph { font-family:monospace;color:<<colour code-foreground>>; }
 .ptg-key  { font-family:monospace;color:#808080; }
+.ptg-details { padding:0 .5em 0 .5em;border:1px solid #007bb8;border-radius:.5em;}
+.ptg-hr { margin: 0 5% 0 5%; opacity: .4; }
 
 [data-tiddler-title*="$:/plugins/poc2go/repl"].tc-tiddler-view-frame button.tc-tab-selected {
     font-family:monospace;font-weight:bold;

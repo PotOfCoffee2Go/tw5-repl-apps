@@ -7,16 +7,16 @@ modifier: poc2go
 type: text/vnd.tiddlywiki
 
 \procedure repl-nav(text,tab)
-<$button class="tc-btn-invisible tc-tiddlylink" to="$:/plugins/poc2go/repl">
+<$button class="tc-btn-invisible tc-tiddlylink ptg-mono" to="$:/plugins/poc2go/repl">
 <$action-setfield $tiddler="$:/state/plugin-info-52646808-$:/plugins/poc2go/repl--1781534763" text=<<tab>>/>
-<<text>>
+__<<text>>__
 </$button>
 \end
 
 \procedure repl-nav-usage(text,subtiddler)
-<$button class="tc-btn-invisible tc-tiddlylink" to="$:/plugins/poc2go/repl">
+<$button class="tc-btn-invisible tc-tiddlylink ptg-mono" to="$:/plugins/poc2go/repl">
 <$action-setfield $tiddler="$:/state/plugin-info-52646808-$:/plugins/poc2go/repl--1781534763" text="usage"/>
 <$action-setfield $tiddler="$:/state/repl/usage-tabs--474948070" text=<<subtiddler>>/>
-<<text>>
+__<<text>>__
 </$button>
 \end

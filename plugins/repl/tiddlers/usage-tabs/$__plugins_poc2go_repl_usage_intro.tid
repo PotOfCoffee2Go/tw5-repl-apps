@@ -6,4 +6,6 @@ modified: 20260724190403326
 modifier: poc2go
 type: text/vnd.tiddlywiki
 
-!!! Intro
+Will make the assumption you are familar with Node.js REPL usage as there are numerious resources online describing how to use it. A <<repl-nav-usage "{tab}" $:/plugins/poc2go/repl/usage/dbltab>> writeup discusses the use of @@.ptg-key {tab}{tab}@@ to search for TiddlyWiki functions - there are a lot of them!
+
+The focus will be on using the REPL to show and update the WebServer wiki. The REPL has access to TiddlyWiki's @@.ptg-mono '$tw $nodeServer $server'@@ and to @@.ptg-mono '$rt'@@ which is the REPL instance itself. See <<repl-nav-usage instances $:/plugins/poc2go/repl/usage/instances>> tab for details.

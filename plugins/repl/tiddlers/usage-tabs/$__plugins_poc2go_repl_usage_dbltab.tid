@@ -1,16 +1,16 @@
 title: $:/plugins/poc2go/repl/usage/dbltab
-caption: @@.ptg-capt {tab} key@@
+caption: @@.ptg-capt {tab}@@
 created: 20260724175221626
 creator: poc2go
 modified: 20260724190403326
 modifier: poc2go
 type: text/vnd.tiddlywiki
 
-!!! @@.ptg-emph {tab}@@ key
+The REPL searches for defined functions and objects when the @@.ptg-key {tab}@@ key is pressed twice. This is a powerful feature, especially since TiddlyWiki has hundreds of functions and objects.
 
-The REPL searches for defined functions and objects when the `{tab}` key is pressed __twice__. This is a powerful feature, especially since TiddlyWiki has hundreds of functions and objects.
+> At an empty prompt without typing anything, press @@.ptg-key {tab}{tab}@@. That will display all modules loaded into the REPL.
 
-At the prompt enter `$tw.wiki.a` and press @@.ptg-emph {tab}@@ twice. All functions and objects which start with `$tw.wiki.a` are displayed:
+At the prompt enter `$tw.wiki.a` and press @@.ptg-emph {tab}@@ twice. This wiil have the REPL display all functions and objects which start with `$tw.wiki.a`:
 
 <pre style="background:#303030;border-radius:3px;"><span style="color:#00ff00">mywiki> </span><span style="color:#fffffd">$tw.wiki.a</span><span style="color:#808080">{tab}{tab}</span>
 <span style="color:#fffffd">$tw.wiki.addEventListener $tw.wiki.addIndexersToWiki $tw.wiki.addTiddlers</span>
@@ -22,5 +22,5 @@ At the prompt enter `$tw.wiki.a` and press @@.ptg-emph {tab}@@ twice. All functi
 <span style="color:#00ff00">mywiki> </span><span style="color:#fffffd">$tw.wiki.a</span>
 </pre>
 
-`$tw.wiki.` (note the trailing 'dot') will display @@.ptg-emph __all__@@ defined functions and objects under the @@.ptg-emph $tw.wiki@@ object.
+`$tw.wiki.` (note the trailing 'dot') will display @@.ptg-emph __all__@@ top-level functions and objects in the @@.ptg-emph $tw.wiki@@ object.
  
