@@ -70,3 +70,5 @@ List system tiddlers using a filter:
 ```
 $tw.wiki.filterTiddlers('[is[system]]')
 ```
+
+<div class="ptg-tab-nav"><<repl-nav-usage {tab} $:/plugins/poc2go/repl/usage/dbltab>></div>

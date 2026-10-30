@@ -23,4 +23,5 @@ At the prompt enter `$tw.wiki.a` and press @@.ptg-emph {tab}@@ twice. This wiil 
 </pre>
 
 `$tw.wiki.` (note the trailing 'dot') will display @@.ptg-emph __all__@@ top-level functions and objects in the @@.ptg-emph $tw.wiki@@ object.
- 
+
+<div class="ptg-tab-nav"><<repl-nav-usage intro $:/plugins/poc2go/repl/usage/intro>><span style="float:right;"><<repl-nav-usage instances $:/plugins/poc2go/repl/usage/instances>></span></div>

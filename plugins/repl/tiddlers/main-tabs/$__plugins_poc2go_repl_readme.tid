@@ -30,7 +30,7 @@ The browser can access the TiddlyWiki @@.ptg-emph $tw@@ instance using the brows
 
 > 'port' and 'host' are common parameters. The port defaults to 8080. Host default is 127.0.0.1 (local system only) - 0.0.0.0 allows other devices on the local network to access the wiki. (can depend on proper firewall settings.)
 
-Startup from now on displays:
+With the 'REPL' plugin installed, startup displays:
 
 <pre style="background:#303030;border-radius:3px;"><span style="color:#87cefa">$ </span><span style="color:#fffffd">tiddlywiki &#45;&#45;listen port=8080 host=0.0.0.0</span>
 <span style="color:#ffff00">Serving on ~http://0.0.0.0:8080</span>
