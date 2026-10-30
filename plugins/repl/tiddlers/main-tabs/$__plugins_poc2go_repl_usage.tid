@@ -8,3 +8,5 @@ list: $:/plugins/poc2go/repl/usage/intro $:/plugins/poc2go/repl/usage/dbltab $:/
 type: text/vnd.tiddlywiki
 
 <<tabs "[list[$:/plugins/poc2go/repl/usage!!list]]" "$:/plugins/poc2go/repl/usage/intro" "$:/state/repl/usage-tabs" >>
+
+<<repl-nav Prev install>> @@.ptg-mono (install)@@<span style="float:right;">@@.ptg-mono (programming)@@ <<repl-nav Next programming>></span>

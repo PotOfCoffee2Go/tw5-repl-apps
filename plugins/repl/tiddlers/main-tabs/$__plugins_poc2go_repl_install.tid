@@ -6,15 +6,23 @@ modified: 20260724190403326
 modifier: poc2go
 type: text/vnd.tiddlywiki
 
-Drag / Drop this tiddler @@.ptg-mono $:/plugins/poc2go/repl@@ into the target wiki, or alternatively can download this plugin from GitHub @@.ptg-mono https://potofcoffee2go.github.io/$__plugins_poc2go_repl.json@@ and Drag / Drop using your system's file manager. 
+Drag/drop this tiddler @@.ptg-mono $:/plugins/poc2go/repl@@ into the target wiki, or alternatively can download this plugin from GitHub @@.ptg-mono https://potofcoffee2go.github.io/$__plugins_poc2go_repl.json@@ and drag/drop using your system's file manager.
 
-To @@.ptg-emph kick-the-tires@@, create a [[TiddlyWiki on Node.js|https://tiddlywiki.com/static/TiddlyWiki%2520on%2520Node.js.html]] - 'server' edition wiki. See @@.ptg-mono [[--init|https://tiddlywiki.com/static/InitCommand.html]]@@ and @@.ptg-mono [[--listen|https://tiddlywiki.com/static/ListenCommand.html]]@@ commands ...
+In the terminal window - @@.ptg-mono change directory to the wiki's directory@@ (the one with the @@.ptg-mono tiddlers@@ folder) and start WebServer <pre style="background:#303030;border-radius:3px;"><span style="color:#fffffd">tiddlywiki &#45;&#45;listen port=8080 host=0.0.0.0</span></pre>
+
+<hr class="ptg-hr"/>
+
+If using the plugin for the first time - highly recommend to: 
+
+!!! Kick-the-tires
+
+Create a [[TiddlyWiki on Node.js|https://tiddlywiki.com/static/TiddlyWiki%2520on%2520Node.js.html]] - 'server' edition wiki. See @@.ptg-mono [[--init|https://tiddlywiki.com/static/InitCommand.html]]@@ and @@.ptg-mono [[--listen|https://tiddlywiki.com/static/ListenCommand.html]]@@ commands ...
 
  * Create a 'server' edition wiki
- * @@background:black;color:pink; &nbsp;Important!&nbsp;@@ Change directory to the wiki's directory
- ** thus the REPL working directory will be the wiki's directory
- ** not required to run - but simplifies entering relative filepaths
- * Start the TW WebServer
+ * @@background:black;color:pink;border-radius:4px; &nbsp;Important! Change directory to the wiki's directory&nbsp;@@
+ ** For the REPL to locate modules - the working directory must be the wiki's directory
+ ** @@background:black;color:pink;border-radius:4px; &nbsp;the plugin will not work properly otherwise&nbsp;@@
+ * Start the TiddlyWiki WebServer
 
 In terminal window:
 
@@ -32,7 +40,7 @@ Go to @@.ptg-mono http://localhost:8080@@.
 
  * Drag / Drop @@.ptg-mono $:/plugins/poc2go/repl@@ to import the plugin into the wiki.
 
-Back to terminal window
+Back to the terminal window
 
  * @@.ptg-key {ctrl-c}@@ to stop WebServer
  * Restart the WebServer
@@ -42,17 +50,15 @@ Back to terminal window
 ```
 tiddlywiki --listen port=8080 host=0.0.0.0
 ```
-
-Return to browser and reload the page.
-
-<hr class="ptg-hr"/>
-
 Note a REPL prompt is now displayed whenever the WebServer starts up:
 
 <pre style="background:#303030;border-radius:3px;"><span style="color:#87cefa">$ </span><span style="color:#fffffd">tiddlywiki &#45;&#45;listen port=8080 host=0.0.0.0</span>
 <span style="color:#ffff00">Serving on ~http://0.0.0.0:8080</span>
 <span style="color:#ff0000">(press ctrl-C to exit)</span>
+<span style="color:#ff00ff">Socket server on ws:&#47;&#47;127.0.0.1:9080</span>
 <span style="color:#00ff00">mywiki> </span><span style="color:#fffffd">_</span>
 </pre>
 
+Return to browser and reload the page.
 
+<<repl-nav Prev readme>>@@.ptg-mono (readme)@@ <span style="float:right;">@@.ptg-mono (usage)@@ <<repl-nav Next usage>></span>

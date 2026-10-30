@@ -14,11 +14,31 @@ Start a REPL for 'server' edition
 exports.name = "load-repl";
 exports.synchronous = true;
 
-// Nothing to do on startup - REPL is run when this JS loads
-//  (must be running for TW server hook
-//     "th-server-command-post-start" to work)
-exports.startup = function() { }
+// WebSocket that signals a change to server-side wiki
+//   and have browser wiki request a sync
+exports.startup = function() {
+	if ($tw.browser && $tw.syncer) {
+		function wsConnection() {
+			// Connect to the WebSocket server
+			const ws = new WebSocket('ws://localhost:9080');
+			// Reason for socket is to have wiki sync
+			ws.onmessage = (event) => {
+				$tw.syncer.syncFromServer();
+				console.log('ws.data:', event.data);
+			};
+			// Socket housekeeping
+			ws.onopen = () => { console.log('ws.open'); };
+			ws.onerror = (error) => { console.log('ws.error:', error); };
+			ws.onclose = () => { console.log('ws.closed'); };
+		}
+		// After a bit - startup socket connection
+		setTimeout(() => { wsConnection(); }, 1000);
+	}
+}
 
+// -------------------
+// Server-side code
+// Executes when it is loaded during TiddlyWiki boot
 if ($tw.node) {
 	// The wiki's directory (ie: directory containing the 'tiddlers' folder)
 	const replPrompt = `${$tw.boot.wikiTiddlersPath.split('/').splice(-2, 2)[0]}> `; 
@@ -29,8 +49,49 @@ if ($tw.node) {
 	const wrt = (txt) => stdout.write(txt);
 	const hue = (txt, code=214) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
 
+	const path = require('node:path');
+
+	// WebSocket server sends signal when server has updated
+	// Placeholder when socket not connected
+	function wsPlaceholder() {
+		function send() { 
+			log(hue('WebSocket: client not connected',9));
+		};
+	};
+
+	function wsServer($rt) {
+		var dependencyPath = path.resolve($tw.boot.wikiTiddlersPath, '../node_modules');
+		const WebSocket = require(path.resolve(dependencyPath, 'ws'));
+
+		// Create a WebSocket server on port 9080
+		const wss = new WebSocket.Server({ port: 9080 });
+		log(hue('Socket server on ws://127.0.0.1:9080',13));$rt.prompt();
+
+		// Connection from browser
+		wss.on('connection', (ws) => {
+			// Reference socket via REPL - $ws.send('message')
+			$rt.context.$ws = ws;
+			log(hue('Client wiki socket connected',13));$rt.prompt();
+
+			// Send a welcome message to the client (browser)
+			ws.send('Welcome from server');$rt.prompt();
+
+			// Message handler
+			//  currently unused - browser don't send messages
+			ws.on('message', (message) => {
+				log(hue(`Client wiki socket received: ${message}`,13));$rt.prompt();
+			});
+
+			// Close event handler
+			ws.on('close', () => {
+				$rt.context.$ws = wsPlaceholder;
+				log(hue('Client wiki socket disconnected',13));$rt.prompt();
+			});
+		});
+	}
+
 	// -------------------
-	// REPL for debugging
+	// REPL for interface and debugging
 	function repl(replPrompt='', colour=6) {
 		const $rt = require('node:repl').start({ 
 			prompt: '', useColors: true, ignoreUndefined: true
@@ -44,7 +105,8 @@ if ($tw.node) {
 		// The REPL context
 		function replContext($rt, $tw) {
 			var $rtc = $rt.context;
-			$rtc.$rt = $rt; $rtc.$tw = $tw; 
+			$rtc.$rt = $rt; $rtc.$tw = $tw;
+			$rtc.$ws = wsPlaceholder;
 			// Syntax candy
 			$rtc.log = log; $rtc.dir = dir;
 			$rtc.wrt = wrt; $rtc.hue = hue;
@@ -52,17 +114,19 @@ if ($tw.node) {
 
 		// Hook is invoked when TW WebServer is listening
 		// Adds TW server and nodeServer to REPL context
+		//  start the WebSocket server
 		//  and displays initial prompt
 		$tw.hooks.addHook("th-server-command-post-start", 
 			function (server, nodeServer, servername) {
 				$rt.context.$server = server; 
 				$rt.context.$nodeServer = nodeServer;
 				$tw.syncer.logger.enable = false; // stop dispatch msgs on console
-				// wait for server console output then display REPL prompt
-				setTimeout(() => { $rt.prompt(); }, 100);
+				// wait for WebServer to finish output to console
+				setTimeout(() => { wsServer($rt); $rt.prompt(); }, 100);
 		});
 	}
 
-	// Startup REPL
+	// Startup REPL and WebSocket server
 	repl(replPrompt);
-}
+
+} // if ($tw.node)

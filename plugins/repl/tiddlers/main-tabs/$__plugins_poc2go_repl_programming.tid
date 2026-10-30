@@ -7,3 +7,5 @@ modified: 20260724191736515
 type: text/vnd.tiddlywiki
 
 !!! Programming
+
+<<repl-nav Prev usage>> @@.ptg-mono (usage)@@<span style="float:right;">@@.ptg-mono (license)@@ <<repl-nav Next license>></span>

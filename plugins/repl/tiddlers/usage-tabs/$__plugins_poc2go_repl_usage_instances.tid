@@ -9,13 +9,14 @@ type: text/vnd.tiddlywiki
 At the REPL prompt type `$` and press @@.ptg-key {tab}{tab}@@. TiddlyWiki instances added to the REPL context begin with a `$`. This is done to insure we do not step on any standard functions automatically loaded by the REPL.
 
 ```
-$nodeServer  $rt  $server  $tw
+$nodeServer  $rt  $server  $tw  $ws
 ```
 | variable | module | list functions/objects | description |h
 | $nodeServer | node:http |@@.ptg-mono $nodeServer.@@@@.ptg-key {tab}{tab}@@ |Low-level http server |
 | $rt | node:repl |@@.ptg-mono $rt.@@@@.ptg-key {tab}{tab}@@ |Current REPL instance |
 | $server | tiddlywiki:Server |@@.ptg-mono $server.@@@@.ptg-key {tab}{tab}@@ |TiddlyWiki WebServer |
 | $tw | tiddlywiki |@@.ptg-mono $tw.@@@@.ptg-key {tab}{tab}@@ |Server-side TiddlyWiki |
+| $ws | websockets:ws |@@.ptg-mono $ws.@@@@.ptg-key {tab}{tab}@@ | WebSockets client socket |
 
 @@.ptg-mono $tw@@ is by far the object of most interest. @@.ptg-mono $tw.@@@@.ptg-key {tab}{tab}@@ displays the root TiddlyWiki objects. Some common objects are:
 
@@ -23,9 +24,10 @@ $nodeServer  $rt  $server  $tw
 $tw.version $tw.wiki $tw.utils $tw.boot $tw.packageInfo $tw.config
 ```
 
-<hr class="ptg-hr"/>
+!!! REPL Quickstart
+This is just a taste - see <<repl-nav programming programming>> for details.
 
-For example - to list all tiddler titles in the server-side wiki:
+For example - entering this statement at the REPL prompt will list all tiddler titles in the server-side wiki:
 
 <$macrocall $name="copy-to-clipboard-above-right" src="""$tw.wiki.allTitles()"""/>
 
@@ -35,25 +37,31 @@ $tw.wiki.allTitles()
 
 <hr class="ptg-hr"/>
 
-Functions to add (or update) tiddler text and show a tiddler:
+Can add functions to the REPL - these functions add (or update) a tiddler's text and displays a tiddler:
 
 <$macrocall $name="copy-to-clipboard-above-right" src="""function $addText(title, text) {$tw.wiki.setText(title,null,null,text)}
 function $show(title) {return JSON.parse($tw.wiki.getTiddlerAsJson(title))}
+// usage
 $addText('my tiddler','hello')
+$ws.send('sync')
 $show('my tiddler')"""/>
 
 ```
 function $addText(title, text) {$tw.wiki.setText(title,null,null,text)}
 function $show(title) {return JSON.parse($tw.wiki.getTiddlerAsJson(title))}
+// usage
 $addText('my tiddler','hello')
+$ws.send('sync')
 $show('my tiddler')
 ```
 
-The browser periodically polls WebServer for tiddlers that have added/changed/deleted. Eventually, 'my tiddler' will show up in the browser.
+The browser periodically polls WebServer for tiddlers that have added/changed/deleted. Eventually..., 'my tiddler' will show up in the browser wiki. @@.ptg-mono $ws.send('sync')@@ informs the browser to get latest changes immediately.
 
-> Can click the cloud icon in the sidebar and select @@border:1px solid #007bb8;.ptg-emph {{$:/plugins/tiddlywiki/tiddlyweb/syncer-actions/refresh}}@@ &nbsp;to get the tiddler.
+> Can click the cloud icon in the sidebar and select @@border:1px solid #007bb8;.ptg-emph {{$:/plugins/tiddlywiki/tiddlyweb/syncer-actions/refresh}}@@ &nbsp;to get the lastest changes manually.
 
 <hr class="ptg-hr"/>
+
+A common task is to use TiddlyWiki [[filters|https://tiddlywiki.com/static/Filters.html]] to get a list of tiddler titles.
 
 List system tiddlers using a filter:
 
