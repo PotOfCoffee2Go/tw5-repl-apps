@@ -61,4 +61,5 @@ Note a REPL prompt is now displayed whenever the WebServer starts up:
 
 Return to browser and reload the page.
 
-<<repl-nav Prev readme>>@@.ptg-mono (readme)@@ <span style="float:right;">@@.ptg-mono (usage)@@ <<repl-nav Next usage>></span>
+<hr class="ptg-nav-hr">
+<span class="ptg-nav">⇐( <<repl-nav readme readme>> )<span style="float:right;">( <<repl-nav usage usage>> )⇒</span></span>

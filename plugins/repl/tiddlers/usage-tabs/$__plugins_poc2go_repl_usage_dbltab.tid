@@ -6,9 +6,9 @@ modified: 20260724190403326
 modifier: poc2go
 type: text/vnd.tiddlywiki
 
-The REPL searches for defined functions and objects when the @@.ptg-key {tab}@@ key is pressed twice. This is a powerful feature, especially since TiddlyWiki has hundreds of functions and objects.
+The REPL searches for top-level functions and objects when the @@.ptg-key {tab}@@ key is pressed twice. This is a powerful feature, especially since TiddlyWiki has hundreds of functions and objects.
 
-> At an empty prompt without typing anything, press @@.ptg-key {tab}{tab}@@. That will display all modules loaded into the REPL.
+> At an empty prompt without typing anything, press @@.ptg-key {tab}{tab}@@. That will display all modules loaded into the REPL context.
 
 At the prompt enter `$tw.wiki.a` and press @@.ptg-emph {tab}@@ twice. This wiil have the REPL display all functions and objects which start with `$tw.wiki.a`:
 
@@ -24,4 +24,4 @@ At the prompt enter `$tw.wiki.a` and press @@.ptg-emph {tab}@@ twice. This wiil 
 
 `$tw.wiki.` (note the trailing 'dot') will display @@.ptg-emph __all__@@ top-level functions and objects in the @@.ptg-emph $tw.wiki@@ object.
 
-<div class="ptg-tab-nav"><<repl-nav-usage intro $:/plugins/poc2go/repl/usage/intro>><span style="float:right;"><<repl-nav-usage instances $:/plugins/poc2go/repl/usage/instances>></span></div>
+<div class="ptg-tab-nav">← <<repl-nav-usage intro $:/plugins/poc2go/repl/usage/intro>> <span style="float:right;"><<repl-nav-usage quickstart $:/plugins/poc2go/repl/usage/quickstart>> →</span></div>

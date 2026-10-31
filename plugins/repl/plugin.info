@@ -5,7 +5,7 @@
   "author": "poc2go",
   "version": "1.3.4",
   "source": "https://TBD",
-  "list": "readme install usage programming license",
+  "list": "readme install usage program license",
   "plugin-type": "plugin",
   "stability": "STABILITY_2_STABLE",
   "core-version": ">=5.0.0"

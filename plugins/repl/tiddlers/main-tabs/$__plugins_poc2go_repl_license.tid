@@ -28,4 +28,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-<<repl-nav Prev programming>> @@.ptg-mono (programming)@@<span style="float:right;">@@.ptg-mono (contents)@@ <<repl-nav Next contents>></span>
+<hr class="ptg-nav-hr">
+<span class="ptg-nav">⇐( <<repl-nav program program>> )<span style="float:right;">( <<repl-nav contents contents>> )⇒</span></span>

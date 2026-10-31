@@ -10,4 +10,4 @@ The focus will be on using the REPL to show and update the WebServer wiki. The R
 
 Will make the assumption you are familar with Node.js REPL usage as there are numerious resources online describing how to use it. The <<repl-nav-usage "usage/{tab}" $:/plugins/poc2go/repl/usage/dbltab>> and <<repl-nav-usage "usage/instances" $:/plugins/poc2go/repl/usage/instances>> writeups discuss the use of @@.ptg-key {tab}{tab}@@ to search for TiddlyWiki functions - there are a lot of them!
 
-<div class="ptg-tab-nav">&nbsp; <span style="float:right;"><<repl-nav-usage {tab} $:/plugins/poc2go/repl/usage/dbltab>></span></div>
+<div class="ptg-tab-nav"><span style="line-height:1em;">&nbsp;</span><span style="float:right;"><<repl-nav-usage {tab} $:/plugins/poc2go/repl/usage/dbltab>> →</span></div>

@@ -19,8 +19,8 @@ exports.synchronous = true;
 exports.startup = function() {
 	if ($tw.browser && $tw.syncer) {
 		function wsConnection() {
-			// Connect to the WebSocket server
-			const ws = new WebSocket('ws://localhost:9080');
+			// Connect to the WebServer's WebSocket (see 'Server-side' below)
+			const ws = new WebSocket($tw.wiki.getTiddlerText('$:/info/url/origin').replace(/^http/, 'ws'));
 			// Reason for socket is to have wiki sync
 			ws.onmessage = (event) => {
 				$tw.syncer.syncFromServer();
@@ -37,8 +37,9 @@ exports.startup = function() {
 }
 
 // -------------------
-// Server-side code
-// Executes when it is loaded during TiddlyWiki boot
+// Server-side REPL and add WebSocket to TW WebServer
+// Complements the WebSocket connection above
+// Uses 'th-server-command-post-start' hook to add WebSocket to TW WebServer
 if ($tw.node) {
 	// The wiki's directory (ie: directory containing the 'tiddlers' folder)
 	const replPrompt = `${$tw.boot.wikiTiddlersPath.split('/').splice(-2, 2)[0]}> `; 
@@ -59,19 +60,20 @@ if ($tw.node) {
 		};
 	};
 
-	function wsServer($rt) {
+	function wsServer($rt, server) {
 		var dependencyPath = path.resolve($tw.boot.wikiTiddlersPath, '../node_modules');
 		const WebSocket = require(path.resolve(dependencyPath, 'ws'));
 
-		// Create a WebSocket server on port 9080
-		const wss = new WebSocket.Server({ port: 9080 });
-		log(hue('Socket server on ws://127.0.0.1:9080',13));$rt.prompt();
+		// Create a WebSocket onto TW WebServer server 
+		const wss = new WebSocket.Server({ server });
+		log(hue(`WebSocket on ws://${server.address().address}:${server.address().port}`,13));
+		$rt.prompt();
 
 		// Connection from browser
 		wss.on('connection', (ws) => {
 			// Reference socket via REPL - $ws.send('message')
 			$rt.context.$ws = ws;
-			log(hue('Client wiki socket connected',13));$rt.prompt();
+			//log(hue('Client wiki socket connected',13));$rt.prompt();
 
 			// Send a welcome message to the client (browser)
 			ws.send('Welcome from server');$rt.prompt();
@@ -79,13 +81,13 @@ if ($tw.node) {
 			// Message handler
 			//  currently unused - browser don't send messages
 			ws.on('message', (message) => {
-				log(hue(`Client wiki socket received: ${message}`,13));$rt.prompt();
+				//log(hue(`Client wiki socket received: ${message}`,13));$rt.prompt();
 			});
 
 			// Close event handler
 			ws.on('close', () => {
 				$rt.context.$ws = wsPlaceholder;
-				log(hue('Client wiki socket disconnected',13));$rt.prompt();
+				//log(hue('Client wiki socket disconnected',13));$rt.prompt();
 			});
 		});
 	}
@@ -116,13 +118,13 @@ if ($tw.node) {
 		// Adds TW server and nodeServer to REPL context
 		//  start the WebSocket server
 		//  and displays initial prompt
-		$tw.hooks.addHook("th-server-command-post-start", 
+		$tw.hooks.addHook('th-server-command-post-start', 
 			function (server, nodeServer, servername) {
 				$rt.context.$server = server; 
 				$rt.context.$nodeServer = nodeServer;
 				$tw.syncer.logger.enable = false; // stop dispatch msgs on console
 				// wait for WebServer to finish output to console
-				setTimeout(() => { wsServer($rt); $rt.prompt(); }, 100);
+				setTimeout(() => { wsServer($rt, nodeServer); $rt.prompt(); }, 100);
 		});
 	}
 

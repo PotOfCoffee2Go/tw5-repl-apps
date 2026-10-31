@@ -20,3 +20,11 @@ __<<text>>__
 __<<text>>__
 </$button>
 \end
+
+\procedure repl-nav-program(text,subtiddler)
+<$button class="tc-btn-invisible tc-tiddlylink ptg-mono" to="$:/plugins/poc2go/repl">
+<$action-setfield $tiddler="$:/state/plugin-info-52646808-$:/plugins/poc2go/repl--1781534763" text="program"/>
+<$action-setfield $tiddler="$:/state/repl/program-tabs-1854405687" text=<<subtiddler>>/>
+__<<text>>__
+</$button>
+\end

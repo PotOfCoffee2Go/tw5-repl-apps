@@ -1,33 +1,12 @@
-title: $:/plugins/poc2go/repl/usage/instances
-caption: @@.ptg-capt instances@@
+title: $:/plugins/poc2go/repl/usage/quickstart
+caption: @@.ptg-capt quick-start@@
 created: 20260724175221626
 creator: poc2go
 modified: 20260724190403326
 modifier: poc2go
 type: text/vnd.tiddlywiki
 
-At the REPL prompt type `$` and press @@.ptg-key {tab}{tab}@@. TiddlyWiki instances added to the REPL context begin with a `$`. This is done to insure we do not step on any standard functions automatically loaded by the REPL.
-
-```
-$nodeServer  $rt  $server  $tw  $ws
-```
-| variable | module | list functions/objects | description |h
-| $nodeServer | node:http |@@.ptg-mono $nodeServer.@@@@.ptg-key {tab}{tab}@@ |Low-level http server |
-| $rt | node:repl |@@.ptg-mono $rt.@@@@.ptg-key {tab}{tab}@@ |Current REPL instance |
-| $server | tiddlywiki:Server |@@.ptg-mono $server.@@@@.ptg-key {tab}{tab}@@ |TiddlyWiki WebServer |
-| $tw | tiddlywiki |@@.ptg-mono $tw.@@@@.ptg-key {tab}{tab}@@ |Server-side TiddlyWiki |
-| $ws | websockets:ws |@@.ptg-mono $ws.@@@@.ptg-key {tab}{tab}@@ | WebSockets client socket |
-
-@@.ptg-mono $tw@@ is by far the object of most interest. @@.ptg-mono $tw.@@@@.ptg-key {tab}{tab}@@ displays the root TiddlyWiki objects. Some common objects are:
-
-```
-$tw.version $tw.wiki $tw.utils $tw.boot $tw.packageInfo $tw.config
-```
-
-!!! REPL Quickstart
-This is just a taste - see <<repl-nav programming programming>> for details.
-
-For example - entering this statement at the REPL prompt will list all tiddler titles in the server-side wiki:
+Entering this statement at the REPL prompt will list all tiddler titles in the server-side wiki:
 
 <$macrocall $name="copy-to-clipboard-above-right" src="""$tw.wiki.allTitles()"""/>
 
@@ -37,7 +16,7 @@ $tw.wiki.allTitles()
 
 <hr class="ptg-hr"/>
 
-Can add functions to the REPL - these functions add (or update) a tiddler's text and displays a tiddler:
+Can add functions to the REPL - these functions add (or update) a tiddler's text and displays a tiddler. This is just a teaser - see <<repl-nav-program program/functions $:/plugins/poc2go/repl/program/functions>> for details.
 
 <$macrocall $name="copy-to-clipboard-above-right" src="""function $addText(title, text) {$tw.wiki.setText(title,null,null,text)}
 function $show(title) {return JSON.parse($tw.wiki.getTiddlerAsJson(title))}
@@ -71,4 +50,4 @@ List system tiddlers using a filter:
 $tw.wiki.filterTiddlers('[is[system]]')
 ```
 
-<div class="ptg-tab-nav"><<repl-nav-usage {tab} $:/plugins/poc2go/repl/usage/dbltab>></div>
+<div class="ptg-tab-nav">← <<repl-nav-usage {tab} $:/plugins/poc2go/repl/usage/dbltab>></div>

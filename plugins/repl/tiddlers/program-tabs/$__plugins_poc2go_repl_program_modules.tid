@@ -1,0 +1,11 @@
+title: $:/plugins/poc2go/repl/program/modules
+caption: @@.ptg-capt modules@@
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+!!! modules
+
+<div class="ptg-tab-nav">← <<repl-nav-program functions $:/plugins/poc2go/repl/program/functions>></div>
