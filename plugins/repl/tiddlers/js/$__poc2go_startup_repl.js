@@ -18,18 +18,25 @@ exports.synchronous = true;
 //   and have browser wiki request a sync
 exports.startup = function() {
 	if ($tw.browser && $tw.syncer) {
+		var hasConnected = false;
 		function wsConnection() {
 			// Connect to the WebServer's WebSocket (see 'Server-side' below)
 			const ws = new WebSocket($tw.wiki.getTiddlerText('$:/info/url/origin').replace(/^http/, 'ws'));
 			// Reason for socket is to have wiki sync
 			ws.onmessage = (event) => {
+				hasConnected = true;
 				$tw.syncer.syncFromServer();
 				console.log('ws.data:', event.data);
 			};
 			// Socket housekeeping
 			ws.onopen = () => { console.log('ws.open'); };
 			ws.onerror = (error) => { console.log('ws.error:', error); };
-			ws.onclose = () => { console.log('ws.closed'); };
+			ws.onclose = () => {
+				if (hasConnected) { // attempt reconnect
+					setTimeout(() => { wsConnection(); }, 10000);
+				}
+				console.log('ws.closed');
+			};
 		}
 		// After a bit - startup socket connection
 		setTimeout(() => { wsConnection(); }, 1000);
@@ -41,7 +48,7 @@ exports.startup = function() {
 // Complements the WebSocket connection above
 // Uses 'th-server-command-post-start' hook to add WebSocket to TW WebServer
 if ($tw.node) {
-	// The wiki's directory (ie: directory containing the 'tiddlers' folder)
+	// The wiki's directory (ie: directory containing the 'tiddlywiki.info' file)
 	const replPrompt = `${$tw.boot.wikiTiddlersPath.split('/').splice(-2, 2)[0]}> `; 
 
 	// Candy & Helpers loaded into REPL context
@@ -52,27 +59,33 @@ if ($tw.node) {
 
 	const path = require('node:path');
 
-	// WebSocket server sends signal when server has updated
-	// Placeholder when socket not connected
-	function wsPlaceholder() {
-		function send() { 
-			log(hue('WebSocket: client not connected',9));
-		};
+	// WebSocket server sends signal when wss.broadcast(data) called
+	// Placeholder when wss broken
+	const wssPlaceholder = {
+		broadcast: () => { log(hue('WebSocket Server: Not available',9)) }
 	};
 
-	function wsServer($rt, server) {
-		var dependencyPath = path.resolve($tw.boot.wikiTiddlersPath, '../node_modules');
-		const WebSocket = require(path.resolve(dependencyPath, 'ws'));
+	function wsServer($rt, nodeServer) {
+		// Look for 'ws' library in 'TiddlyWiki on Node.js' TiddlyWikiFolder node_modules directory
+		var dependencies = path.resolve($tw.boot.wikiTiddlersPath, '../node_modules');
+		var WebSocket = null;
+		try {
+			WebSocket = require(path.resolve(dependencies, 'ws'));
+		} catch (err) {
+			log(hue(`WebSocket library not found.\nIn wiki's folder (containing the 'tiddlywiki.info' file) ->\n`,125),
+				`npm install ws --prefix './'`, hue(`\nContinuing...`,125));
+			return;
+		}
 
 		// Create a WebSocket onto TW WebServer server 
-		const wss = new WebSocket.Server({ server });
-		log(hue(`WebSocket on ws://${server.address().address}:${server.address().port}`,13));
+		const wss = new WebSocket.Server({ server: nodeServer });
+		log(hue(`WebSocket on ws://${nodeServer.address().address}:${nodeServer.address().port}`,13));
 		$rt.prompt();
 
 		// Connection from browser
 		wss.on('connection', (ws) => {
-			// Reference socket via REPL - $ws.send('message')
-			$rt.context.$ws = ws;
+			// Reference socket server via REPL - $wss.broadcast('message')
+			$rt.context.$wss = wss;
 			//log(hue('Client wiki socket connected',13));$rt.prompt();
 
 			// Send a welcome message to the client (browser)
@@ -86,10 +99,18 @@ if ($tw.node) {
 
 			// Close event handler
 			ws.on('close', () => {
-				$rt.context.$ws = wsPlaceholder;
 				//log(hue('Client wiki socket disconnected',13));$rt.prompt();
 			});
 		});
+
+		// Send to all connected clients
+		wss.broadcast = function(data) {
+			wss.clients.forEach(function each(client) {
+				if (client.readyState === wss.options.WebSocket.OPEN) {
+					client.send(data);
+				}
+			});
+		}
 	}
 
 	// -------------------
@@ -108,7 +129,7 @@ if ($tw.node) {
 		function replContext($rt, $tw) {
 			var $rtc = $rt.context;
 			$rtc.$rt = $rt; $rtc.$tw = $tw;
-			$rtc.$ws = wsPlaceholder;
+			$rtc.$wss = wssPlaceholder;
 			// Syntax candy
 			$rtc.log = log; $rtc.dir = dir;
 			$rtc.wrt = wrt; $rtc.hue = hue;
@@ -120,8 +141,8 @@ if ($tw.node) {
 		//  and displays initial prompt
 		$tw.hooks.addHook('th-server-command-post-start', 
 			function (server, nodeServer, servername) {
-				$rt.context.$server = server; 
-				$rt.context.$nodeServer = nodeServer;
+				$rt.context.$webserver = server; 
+				$rt.context.$nodeserver = nodeServer;
 				$tw.syncer.logger.enable = false; // stop dispatch msgs on console
 				// wait for WebServer to finish output to console
 				setTimeout(() => { wsServer($rt, nodeServer); $rt.prompt(); }, 100);

@@ -12,7 +12,7 @@ TW5 Plugin '''REPL''' v{{!!version}}: Node.js REPL with access to server-side Ti
 
 This plugin provides a Node.js REPL prompt which has access to the WebServer @@.ptg-emph $tw@@ <<repl-nav-usage instance $:/plugins/poc2go/repl/usage/instances>>. Handy for debugging server-side TiddlyWiki JavaScript macros.
 
-[[TiddlyWiki on Node.js|https://tiddlywiki.com/static/TiddlyWiki%2520on%2520Node.js.html]], sometimes called 'server' edition, implements a HTTP server [[WebServer|https://tiddlywiki.com/static/WebServer.html]]. Thus there are two wikis, the wiki that is presented to the user via the browser, and a wiki via Node.js which is a database of tiddlers exchanged with the browser. The __handling__ of some tiddlers (for example: plugins, system, shadow, temp, and state tiddlers) differ between the two wikis. WebServer keeps @@.ptg-mono 'standard'@@ tiddlers (don't start with @@.ptg-mono '$:/'@@) synchronized between the two wikis.
+[[TiddlyWiki on Node.js|https://tiddlywiki.com/static/TiddlyWiki%2520on%2520Node.js.html]], sometimes called 'server' edition, implements a HTTP server [[WebServer|https://tiddlywiki.com/static/WebServer.html]]. Thus there are two wikis, the wiki that is presented to the user via the browser, and a wiki maintained by WebServer written in Node.js. The __handling__ of some tiddlers (for example: plugins, system, shadow, temp, and state tiddlers) differ between the two wikis. WebServer is used to synchronize @@.ptg-mono 'standard'@@ tiddlers (don't start with @@.ptg-mono '$:/'@@) between the two wikis.
 
 <details><summary>Note...</summary>
 <div class="ptg-details">

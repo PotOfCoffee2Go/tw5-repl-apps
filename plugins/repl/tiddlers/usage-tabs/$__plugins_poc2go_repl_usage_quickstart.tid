@@ -22,7 +22,7 @@ Can add functions to the REPL - these functions add (or update) a tiddler's text
 function $show(title) {return JSON.parse($tw.wiki.getTiddlerAsJson(title))}
 // usage
 $addText('my tiddler','hello')
-$ws.send('sync')
+$wss.broadcast('sync')
 $show('my tiddler')"""/>
 
 ```
@@ -30,7 +30,7 @@ function $addText(title, text) {$tw.wiki.setText(title,null,null,text)}
 function $show(title) {return JSON.parse($tw.wiki.getTiddlerAsJson(title))}
 // usage
 $addText('my tiddler','hello')
-$ws.send('sync')
+$wss.broadcast('sync')
 $show('my tiddler')
 ```
 

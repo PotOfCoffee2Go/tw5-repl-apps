@@ -9,17 +9,17 @@ type: text/vnd.tiddlywiki
 At the REPL prompt type `$` and press @@.ptg-key {tab}{tab}@@. TiddlyWiki instances added to the REPL context begin with a `$`. This is done to insure we do not step on any standard functions automatically loaded by the REPL.
 
 ```
-$nodeServer  $rt  $server  $tw  $ws
+$nodeserver $rt $tw $webserver $wss
 ```
 
 <div style="font-family:monospace;">
 
 | variable | module | list functions/objects | description |h
-| $nodeServer | node:http |@@.ptg-mono $nodeServer.@@@@.ptg-key {tab}{tab}@@ |Low-level http server |
+| $nodeserver | node:http |@@.ptg-mono $nodeserver.@@@@.ptg-key {tab}{tab}@@ |Low-level http server |
 | $rt | node:repl |@@.ptg-mono $rt.@@@@.ptg-key {tab}{tab}@@ |Current REPL instance |
-| $server | tiddlywiki:Server |@@.ptg-mono $server.@@@@.ptg-key {tab}{tab}@@ |TiddlyWiki WebServer |
 | $tw | tiddlywiki |@@.ptg-mono $tw.@@@@.ptg-key {tab}{tab}@@ |Server-side TiddlyWiki |
-| $ws | websockets:ws |@@.ptg-mono $ws.@@@@.ptg-key {tab}{tab}@@ | WebSockets client socket |
+| $webserver | tiddlywiki:Server |@@.ptg-mono $webserver.@@@@.ptg-key {tab}{tab}@@ |TiddlyWiki WebServer |
+| $wss | websocket:Server |@@.ptg-mono $wss.@@@@.ptg-key {tab}{tab}@@ |WebSocket server |
 
 </div>
 
