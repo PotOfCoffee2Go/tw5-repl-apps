@@ -54,6 +54,9 @@ exports.run = (topic, options, sender) => {
   if (!options) { options = '(none)'; }
   if (!sender) { sender = 'GettingStarted' }
 
+  sender = JSON.parse($tw.wiki.getTiddlerAsJson(sender));
+  delete sender.text; // skinny
+
   // Send request and process response via 'callback' function below
   $tw.repl.ws.send(JSON.stringify({ route, topic, options, sender }));
 }
@@ -211,10 +214,9 @@ if ($tw.node) {
 		
 		// Send to all connected clients
 		wss.send = function(data = { topic: 'sync' }) {
-			var jsonstr = JSON.stringify(data);
 			wss.clients.forEach(function each(client) {
 				if (client.readyState === wss.options.WebSocket.OPEN) {
-					client.send(jsonstr);
+					client.send(data);
 				}
 			});
 		}

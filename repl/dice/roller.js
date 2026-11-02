@@ -8,10 +8,6 @@
 var droll = require('droll'); // https://github.com/thebinarypenguin/droll
 const dieColors = ['ivory', 'ebony', 'blue', 'red'];
 
-// Load dice setup tiddlers
-const loadTiddlers = ($tw) => require('./dice-tiddlers.json')
-  .forEach(tiddler => $tw.wiki.addTiddler(tiddler));
-
 // Dice notation
 const notation = (nbrDice) => `${nbrDice}d6`;
 
@@ -21,6 +17,7 @@ const notation = (nbrDice) => `${nbrDice}d6`;
 // Dice roll topic constructor
 // Instances - $rt is REPL runtime, $tw is server-side wiki
 function Dice($rt, $tw) {
+  this.$tw = $tw;
   this.topic = 'dice'
   this.name  = 'Dice roller';
   this.dieColorIdx = 0;
@@ -33,19 +30,17 @@ function Dice($rt, $tw) {
 
   // Initial dice tiddler
   this.clearDice();
-  $tw.wiki.addTiddler(this.diceRollTiddler());
+  $tw.wiki.addTiddler(this.diceRollTiddler({sender:{}}));
 
   // Tiddler of this file for examples
   this.srcCodeTiddler($tw);
 
   // Add as a message receiver
   $tw.repl.wss.addReceiver(this);
-  $tw.repl.wss.send(this.diceRollTiddler());
 };
 
 // 'run' - return true == processed, false == not processed 
 Dice.prototype.run = function (request) {
-  console.dir(request);
   // All the request values and reply functions
   const { route, topic, options, sender } = request;
   const { openStory, closeStory, navToTitle,
@@ -59,6 +54,9 @@ Dice.prototype.run = function (request) {
     navToTitle('Dice Table', ws);
     return true
   }
+
+  this.nbrDice = sender.nbrDice ? sender.nbrDice : this.nbrDice;
+  this.dieColorIdx = sender.dieColorIdx ? sender.dieColorIdx : this.dieColorIdx
 
   const option = options.split('-')[0];
   switch (option) {
@@ -83,7 +81,7 @@ Dice.prototype.clearDice = function () {
 Dice.prototype.clear = function (request) {
   const { writeToWiki, ws} = request;
   this.clearDice();
-  writeToWiki(this.diceRollTiddler(), ws);
+  writeToWiki(this.diceRollTiddler(request));
 }
 
 // Roll the dice
@@ -92,7 +90,7 @@ Dice.prototype.roll = function (request) {
   var drollResult = droll.roll(notation(this.nbrDice));
   if (drollResult) {
     this.lastDrollResult = drollResult;
-    writeToWiki(this.diceRollTiddler(), ws);
+    writeToWiki(this.diceRollTiddler(request), ws);
   }
 }
 
@@ -115,14 +113,14 @@ Dice.prototype.color = function (request) {
   if (opts.length === 1) {
     this.dieColorIdx++;
     this.dieColorIdx = this.dieColorIdx >= dieColors.length ? 0 : this.dieColorIdx;
-    writeToWiki(this.diceRollTiddler(), ws);
+    writeToWiki(this.diceRollTiddler(request), ws);
     return;
   }
   const colorName = opts[1];
   const idx = dieColors.indexOf(colorName);
   if (idx > -1) {
     this.dieColorIdx = idx;
-    writeToWiki(this.diceRollTiddler(), ws);
+    writeToWiki(this.diceRollTiddler(request), ws);
   }
 }
 
@@ -172,18 +170,18 @@ const sourceCode = (self) => `
 `;
 
 
-Dice.prototype.diceRollTiddler = function () {
+Dice.prototype.diceRollTiddler = function (request) {
   const drollResult = this.lastDrollResult;
   var diceImages = '';
   drollResult.rolls.forEach(pip => { diceImages += dieImage(pip, this.dieColorIdx) });
   return {
-    title: 'Dice Table',
+    title: request.sender.title ? request.sender.title : 'Dice Table',
     rolls: drollResult.toString(),
     total: drollResult.total,
     nbrDice: this.nbrDice,
     minDice: this.minDice,
     maxDice: this.maxDice,
-    colorIdx: this.dieColorIdx,
+    dieColorIdx: this.dieColorIdx,
     color: dieColors[this.dieColorIdx],
     text: `<style>
 .flex-container {
