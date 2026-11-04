@@ -15,30 +15,28 @@ var dice = new Dice($rt, $tw)
 var droll = require('droll'); // https://github.com/thebinarypenguin/droll
 const dieColors = ['ivory', 'ebony', 'blue', 'green', 'redpip', 'red', 'yellow'];
 
-// Dice notation
+// Dice notation - six sided die
 const notation = (nbrDice) => `${nbrDice}d6`;
 
-// Dice roll topic constructor
+// --------------------------------------
+// Dice roll
 // Instances - $rt is REPL runtime, $tw is server-side wiki
 function Dice($rt, $tw) {
+  // Add as a WebSocket message receiver - calls run(request)
+  $tw.repl.wss.addReceiver(this);
+  
+  // Tiddler of this file - for docs and examples
+  this.srcCodeTiddler($tw);
   this.topic = 'dice'; this.name  = 'Dice roller';
   this.nbrDice = 2;    this.dieColorIdx = 0;
   this.minDice = 1;    this.maxDice = 20;
 
-  // Init Dice
-  this.lastDrollResult = droll.roll(notation(this.nbrDice));
-
-  // Initial dice tiddler
-  this.clearDice();
-  $tw.wiki.addTiddler(this.diceRollTiddler({sender:{}}));
-
-  // Tiddler of this file for examples
-  this.srcCodeTiddler($tw);
-
-  // Add as a message receiver
-  $tw.repl.wss.addReceiver(this);
+  // Initial dice
+  this.clearDiceRoll();
 };
 
+// --------------------------------------
+// Entry point - receive WebSocket request
 // 'run' - return true == processed, false == not processed 
 Dice.prototype.run = function (request) {
   // ALL! the request values and reply functions
@@ -76,18 +74,22 @@ Dice.prototype.run = function (request) {
   }
 }
 
-Dice.prototype.clearDice = function () {
-  this.lastDrollResult.rolls =  Array.from('0'.repeat(this.nbrDice));
-  this.lastDrollResult.total = 0;
+// --------------------------------------
+// Functions that update to dice states
+
+// Initialize the dice to zero (blank) and total === 0
+Dice.prototype.clearDiceRoll = function () {
+  this.lastDrollResult = {
+    rolls    : Array(this.nbrDice).fill(0),
+    modifier : 0,
+    total    : 0,
+  }
 }
 
-// -------------------
-// Options
-
-// Hide the dice and total
+// Send initialized dice to client
 Dice.prototype.clear = function (request) {
   const { writeToWiki } = request;
-  this.clearDice();
+  this.clearDiceRoll();
   writeToWiki(this.diceRollTiddler(request));
 }
 
@@ -101,12 +103,14 @@ Dice.prototype.roll = function (request) {
   }
 }
 
+// Increase number of dice rolled
 Dice.prototype.incNbrDice = function (request) {
   if (this.nbrDice === this.maxDice) { return; }
   this.nbrDice++;
   this.clear(request);
 }
 
+// Decrease number of dice rolled
 Dice.prototype.decNbrDice = function (request) {
   if (this.nbrDice === this.minDice) { return; }
   this.nbrDice--;
@@ -123,6 +127,7 @@ Dice.prototype.color = function (request) {
     writeToWiki(this.diceRollTiddler(request));
     return;
   }
+  // Select by color name
   const colorName = opts[1];
   const idx = dieColors.indexOf(colorName);
   if (idx > -1) {
@@ -131,8 +136,10 @@ Dice.prototype.color = function (request) {
   }
 }
 
-// -------------------
-// Construct 'Dice roll' tiddler
+// --------------------------------------
+// Tiddlers that present the Dice Table
+
+// 'Dice button bar' tiddler
 const diceButtons = (nbrDice, colorIdx) => `
 <$button actions=<<websocket dice 'clear'>> > clear </$button>&nbsp;
 <$button actions=<<websocket dice 'dec'>> > - </$button>
@@ -163,13 +170,25 @@ const diceButtons = (nbrDice, colorIdx) => `
   </$button>&nbsp;
 `;
 
+// Markup of the dice roll total
 const diceTotal = (drollResult) => `@@font-size:1.5em; &nbsp;=&nbsp;${drollResult.total}@@`;
 
+// Markup of die image
 const dieImage = (pip, colorIdx) => `  <$button actions=<<websocket dice 'roll'>> class="tc-btn-invisible">
     <$image source="/files/dice/${dieColors[colorIdx]}/${pip}.png" width="64"/>
   </$button>
 `;
 
+// Create tiddler of this source code
+Dice.prototype.srcCodeTiddler = function ($tw) {
+  try {
+    $tw.wiki.addTiddler({ title: this.constructor.name + ' code', 
+      text:'```js\n' + require('node:fs').readFileSync(__filename) + '\n```\n' 
+    });
+  } catch (e) {}
+}
+
+// Source code displayed under the dice
 const sourceCode = (self) => `
 <details><summary>Source Code</summary>
 
@@ -187,7 +206,7 @@ const sourceCode = (self) => `
 </details>
 `;
 
-
+// Main tiddler displaying the button bar and dice
 Dice.prototype.diceRollTiddler = function (request) {
   const drollResult = this.lastDrollResult;
   var diceImages = '';
@@ -234,15 +253,6 @@ ${drollResult.total === 0 ? '' : diceTotal(drollResult)}
 ${sourceCode(this)}
 
 ` };  // return {
-}
-
-// Tiddler of current source code
-Dice.prototype.srcCodeTiddler = function ($tw) {
-  try {
-    $tw.wiki.addTiddler({ title: this.constructor.name + ' code', 
-      text:'```js\n' + require('node:fs').readFileSync(__filename) + '\n```\n' 
-    });
-  } catch (e) {}
 }
 
 exports.Dice = Dice;
