@@ -25,11 +25,11 @@ if ($tw.browser) {
 // Macros to send request to server
 //  <<${route} topic options>>
 $tw.wiki.addTiddler({
-  title: `$:/temp/poc2go/default/server/macro`,
-  tags: '$:/tags/Macro',
-  text: `\\define ${route}(topic:"" options:"") ` +
-  `<$macrocall $name=${route}-io ` +
-  ` topic='$topic$' options='$options$' sender="$(currentTiddler)$" />`
+	title: `$:/temp/poc2go/default/server/macro`,
+	tags: '$:/tags/Macro',
+	text: `\\define ${route}(topic:"" options:"") ` +
+	`<$macrocall $name=${route}-io ` +
+	` topic='$topic$' options='$options$' sender="$(currentTiddler)$" />`
 });
 
 
@@ -44,21 +44,21 @@ $tw.wiki.addTiddler({
 exports.name = `${route}-io`; 
 exports.after = ['startup'];
 exports.params = [
-  {name: 'topic'},   // topic the server is to process
-  {name: 'options'}, // options for this topic - if any
-  {name: 'sender'},  // Tiddler title sending request - currentTiddler
+	{name: 'topic'},   // topic the server is to process
+	{name: 'options'}, // options for this topic - if any
+	{name: 'sender'},  // Tiddler title sending request - currentTiddler
 ];
 exports.run = (topic, options, sender) => {
-  // Check request values
-  if (!topic)  { topic = 'default'; }
-  if (!options) { options = '(none)'; }
-  if (!sender) { sender = 'GettingStarted' }
+	// Check request values
+	if (!topic)  { topic = 'default'; }
+	if (!options) { options = '(none)'; }
+	if (!sender) { sender = 'GettingStarted' }
 
-  sender = JSON.parse($tw.wiki.getTiddlerAsJson(sender));
-  delete sender.text; // skinny
+	sender = JSON.parse($tw.wiki.getTiddlerAsJson(sender));
+	delete sender.text; // skinny
 
-  // Send request and process response via 'callback' function below
-  $tw.repl.ws.send(JSON.stringify({ route, topic, options, sender }));
+	// Send request and process response via 'callback' function below
+	$tw.repl.ws.send(JSON.stringify({ route, topic, options, sender }));
 }
 
 // WebSocket
@@ -74,10 +74,10 @@ function wsData(jsonstr) {
 	}
 
 	// Update wiki
-	if (wsCmd.tiddler)    { $tw.wiki.addTiddler(new $tw.Tiddler(wsCmd.tiddler)); }
-	if (wsCmd.navToTitle) { story.navigateTiddler(wsCmd.navToTitle /*, fromTitle*/); }
-	if (wsCmd.openStory)  { story.addToStory(wsCmd.openStory /*,fromTitle,options*/); }
-	if (wsCmd.closeStory) {
+	if (wsCmd.writeToWiki) { $tw.wiki.addTiddler(new $tw.Tiddler(wsCmd.writeToWiki)); }
+	if (wsCmd.navToTitle)  { story.navigateTiddler(wsCmd.navToTitle /*, fromTitle*/); }
+	if (wsCmd.openStory)   { story.addToStory(wsCmd.openStory /*,fromTitle,options*/); }
+	if (wsCmd.closeStory)  {
 		let storyList = story.getStoryList();
 		var t = storyList.indexOf(wsCmd.closeStory);
 		while (t !== -1) {
@@ -90,16 +90,20 @@ function wsData(jsonstr) {
 
 function wsConnection() {
 	if (hasConnected) { console.log('ws.reconnecting') };
+
 	// Connect to the WebServer's WebSocket (see 'Server-side' below)
-	const ws = new WebSocket($tw.wiki.getTiddlerText('$:/info/url/origin').replace(/^http/, 'ws'));
+	const ws = new WebSocket(getWsUrl());
 	$tw.repl = { ws };
 	// Reason for socket is to exchange info with REPL
 	ws.onmessage = (event) => {
 		hasConnected = true;
-		$tw.syncer.syncFromServer();
-		wsData(event.data);
 		console.log('ws.data:', event.data);
-	};
+		if ($tw.syncer && /^sync/.test(event.data)) {
+			$tw.syncer.syncFromServer();
+		} else {
+			wsData(event.data);
+		}
+	}
 	// Socket housekeeping
 	ws.onopen = () => { console.log('ws.open'); }
 	ws.onerror = (error) => { console.log('ws.error:', error); }
@@ -115,17 +119,51 @@ function wsConnection() {
 // After a bit - startup socket connection
 setTimeout(() => { wsConnection(); }, 1000);
 
+const manualWsUrl = {
+	title: '$:/poc2go/repl/ws/url',
+	type: 'text/vnd.tiddlywiki',
+	wsUrl: '',
+	currentWsUrl: 'ws:&#47;&#47;rpi5:8085',
+	text: 'Manual override current REPL WebSocket URL: ' +
+		'@@font-family:monospace; &nbsp;{{$:/poc2go/repl/ws/url!!currentWsUrl}}@@\n' +
+		'\n' +
+		'WebSocket URL: @@font-family:monospace; <$edit-text tiddler="$:/poc2go/repl/ws/url" \n' +
+		'field="wsUrl" size="30"/>@@\n' +
+		'\n' +
+		"> Normally left blank for 'TiddlyWiki on Node.js'\n" +
+		'\n' +
+		'Examples:\n' +
+		'\n' +
+		'|local system |ws:&#47;&#47;localhost:8080|\n' +
+		'|local network IP|ws:&#47;&#47;192.168.1.100:8080|\n' +
+		'|local hostname|ws:&#47;&#47;upstairs:8080|\n' +
+		'|internet domain|wss:&#47;&#47;myhostsite.com|\n',
+}
+
+function getWsUrl() {
+	const defaultWsUrl = $tw.wiki.getTiddlerText('$:/info/url/origin').replace(/^http/, 'ws');
+	var wsUrlTiddler = JSON.parse($tw.wiki.getTiddlerAsJson('$:/poc2go/repl/ws/url'));
+	// Create tiddler '$:/poc2go/repl/ws/url'
+	if (!'text' in wsUrlTiddler) { $tw.wiki.addTiddler(new $tw.Tiddler(manualWsUrl)); }
+	// Use wsUrl from the tiddler
+	if (wsUrlTiddler.wsUrl) {
+		$tw.wiki.setText('$:/poc2go/repl/ws/url', 'currentWsUrl', null, wsUrlTiddler.wsUrl.replace('//', '&#47;&#47;'));
+		return wsUrlTiddler.wsUrl
+	}
+	// Use default
+	$tw.wiki.setText('$:/poc2go/repl/ws/url', 'currentWsUrl', null, defaultWsUrl.replace('//', '&#47;&#47;'));
+	return defaultWsUrl;
+}
+
 })(); // (function() {
 
 } // if ($tw.browser) {
 
 
-// -------------------
-// Server-side REPL and add WebSocket to TW WebServer
+// --------------------------------------
+// Server-side WebSocket to TW WebServer
 // Uses 'th-server-command-post-start' hook to add WebSocket to TW WebServer
 if ($tw.node) {
-	// The wiki's directory (ie: directory containing the 'tiddlywiki.info' file)
-	const replPrompt = `${$tw.boot.wikiTiddlersPath.split('/').splice(-2, 2)[0]}> `; 
 
 	// Candy & Helpers loaded into REPL context
 	const { log, dir }     = console;
@@ -135,16 +173,23 @@ if ($tw.node) {
 
 	const path = require('node:path');
 
-	// Functions to send replies to client wiki
-	const replies = {
-		openStory : (title,  ws = $tw.repl.wss) => { ws.send(JSON.stringify({openStory:  title})); },
-		closeStory: (title,  ws = $tw.repl.wss) => { ws.send(JSON.stringify({closeStory: title})); },
-		navToTitle: (title,  ws = $tw.repl.wss) => { ws.send(JSON.stringify({navToTitle: title})); },
-		writeToWiki:(tiddler,ws = $tw.repl.wss) => { ws.send(JSON.stringify({tiddler: tiddler}));  },
-		writeFilter:(filter, ws = $tw.repl.wss) => {
-			var tiddlers = JSON.parse($tw.wiki.getTiddlersAsJson(filter));
-			tiddlers.forEach(tiddler => ws.send(JSON.stringify({tiddler: tiddler})));
-		}
+	// Functions that perform actions on client wiki
+	// Passed to modules loaded into REPL as 'receivers' - run({ request, replyFunctions, ws }) 
+	function replies(wss, ws) {
+		return {
+			wss, ws,
+			openStory : (title) => { ws.send(JSON.stringify({openStory:  title})); },
+			closeStory: (title) => { ws.send(JSON.stringify({closeStory: title})); },
+			navToTitle: (title) => { ws.send(JSON.stringify({navToTitle: title})); },
+
+			writeToWiki:(tiddler) => { ws.send(JSON.stringify({writeToWiki: tiddler}));  },
+/*
+			writeFilter:(filter) => {
+				var tiddlers = JSON.parse($tw.wiki.getTiddlersAsJson(filter));
+				tiddlers.forEach(tiddler => ws.send(JSON.stringify({tiddler: tiddler})));
+			},
+*/
+		};
 	};
 
 	// Placeholder when wss has not started or broken
@@ -185,12 +230,12 @@ if ($tw.node) {
 				var request = JSON.parse(message);
 				try {
 					receiverList.forEach(receiver => {
-						receiver.run({ ...request, ...replies, ws });
+						receiver.run({ ...request, ...replies(wss, ws) });
 					});
 				} catch (err) {
 					log(hue(`Receiver error: ${err}`));
 				}
-				log(hue(`Client wiki socket received: ${message}`,13));$rt.prompt();
+				// log(hue(`Client wiki socket received: ${message}`,13));$rt.prompt();
 			});
 
 			// Close event handler
@@ -222,8 +267,12 @@ if ($tw.node) {
 		}
 	}
 
-	// -------------------
+	// --------------------------------------
 	// REPL for interface and debugging
+
+	// The TiddlyWikiFolder (ie: directory containing the 'tiddlywiki.info' file)
+	const replPrompt = `${$tw.boot.wikiTiddlersPath.split('/').splice(-2, 2)[0]}> `; 
+
 	function repl(replPrompt='', colour=6) {
 		const $rt = require('node:repl').start({ 
 			prompt: '', useColors: true, ignoreUndefined: true

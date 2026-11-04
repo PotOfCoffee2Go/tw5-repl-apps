@@ -1,0 +1,12 @@
+{
+  "title": "$:/plugins/poc2go/repl/dice",
+  "name": "Dice",
+  "description": "Dice roll game for tw5-repl",
+  "author": "poc2go",
+  "version": "1.0.0",
+  "source": "https://TBD",
+  "list": "readme install usage program license",
+  "plugin-type": "plugin",
+  "stability": "STABILITY_1_EXPERIMENTAL",
+  "core-version": ">=5.0.0"
+}
