@@ -1,5 +1,5 @@
 /*\
-title: $:/poc2go/repl/roller.js
+title: $:/poc2go/repl/dice/roller.js
 type: application/javascript
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
@@ -19,50 +19,69 @@ const dieColors = ['ivory', 'ebony', 'blue', 'green', 'redpip', 'red', 'yellow']
 const notation = (nbrDice) => `${nbrDice}d6`;
 
 // --------------------------------------
-// Dice roll
-// Instances - $rt is REPL runtime, $tw is server-side wiki
+// Dice module - $rt is REPL runtime, $tw is server-side wiki
 function Dice($rt, $tw) {
-  // Add as a WebSocket message receiver - calls run(request)
-  $tw.repl.wss.addReceiver(this);
-  
-  // Tiddler of this file - for docs and examples
-  this.srcCodeTiddler($tw);
-  this.topic = 'dice'; this.name  = 'Dice roller';
+  // If module needs access to REPL runtime or TiddlyWiki
+  //  (the Dice module does not)
+  // this.$rt = $rt;   this.$tw = $tw;
+
+  // Initial state of the dice 'table'
+  this.topic = 'dice'; this.name  = 'Dice Table';
   this.nbrDice = 2;    this.dieColorIdx = 0;
   this.minDice = 1;    this.maxDice = 20;
 
-  // Initial dice
+  // Initialize dice
   this.clearDiceRoll();
+
+  // Register this module as a WebSocket message receiver
+  //  (REPL framework calls 'run(request)' defined below)
+  $tw.repl.wss.addReceiver(this);
+  
+  // Create a tiddler of this source file - for docs and examples
+  this.srcCodeTiddler($tw);
 };
 
 // --------------------------------------
 // Entry point - receive WebSocket request
-// 'run' - return true == processed, false == not processed 
+// 'run(request)' - return true == processed, false == not processed 
 Dice.prototype.run = function (request) {
-  // ALL! the request values and reply functions
-  // Request values
-  const { route, topic, options, sender } = request;
-  // Reply using these functions (can send multiple times)
-  const { openStory, closeStory, navToTitle,
-          writeToWiki, writeFilter } = request;
-  // Socket to the client (socket server is at $tw.repl.wss)
+  // Example of all request values and reply functions
+  // Request values - strings
+  const { route, topic, options } = request;
+  // Request value - JS object of requesting tiddler's fields
+  const { sender } = request;
+
+  // Functions to reply to client's request (can call multiple times)
+  // Reply functions taking a tiddler title
+  const { openStory, closeStory, navToTitle, deleteTitle } = request;
+  // Write to client's wiki given a JS object of tiddler fields
+  const { writeToWiki } = request;
+  
+  // Rarely used - low-level WebSocket instance
+  // Socket to the client (WebSocket Server is at $tw.repl.wss)
   const { ws } = request;
+
+  // -------------------
+  // Process request
 
   // Request is not for us
   if (topic !== this.topic) { return false; }
 
-  // No options - show docs tiddler
+  // No options
   if (!options || options === '(none)') {
-    navToTitle('Dice Table');
-    return true
+    this.clear(request);      // Init dice and send to client wiki
+    navToTitle(sender.title); // Navigate to tiddler just sent
+    return true;
   }
 
-  this.dieColorIdx = sender.dieColorIdx ? parseInt(sender.dieColorIdx,10) : this.dieColorIdx
-  this.nbrDice = sender.nbrDice ? parseInt(sender.nbrDice,10) : this.nbrDice;
-  this.minDice = sender.minDice ? parseInt(sender.minDice,10) : this.minDice;;
-  this.maxDice = sender.maxDice ? parseInt(sender.maxDice,10) : this.maxDice;;
+  // Update 'this' state with fields from tiddler sending request
+  this.dieColorIdx = sender.dieColorIdx ? parseInt(sender.dieColorIdx, 10) : this.dieColorIdx
+  this.nbrDice = sender.nbrDice ? parseInt(sender.nbrDice, 10) : this.nbrDice;
+  this.minDice = sender.minDice ? parseInt(sender.minDice, 10) : this.minDice;;
+  this.maxDice = sender.maxDice ? parseInt(sender.maxDice, 10) : this.maxDice;;
   try { this.lastDrollResult = JSON.parse(sender.lastResult); } catch (e) { }
 
+  // Route the request for processing
   const option = options.split('-')[0];
   switch (option) {
     case 'clear': this.clear(request);      return true;
@@ -75,7 +94,7 @@ Dice.prototype.run = function (request) {
 }
 
 // --------------------------------------
-// Functions that update to dice states
+// Functions that update dice states
 
 // Initialize the dice to zero (blank) and total === 0
 Dice.prototype.clearDiceRoll = function () {
@@ -103,21 +122,21 @@ Dice.prototype.roll = function (request) {
   }
 }
 
-// Increase number of dice rolled
+// Increase number of dice to roll
 Dice.prototype.incNbrDice = function (request) {
   if (this.nbrDice === this.maxDice) { return; }
   this.nbrDice++;
   this.clear(request);
 }
 
-// Decrease number of dice rolled
+// Decrease number of dice to roll
 Dice.prototype.decNbrDice = function (request) {
   if (this.nbrDice === this.minDice) { return; }
   this.nbrDice--;
   this.clear(request);
 }
 
-// Rotate thru die colors
+// Rotate thru die colors or select by color name
 Dice.prototype.color = function (request) {
   const { options, writeToWiki } = request;
   const opts = options.split('-');
@@ -137,7 +156,7 @@ Dice.prototype.color = function (request) {
 }
 
 // --------------------------------------
-// Tiddlers that present the Dice Table
+// The Dice Table tiddlers
 
 // 'Dice button bar' tiddler
 const diceButtons = (nbrDice, colorIdx) => `
@@ -179,6 +198,59 @@ const dieImage = (pip, colorIdx) => `  <$button actions=<<websocket dice 'roll'>
   </$button>
 `;
 
+// Create/update main tiddler displaying the button bar and dice
+Dice.prototype.diceRollTiddler = function (request) {
+  const drollResult = this.lastDrollResult;
+  var diceImages = '';
+  drollResult.rolls.forEach(pip => { diceImages += dieImage(pip, this.dieColorIdx) });
+  return {
+    title: request.sender.title ? request.sender.title : 'Dice Table',
+    lastResult: JSON.stringify(drollResult),
+    total: drollResult.total,
+    nbrDice: this.nbrDice,
+    minDice: this.minDice,
+    maxDice: this.maxDice,
+    dieColorIdx: this.dieColorIdx,
+    color: dieColors[this.dieColorIdx],
+    text: `<style>
+.flex-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hljs-tag, .hljs-tag .hljs-attr, .hljs-tag .hljs-name {
+    color: #87afff;
+}
+</style>
+
+{{$:/poc2go/repl/ws/key}}
+
+Press a die for a new roll or use the buttons.
+
+${diceButtons(this.nbrDice, this.dieColorIdx)}
+
+<div class="flex-container" style="height:70px;">
+${diceImages}
+${drollResult.total === 0 ? '' : diceTotal(drollResult)}
+</div>
+
+<details><summary>Button bar wikitext</summary>
+
+<div>
+
+` +
+'```html' + diceButtons(this.nbrDice, this.dieColorIdx) + '```\n\n' +
+`
+</div>
+</details>
+
+${sourceCode(this)}
+
+` };  // return {
+}
+// --------------------------------------
+
+// --------------------------------------
 // Create tiddler of this source code
 Dice.prototype.srcCodeTiddler = function ($tw) {
   try {
@@ -205,54 +277,6 @@ const sourceCode = (self) => `
 </div>
 </details>
 `;
-
-// Main tiddler displaying the button bar and dice
-Dice.prototype.diceRollTiddler = function (request) {
-  const drollResult = this.lastDrollResult;
-  var diceImages = '';
-  drollResult.rolls.forEach(pip => { diceImages += dieImage(pip, this.dieColorIdx) });
-  return {
-    title: request.sender.title ? request.sender.title : 'Dice Table',
-    lastResult: JSON.stringify(drollResult),
-    total: drollResult.total,
-    nbrDice: this.nbrDice,
-    minDice: this.minDice,
-    maxDice: this.maxDice,
-    dieColorIdx: this.dieColorIdx,
-    color: dieColors[this.dieColorIdx],
-    text: `<style>
-.flex-container {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.hljs-tag, .hljs-tag .hljs-attr, .hljs-tag .hljs-name {
-    color: #87afff;
-}
-</style>
-
-Press a die for a new roll or use the buttons.
-
-${diceButtons(this.nbrDice, this.dieColorIdx)}
-
-<div class="flex-container" style="height:70px;">
-${diceImages}
-${drollResult.total === 0 ? '' : diceTotal(drollResult)}
-</div>
-
-<details><summary>Button bar wikitext</summary>
-
-<div>
-
-` +
-'```html' + diceButtons(this.nbrDice, this.dieColorIdx) + '```\n\n' +
-`
-</div>
-</details>
-
-${sourceCode(this)}
-
-` };  // return {
-}
+// --------------------------------------
 
 exports.Dice = Dice;
