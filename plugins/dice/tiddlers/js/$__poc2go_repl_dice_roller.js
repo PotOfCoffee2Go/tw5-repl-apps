@@ -4,14 +4,19 @@ type: application/javascript
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
-Die images are in ./files/dice/{color}/{number}.png
+Die images are server-side in ./files/dice/{color}/{number}.png
+They are also in the '$:/plugins/poc2go/repl/dieimages' TW plugin
+* Is recommended to install the 'dieimages' plugin
+* Depending on browser cache - the network latency can be noticable to get images
+* 'dieimages' plugin is required for single-file wikis (since no server ;)
 
-At REPL prompt
+To start Dice roller - at REPL prompt (curently automated):
 const { Dice } = require($tw.repl.folder + '/plugins/dice/tiddlers/js/roller.js');
 var dice = new Dice($rt, $tw)
-
 \*/
 "use strict";
+
+// Dice roll library
 var droll = require('droll'); // https://github.com/thebinarypenguin/droll
 const dieColors = ['ivory', 'ebony', 'blue', 'green', 'redpip', 'red', 'yellow'];
 
@@ -21,44 +26,39 @@ const notation = (nbrDice) => `${nbrDice}d6`;
 // --------------------------------------
 // Dice module - $rt is REPL runtime, $tw is server-side wiki
 function Dice($rt, $tw) {
-  // If module needs access to REPL runtime or TiddlyWiki
-  //  (the Dice module does not)
+  // If module needs access to REPL runtime and/or TiddlyWiki 
+  //  (the Dice module is self-contained and does not)
   // this.$rt = $rt;   this.$tw = $tw;
 
-  // Initial state of the dice 'table'
-  this.topic = 'dice'; this.name  = 'Dice Table';
-  this.nbrDice = 2;    this.dieColorIdx = 0;
-  this.minDice = 1;    this.maxDice = 20;
-
-  // Initialize dice
-  this.clearDiceRoll();
+  // Initialize
+  this.reset();
 
   // Register this module as a WebSocket message receiver
-  //  (REPL framework calls 'run(request)' defined below)
+  //  REPL framework calls 'run(request)' - defined below
   $tw.repl.wss.addReceiver(this);
-  
-  // Create a tiddler of this source file - for docs and examples
-  this.srcCodeTiddler($tw);
 };
 
 // --------------------------------------
 // Entry point - receive WebSocket request
 // 'run(request)' - return true == processed, false == not processed 
 Dice.prototype.run = function (request) {
-  // Example of all request values and reply functions
+  // Example of ALL request values and reply functions
   // Request values - strings
   const { route, topic, options } = request;
+
   // Request value - JS object of requesting tiddler's fields
   const { sender } = request;
 
   // Functions to reply to client's request (can call multiple times)
   // Reply functions taking a tiddler title
   const { openStory, closeStory, navToTitle, deleteTitle } = request;
+
   // Write to client's wiki given a JS object of tiddler fields
   const { writeToWiki } = request;
   
-  // Rarely used - low-level WebSocket instance
-  // Socket to the client (WebSocket Server is at $tw.repl.wss)
+  // Rarely used - low-level client WebSocket instance
+  // Socket connection to the client
+  //  (Note: the WebSocket Server is at $tw.repl.wss)
   const { ws } = request;
 
   // -------------------
@@ -84,6 +84,7 @@ Dice.prototype.run = function (request) {
   // Route the request for processing
   const option = options.split('-')[0];
   switch (option) {
+    case 'reset': this.reset(request);      return true;
     case 'clear': this.clear(request);      return true;
     case 'roll':  this.roll(request);       return true;
     case 'inc':   this.incNbrDice(request); return true;
@@ -102,6 +103,19 @@ Dice.prototype.clearDiceRoll = function () {
     rolls    : Array(this.nbrDice).fill(0),
     modifier : 0,
     total    : 0,
+  }
+}
+
+// Reset dice 
+Dice.prototype.reset = function (request) {
+  // Initial state of the dice 'table'
+  this.topic = 'dice'; this.name  = 'Dice Table';
+  this.nbrDice = 2;    this.dieColorIdx = 0;
+  this.minDice = 1;    this.maxDice = 20;
+  this.clearDiceRoll();
+  if (request) {
+    const { writeToWiki } = request;
+    writeToWiki(this.diceRollTiddler(request));
   }
 }
 
@@ -140,6 +154,7 @@ Dice.prototype.decNbrDice = function (request) {
 Dice.prototype.color = function (request) {
   const { options, writeToWiki } = request;
   const opts = options.split('-');
+  // Select next color in list of colors
   if (opts.length === 1) {
     this.dieColorIdx++;
     this.dieColorIdx = this.dieColorIdx >= dieColors.length ? 0 : this.dieColorIdx;
@@ -160,12 +175,14 @@ Dice.prototype.color = function (request) {
 
 // 'Dice button bar' tiddler
 const diceButtons = (nbrDice, colorIdx) => `
+<$button actions=<<websocket dice 'roll'>> > roll </$button>&nbsp;
 <$button actions=<<websocket dice 'clear'>> > clear </$button>&nbsp;
 <$button actions=<<websocket dice 'dec'>> > - </$button>
 <span style="margin: 0 .5em 0 .5em;"> ${nbrDice} </span>
 <$button actions=<<websocket dice 'inc'>> > + </$button>&nbsp;
-<$button actions=<<websocket dice 'roll'>> > roll </$button>&nbsp;
 <$button actions=<<websocket dice 'color'>> > color </$button>&nbsp;
+
+<div  style="margin: 0 0 0 .5em;">
   <$button actions=<<websocket dice 'color-ivory'>> class="tc-btn-invisible">
     <$image source="/files/dice/ivory/${colorIdx === 0 ? '1.png' : '0.png'}" width="24"/>
   </$button>&nbsp;
@@ -187,6 +204,7 @@ const diceButtons = (nbrDice, colorIdx) => `
   <$button actions=<<websocket dice 'color-yellow'>> class="tc-btn-invisible">
     <$image source="/files/dice/yellow/${colorIdx === 6 ? '1.png' : '0.png'}" width="24"/>
   </$button>&nbsp;
+</div>
 `;
 
 // Markup of the dice roll total
@@ -198,7 +216,7 @@ const dieImage = (pip, colorIdx) => `  <$button actions=<<websocket dice 'roll'>
   </$button>
 `;
 
-// Create/update main tiddler displaying the button bar and dice
+// Generate main tiddler (dice table) displaying the button bar and dice
 Dice.prototype.diceRollTiddler = function (request) {
   const drollResult = this.lastDrollResult;
   var diceImages = '';
@@ -225,7 +243,7 @@ Dice.prototype.diceRollTiddler = function (request) {
 
 {{$:/poc2go/repl/ws/key}}
 
-Press a die for a new roll or use the buttons.
+Press a die for a new roll or use the 'roll' button.
 
 ${diceButtons(this.nbrDice, this.dieColorIdx)}
 
@@ -234,49 +252,15 @@ ${diceImages}
 ${drollResult.total === 0 ? '' : diceTotal(drollResult)}
 </div>
 
-<details><summary>Button bar wikitext</summary>
+<$button actions=<<websocket dice 'reset'>> > reset </$button>&nbsp;
 
-<div>
+To install into any TiddlyWiki (single file or edition)<br/>
+Drag/drop, import, save, restart - these three plugins:
 
-` +
-'```html' + diceButtons(this.nbrDice, this.dieColorIdx) + '```\n\n' +
-`
-</div>
-</details>
-
-${sourceCode(this)}
-
-` };  // return {
+ * [[REPL|$:/plugins/poc2go/repl]]<br/>
+ * [[Die Images|$:/plugins/poc2go/repl/dieimages]]
+` };
 }
-// --------------------------------------
-
-// --------------------------------------
-// Create tiddler of this source code
-Dice.prototype.srcCodeTiddler = function ($tw) {
-  try {
-    $tw.wiki.addTiddler({ title: this.constructor.name + ' code', 
-      text:'```js\n' + require('node:fs').readFileSync(__filename) + '\n```\n' 
-    });
-  } catch (e) {}
-}
-
-// Source code displayed under the dice
-const sourceCode = (self) => `
-<details><summary>Source Code</summary>
-
-[[${self.constructor.name + ' code'}]]
-
-<div style="float:right;">
-<$macrocall $name="copy-to-clipboard" src={{${self.constructor.name + ' code'}}}/>
-</div>
-
-<div style="clear:both;height:25em; overflow-y:scroll;">
-
-{{${self.constructor.name + ' code'}}}
-
-</div>
-</details>
-`;
 // --------------------------------------
 
 exports.Dice = Dice;

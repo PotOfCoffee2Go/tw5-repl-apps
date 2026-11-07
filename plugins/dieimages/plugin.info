@@ -1,0 +1,12 @@
+{
+  "title": "$:/plugins/poc2go/repl/dieimages",
+  "name": "Die Images",
+  "description": "Dice images for Dice tw5-repl",
+  "author": "poc2go",
+  "version": "1.0.0",
+  "source": "https://TBD",
+  "list": "readme install license",
+  "plugin-type": "plugin",
+  "stability": "STABILITY_2_STABLE",
+  "core-version": ">=5.0.0"
+}
