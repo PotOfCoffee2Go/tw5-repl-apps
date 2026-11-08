@@ -84,6 +84,7 @@ if ($tw.browser) {
 
 // --------------------------------------
 // Server-side REPL communicates with client side TiddlyWiki
+//  Loaded if running 'TiddlyWiki on Node.js'
 if ($tw.node) {
 	// Startup REPL (which also starts up it's WebSocket server)
 	require('$:/poc2go/library/repl.js').repl();

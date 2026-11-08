@@ -1,3 +1,4 @@
+// modify and use in REPL via .load
 function install(package) {
   var lines = '';
   var params = ['install', '--prefix', `./`]

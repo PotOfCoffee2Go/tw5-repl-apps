@@ -1,5 +1,5 @@
 {
-  "title": "$:/plugins/poc2go/repl/dieimages",
+  "title": "$:/plugins/poc2go/dieimages",
   "name": "Die Images",
   "description": "Dice images for Dice tw5-repl",
   "author": "poc2go",

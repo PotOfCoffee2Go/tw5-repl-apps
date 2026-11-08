@@ -1,6 +1,5 @@
 /*\
-title: $:/poc2go/repl/dice/roller.js
-type: application/javascript
+title: dice.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
@@ -11,7 +10,7 @@ They are also in the '$:/plugins/poc2go/repl/dieimages' TW plugin
 * 'dieimages' plugin is required for single-file wikis (since no server ;)
 
 To start Dice roller - at REPL prompt (curently automated):
-const { Dice } = require($tw.repl.folder + '/plugins/dice/tiddlers/js/roller.js');
+const { Dice } = require($tw.repl.folder + '/repl/apps/dice.js');
 var dice = new Dice($rt, $tw)
 \*/
 "use strict";
@@ -26,19 +25,20 @@ const notation = (nbrDice) => `${nbrDice}d6`;
 // --------------------------------------
 // Dice module - $rt is REPL runtime, $tw is server-side wiki
 function Dice($rt, $tw) {
-  // If module needs access to REPL runtime and/or TiddlyWiki 
-  //  (the Dice module is self-contained and does not)
-  // this.$rt = $rt;   this.$tw = $tw;
+  this.$rt = $rt; this.$tw = $tw;
 
   // Initialize
   this.reset();
 
   // Register this module as a WebSocket message receiver
-  //  REPL framework calls 'run(request)' - defined below
+  //  REPL framework calls 'start, stop, run' - defined below
   $tw.repl.wss.addReceiver(this);
 };
 
 // --------------------------------------
+Dice.prototype.start = function ($rt, $tw) { }
+Dice.prototype.stop  = function ($rt, $tw) { }
+
 // Entry point - receive WebSocket request
 // 'run(request)' - return true == processed, false == not processed 
 Dice.prototype.run = function (request) {
@@ -77,9 +77,10 @@ Dice.prototype.run = function (request) {
   // Update 'this' state with fields from tiddler sending request
   this.dieColorIdx = sender.dieColorIdx ? parseInt(sender.dieColorIdx, 10) : this.dieColorIdx
   this.nbrDice = sender.nbrDice ? parseInt(sender.nbrDice, 10) : this.nbrDice;
-  this.minDice = sender.minDice ? parseInt(sender.minDice, 10) : this.minDice;;
-  this.maxDice = sender.maxDice ? parseInt(sender.maxDice, 10) : this.maxDice;;
-  try { this.lastDrollResult = JSON.parse(sender.lastResult); } catch (e) { }
+  this.minDice = sender.minDice ? parseInt(sender.minDice, 10) : this.minDice;
+  this.maxDice = sender.maxDice ? parseInt(sender.maxDice, 10) : this.maxDice;
+  try { this.lastDrollResult = JSON.parse(sender.lastResult); }
+    catch (e) { this.clearDiceRoll(); }
 
   // Route the request for processing
   const option = options.split('-')[0];
@@ -216,6 +217,20 @@ const dieImage = (pip, colorIdx) => `  <$button actions=<<websocket dice 'roll'>
   </$button>
 `;
 
+const installHelp = (request) => {
+  if (request.options === 'reset') {
+    return `
+To install into any TiddlyWiki (single file or edition)<br/>
+Drag/drop, import, save, restart - these two plugins and Dice Table tiddler:
+
+ * [[WebSocket |$:/plugins/poc2go/websocket]] $:/plugins/poc2go/websocket<br/>
+ * [[Die Images|$:/plugins/poc2go/dieimages]] $:/plugins/poc2go/dieimages
+ * [[Dice Table]]
+`;
+  }
+  return '';
+}
+
 // Generate main tiddler (dice table) displaying the button bar and dice
 Dice.prototype.diceRollTiddler = function (request) {
   const drollResult = this.lastDrollResult;
@@ -230,6 +245,8 @@ Dice.prototype.diceRollTiddler = function (request) {
     maxDice: this.maxDice,
     dieColorIdx: this.dieColorIdx,
     color: dieColors[this.dieColorIdx],
+    created: this.$tw.utils.stringifyDate(new Date()),
+    modified: this.$tw.utils.stringifyDate(new Date()),
     text: `<style>
 .flex-container {
   display: flex;
@@ -254,11 +271,8 @@ ${drollResult.total === 0 ? '' : diceTotal(drollResult)}
 
 <$button actions=<<websocket dice 'reset'>> > reset </$button>&nbsp;
 
-To install into any TiddlyWiki (single file or edition)<br/>
-Drag/drop, import, save, restart - these three plugins:
+${installHelp(request)}
 
- * [[REPL|$:/plugins/poc2go/repl]]<br/>
- * [[Die Images|$:/plugins/poc2go/repl/dieimages]]
 ` };
 }
 // --------------------------------------

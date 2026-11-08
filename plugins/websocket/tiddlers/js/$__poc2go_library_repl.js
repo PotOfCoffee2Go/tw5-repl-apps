@@ -54,9 +54,7 @@ function repl() {
 			//  load REPL application modules
 			setTimeout(() => {
 				wssServer($rt, nodeServer);
-				const diceModule = '/plugins/dice/tiddlers/js/$__poc2go_repl_dice_roller.js';
-				$rt.write(`const { Dice } = require($tw.repl.folder + '${diceModule}');\n`); $rt.prompt();
-				$rt.write(`var dice = new Dice($rt, $tw)\n`); $rt.prompt();
+				require($tw.repl.folder + '/repl/apps/startup.js').startApps($rt);
 			}, 100);
 	});
 }
