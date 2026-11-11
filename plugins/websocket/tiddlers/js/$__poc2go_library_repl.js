@@ -33,8 +33,8 @@ function repl() {
 	function replContext($rt, $tw) {
 		// Add REPL references to tiddlyWiki
 		var wss = wssPlaceholder;
-		var twfolder = $tw.boot.wikiTiddlersPath.split('/'); twfolder.pop();
-		$tw.repl = { rt:$rt, wss, folder: twfolder.join('/') };
+		var twFolder = $tw.boot.wikiTiddlersPath.split('/'); twFolder.pop();
+		$tw.repl = { rt:$rt, wss, twFolder: twFolder.join('/') };
 		// Add references to REPL context
 		var $rtc = $rt.context;
 		$rtc.$rt = $rt; $rtc.$tw = $tw;
@@ -54,7 +54,7 @@ function repl() {
 			//  load REPL application modules
 			setTimeout(() => {
 				wssServer($rt, nodeServer);
-				require($tw.repl.folder + '/repl/apps/startup.js').startApps($rt);
+				require($tw.repl.twFolder + '/repl/apps/startup.js').startApps($rt, $tw);
 			}, 100);
 	});
 }

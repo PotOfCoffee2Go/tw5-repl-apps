@@ -14,6 +14,8 @@ const { Dice } = require($tw.repl.folder + '/repl/apps/dice.js');
 var dice = new Dice($rt, $tw)
 \*/
 "use strict";
+// Global
+var $rt, $tw;
 
 // Dice roll library
 var droll = require('droll'); // https://github.com/thebinarypenguin/droll
@@ -24,8 +26,8 @@ const notation = (nbrDice) => `${nbrDice}d6`;
 
 // --------------------------------------
 // Dice module - $rt is REPL runtime, $tw is server-side wiki
-function Dice($rt, $tw) {
-  this.$rt = $rt; this.$tw = $tw;
+function Dice(_$rt, _$tw) {
+  $rt = _$rt; $tw = _$tw;
 
   // Initialize
   this.reset();
@@ -245,8 +247,8 @@ Dice.prototype.diceRollTiddler = function (request) {
     maxDice: this.maxDice,
     dieColorIdx: this.dieColorIdx,
     color: dieColors[this.dieColorIdx],
-    created: this.$tw.utils.stringifyDate(new Date()),
-    modified: this.$tw.utils.stringifyDate(new Date()),
+    created: $tw.utils.stringifyDate(new Date()),
+    modified: $tw.utils.stringifyDate(new Date()),
     text: `<style>
 .flex-container {
   display: flex;

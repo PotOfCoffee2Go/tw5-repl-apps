@@ -10,6 +10,7 @@ license: MIT
 
 // --------------------------------------
 // WebSocket Client
+const RETRY_TIMER = 5000; // Millisec retry after failed connection
 var hasConnected = false;
 const story = new $tw.Story();
 
@@ -72,7 +73,7 @@ function wsConnection() {
 		console.log('ws.closed');
 		$tw.repl.ws = null;
 		if (hasConnected) { // attempt reconnect
-			setTimeout(() => { wsConnection(); }, 10000);
+			setTimeout(() => { wsConnection(); }, RETRY_TIMER);
 		}
 	}
 }
@@ -84,10 +85,33 @@ function wsData(jsonstr) {
 		console.log(`wsData error: ${e}`); return;
 	}
 
-	// Update client wiki
-	if (wsRepy.writeToWiki) { $tw.wiki.addTiddler(new $tw.Tiddler(wsRepy.writeToWiki)); }
-	if (wsRepy.navToTitle)  { story.navigateTiddler(wsRepy.navToTitle /*, fromTitle*/); }
-	if (wsRepy.openStory)   { story.addToStory(wsRepy.openStory /*,fromTitle,options*/); }
+	// Add/Update tiddler on client wiki
+	if (wsRepy.writeToWiki) {
+		if (!Array.isArray(wsRepy.writeToWiki)) { wsRepy.writeToWiki = [wsRepy.writeToWiki]; }
+		$tw.wiki.addTiddlers(wsRepy.writeToWiki);
+	}
+
+	// Only add tiddler to client wiki if it doesn't already exist
+	if (wsRepy.addToWiki) {
+		if (!Array.isArray(wsRepy.addToWiki)) { wsRepy.addToWiki = [wsRepy.addToWiki]; }
+		for (var t=0; t<wsRepy.addToWiki.length; t++) {
+			if (!$tw.wiki.tiddlerExists(wsRepy.addToWiki[t].title)) {
+				$tw.wiki.addTiddler(wsRepy.addToWiki[t]);
+			}
+		}
+	}
+
+	// Delete tiddler title(s) from client wiki
+	if (wsRepy.deleteTitles) {
+		if (!Array.isArray(wsRepy.deleteTitles)) { wsRepy.deleteTitles = [wsRepy.deleteTitles]; }
+		for (var t=0; t<wsRepy.deleteTitles.length; t++) {
+			$tw.wiki.deleteTiddler(wsRepy.deleteTitles[t].title);
+		}
+	}
+
+// Navigate, open, close tiddler title on story river
+	if (wsRepy.navToTitle)  { story.navigateTiddler(wsRepy.navToTitle); }
+	if (wsRepy.openStory)   { story.addToStory(wsRepy.openStory); }
 	if (wsRepy.closeStory)  {
 		let storyList = story.getStoryList();
 		var t = storyList.indexOf(wsRepy.closeStory);

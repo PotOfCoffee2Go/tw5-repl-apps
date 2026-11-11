@@ -21,11 +21,13 @@ const hue = (txt, code=214) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
 //  to track WebSocket connections
 function replies(ws, encrypt) {
   return {
-    openStory : (title)   => { ws.send(encrypt({openStory:   title})); },
-    closeStory: (title)   => { ws.send(encrypt({closeStory:  title})); },
-    navToTitle: (title)   => { ws.send(encrypt({navToTitle:  title})); },
-    deleteTitle:(title)   => { ws.send(encrypt({deleteTitle: title})); },
-    writeToWiki:(tiddler) => { ws.send(encrypt({writeToWiki: tiddler})); },
+    ws,
+    openStory :  (title)   => { ws.send(encrypt({openStory:    title})); },
+    closeStory:  (title)   => { ws.send(encrypt({closeStory:   title})); },
+    navToTitle:  (title)   => { ws.send(encrypt({navToTitle:   title})); },
+    deleteTitles:(titles)  => { ws.send(encrypt({deleteTitles: titles})); },
+    writeToWiki: (tiddler) => { ws.send(encrypt({writeToWiki:  tiddler})); },
+    addToWiki:   (tiddler) => { ws.send(encrypt({addToWiki:    tiddler})); },
   };
 };
 
@@ -87,6 +89,11 @@ function wssServer($rt, nodeServer) {
     // Send a welcome message to the client (browser)
     ws.send('Welcome from server');
 
+    var request = { topic: 'connection' };
+    receiverList.forEach(receiver => {
+      if (receiver.connection) { receiver.connection({ ...request, ...replies(ws, encrypt) }) };
+    });
+
     // Handler calls all message receivers run() function
     ws.on('message', (message) => {
       try {
@@ -98,16 +105,20 @@ function wssServer($rt, nodeServer) {
         }
         var request = JSON.parse(decrypted);
         receiverList.forEach(receiver => {
-          receiver.run({ ...request, ...replies(ws, encrypt) });
+          if (receiver.run) { receiver.run({ ...request, ...replies(ws, encrypt) }) };
         });
       } catch (err) {
-        log(hue(`Processing ws msg error: ${err}`)); $rt.prompt();
+        log(hue(`receiver run(...) error: ${err}`)); $rt.prompt();
       }
       // log(hue(`Client wiki socket received: ${message}`,13)); $rt.prompt();
     });
 
     // Close event handler
     ws.on('close', () => {
+      var request = { topic: 'close' };
+      receiverList.forEach(receiver => {
+        if (receiver.close) { receiver.close({ ...request, ...replies(ws, encrypt) }) };
+      });
       //log(hue('Client wiki socket disconnected',13)); $rt.prompt();
     });
   });
@@ -117,10 +128,8 @@ function wssServer($rt, nodeServer) {
   // Register/unRegister receiver
   wss.addReceiver = function(receiver) {
     receiverList.push(receiver);
-    if (receiver.start) { receiver.start($rt, $tw); };
   }
   wss.removeReceiver = function(receiver) {
-    if (receiver.stop) { receiver.stop($rt, $tw); };
     var r = receiverList.indexOf(receiver);
     while(r !== -1) {
       receiverList.splice(t,1);
