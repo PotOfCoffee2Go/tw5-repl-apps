@@ -2,7 +2,7 @@
   "name": "REPL",
   "title": "$:/plugins/poc2go/repl",
   "description": "Node.js REPL with access to server-side TiddlyWiki",
-  "version": "1.3.4",
+  "version": "1.3.7",
   "dependencies": {
     "droll": "^0.2.1",
     "fs-extra": "^11.4.1",

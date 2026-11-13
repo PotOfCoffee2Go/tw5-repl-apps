@@ -29,6 +29,11 @@ function wskeyUpdate() {
 	});
 }
 
+function showClose() {
+	return $tw.wiki.setText('$:/temp/repl/netstat/SideBarSegment', null, null, 
+		$tw.wiki.getTiddlerText('$:/temp/repl/netstat/SideBarSegment')
+			.replace('!!check', '!!circlecross'));
+}
 // Establish client WebSocket connection
 function wsConnection() {
 	if (hasConnected) { console.log('ws.reconnecting') };
@@ -71,6 +76,7 @@ function wsConnection() {
 	ws.onerror = (error) => { console.log('ws.error:', error); }
 	ws.onclose = () => {
 		console.log('ws.closed');
+		showClose();
 		$tw.repl.ws = null;
 		if (hasConnected) { // attempt reconnect
 			setTimeout(() => { wsConnection(); }, RETRY_TIMER);
@@ -105,7 +111,7 @@ function wsData(jsonstr) {
 	if (wsRepy.deleteTitles) {
 		if (!Array.isArray(wsRepy.deleteTitles)) { wsRepy.deleteTitles = [wsRepy.deleteTitles]; }
 		for (var t=0; t<wsRepy.deleteTitles.length; t++) {
-			$tw.wiki.deleteTiddler(wsRepy.deleteTitles[t].title);
+			$tw.wiki.deleteTiddler(wsRepy.deleteTitles[t]);
 		}
 	}
 

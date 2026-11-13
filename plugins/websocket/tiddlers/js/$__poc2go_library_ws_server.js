@@ -16,9 +16,10 @@ const { log } = console;
 const hue = (txt, code=214) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
 
 // Functions that perform actions on client wiki are
-//  executed with the client's socket and encrytion predefined
+//  executed with the client's socket and encrytion instances
 // Thus modules loaded into REPL as 'receivers' do not have
-//  to track WebSocket connections
+//  to keep track of WebSocket connection instances
+// These functions are passed to the REPL App 'message()' function
 function replies(ws, encrypt) {
   return {
     ws,
@@ -38,7 +39,10 @@ const wssPlaceholder = {
 
 // WebSocket server handler
 function wssServer($rt, nodeServer) {
-  // Return true if dirPath './node_modules/ws' found
+  // --------------------------------------
+  // Locate the WebSocket (ws) library
+  
+  // Is './node_modules/ws' found in this dirPath?
   const isWsLib = (dirPath) => fs.existsSync(dirPath) && fs.statSync(dirPath).isDirectory()
     && fs.existsSync(path.resolve(dirPath, './node_modules/ws'));
 
@@ -55,7 +59,7 @@ function wssServer($rt, nodeServer) {
     }
   }
 
-  // Get 'ws' module - if not found exit with npm command to install it
+  // Get 'ws' module - if not found exit displaying the npm command to install it
   var WebSocket;
   try {
     WebSocket = require(path.resolve(dependencies, 'ws'));
@@ -64,6 +68,9 @@ function wssServer($rt, nodeServer) {
     log(`npm install ws --prefix '${$tw.repl.folder}'`);
     process.exit(-1);
   }
+
+  // --------------------------------------
+  // Encryption
 
   // Set encryption key to default unless provided on command line
   // 'wskey' custom param https://tiddlywiki.com/static/NamedCommandParameters.html
@@ -75,11 +82,22 @@ function wssServer($rt, nodeServer) {
   const encrypt = (reply) => $tw.crypto.encrypt(JSON.stringify(reply),
     $rt.context.$webserver.get('wskey'));
 
-  // Create a WebSocket riding on TW WebServer's HTTP connection
+  // --------------------------------------
+  // WebSocket Server (wss)
+
+  // Create a WebSocket riding on TW WebServer's base HTTP connection (nodeserver)
   const wss = new WebSocket.Server({ server: nodeServer });
   // Reference socket server via REPL - to broadcast use - $tw.repl.wss.send('message')
   $tw.repl.wss = wss;
-  log(hue(`WebSocket on ws://${nodeServer.address().address}:${nodeServer.address().port}`,13));
+
+  // Display what is happening
+  // For pretty output (async stuff going on)
+  //  - displaying this info here - upon WebSocket startup
+  log(hue(`WebSocket Serving on ws://${nodeServer.address().address}:${nodeServer.address().port}`,13));
+  log(hue(`Assign REPL access to instances:`,104));
+  log(hue(' $rt (REPLServer), $tw (Server-side TiddlyWiki),',104));
+  log(hue(' $nodeserver (WebSocket server), $webserver (TW WebServer)',104));
+  log(hue(`Loading server Node.js applications to REPL context:`,2));
   $rt.prompt();
 
   // Connected from browser - any type of wiki works - file://, content://, http(s)://, etc 
@@ -89,12 +107,12 @@ function wssServer($rt, nodeServer) {
     // Send a welcome message to the client (browser)
     ws.send('Welcome from server');
 
-    var request = { topic: 'connection' };
+    var request = { websocket: 'connection'};
     receiverList.forEach(receiver => {
       if (receiver.connection) { receiver.connection({ ...request, ...replies(ws, encrypt) }) };
     });
 
-    // Handler calls all message receivers run() function
+    // Handler calls all message receivers message() function
     ws.on('message', (message) => {
       try {
         var decrypted = $tw.crypto.decrypt(message.toString(),
@@ -104,18 +122,23 @@ function wssServer($rt, nodeServer) {
           return;
         }
         var request = JSON.parse(decrypted);
+        request.websocket = 'message';
+        if (request.sender && !request.sender.tiddlerId) {
+          request.sender.tiddlerId = require('node:crypto').randomBytes(4).toString('hex');
+        }
+
         receiverList.forEach(receiver => {
-          if (receiver.run) { receiver.run({ ...request, ...replies(ws, encrypt) }) };
+          if (receiver.message) { receiver.message({ ...request, ...replies(ws, encrypt) }) };
         });
       } catch (err) {
-        log(hue(`receiver run(...) error: ${err}`)); $rt.prompt();
+        log(hue(`receiver message(...) error: ${err}`)); $rt.prompt();
       }
       // log(hue(`Client wiki socket received: ${message}`,13)); $rt.prompt();
     });
 
     // Close event handler
     ws.on('close', () => {
-      var request = { topic: 'close' };
+      var request = { websocket: 'close' };
       receiverList.forEach(receiver => {
         if (receiver.close) { receiver.close({ ...request, ...replies(ws, encrypt) }) };
       });
@@ -123,12 +146,18 @@ function wssServer($rt, nodeServer) {
     });
   });
 
+  // --------------------------------------
+  // WebSocket Message Receivers
+  //  REPL Apps '$tw.repl.wss.addReceiver(this);'
+  // app.message(request) called with stuff - including WebSocket message
+
   // List of WebSocket message receivers
   const receiverList = [];
   // Register/unRegister receiver
   wss.addReceiver = function(receiver) {
     receiverList.push(receiver);
   }
+
   wss.removeReceiver = function(receiver) {
     var r = receiverList.indexOf(receiver);
     while(r !== -1) {
@@ -137,7 +166,9 @@ function wssServer($rt, nodeServer) {
     }
   }
 
-  // Send to all connected clients
+  // Rarely used!! - Send to ALL connected clients
+  // See './repl/utils/room.js' for a REPL app
+  //  to broadcast to a room of clients using the app
   wss.send = function(data = { topic: 'sync' }) {
     wss.clients.forEach(function each(client) {
       if (client.readyState === wss.options.WebSocket.OPEN) {
@@ -145,7 +176,6 @@ function wssServer($rt, nodeServer) {
       }
     });
   }
-  $rt.prompt();
 }
 
 exports.wssServer = wssServer;

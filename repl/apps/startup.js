@@ -11,7 +11,7 @@ or $rt.context.variable = ... to not show
 \*/
 "use strict";
 // Shortcuts
-const TCLR = 193;
+const TCLR = 2;
 
 const { log } = console;
 const { stdout } = process;
@@ -21,23 +21,30 @@ const wrt = ($rt, txt, code=TCLR) => { stdout.write(`\x1b[38;5;${code}m`);$rt.wr
 
 exports.startApps = function ($rt, $tw) {
 	const netstatModule = '/repl/apps/netstat.js';
-	wrt($rt, `const { Netstat } = require($tw.repl.twFolder + '${netstatModule}');\n`); $rt.prompt();
+	wrt($rt, `const { Netstat } = require($tw.repl.twFolder + '${netstatModule}')\n`); $rt.prompt();
 	wrt($rt, `var netstat = new Netstat($rt, $tw)\n`); $rt.prompt();
 
 	const diceModule = '/repl/apps/dice.js';
-	wrt($rt, `const { Dice } = require($tw.repl.twFolder + '${diceModule}');\n`); $rt.prompt();
+	wrt($rt, `const { Dice } = require($tw.repl.twFolder + '${diceModule}')\n`); $rt.prompt();
 	wrt($rt, `var dice = new Dice($rt, $tw)\n`); $rt.prompt();
 
 	const exampleModule = '/repl/apps/example1.js';
-	wrt($rt, `const { Example1 } = require($tw.repl.twFolder + '${exampleModule}');\n`); $rt.prompt();
-	wrt($rt, `var light = new Example1($rt, $tw)\n`); $rt.prompt();
+	wrt($rt, `const { Example1 } = require($tw.repl.twFolder + '${exampleModule}')\n`); $rt.prompt();
+	wrt($rt, `var lightswitch = new Example1($rt, $tw)\n`); $rt.prompt();
 
 	$tw.repl.appTiddler = {
 		title: 'REPL Applications',
 		text: `
+[[Lights out!|Example 1 - Lights out!]]
+
 [[Dice Table]]
 
- [[Example 1 - Lights out!]]
+To install into any TiddlyWiki (single file or edition)<br/>
+Drag/drop, import, save, restart - these two plugins:
+
+ * [[WebSocket|$:/plugins/poc2go/websocket]] ~$:/plugins/poc2go/websocket<br/>
+ * [[Die Images|$:/plugins/poc2go/dieimages]] ~$:/plugins/poc2go/dieimages
+
 `,
 	}
 }

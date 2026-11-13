@@ -19,6 +19,23 @@ const hue = (txt, code=214) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
 const replPrompt = `${$tw.boot.wikiTiddlersPath.split('/').splice(-2, 2)[0]}> `; 
 const promptColour = 6;
 
+function displayVersions($rt) {
+var wsVersion = ''
+	try {
+		var twFolder = $tw.boot.wikiTiddlersPath.split('/');
+			twFolder.pop(); twFolder = twFolder.join('/');
+		const pluginInfo = JSON.parse(require('node:fs')
+			.readFileSync(twFolder + '/plugins/websocket/plugin.info', 'utf-8'));
+		wsVersion = 'WebSocket plugin: ' + hue(`v${pluginInfo.version}`);
+	} catch (e){ }
+
+	log('Node.js:', (hue(`${process.version}`)+','),
+		'TiddlyWiki:', (hue(`v${$tw.version}`)+','),
+		wsVersion);
+	
+	process.stdout.write(hue('TiddlyWiki ',3));
+}
+
 function repl() {
 	const $rt = require('node:repl').start({ 
 		prompt: '', useColors: true, ignoreUndefined: true
@@ -52,8 +69,10 @@ function repl() {
 			// Wait for WebServer to finish output to console
 			//  start the WebSocket server handler
 			//  load REPL application modules
+			displayVersions($rt);
 			setTimeout(() => {
 				wssServer($rt, nodeServer);
+				$rt.prompt();
 				require($tw.repl.twFolder + '/repl/apps/startup.js').startApps($rt, $tw);
 			}, 100);
 	});

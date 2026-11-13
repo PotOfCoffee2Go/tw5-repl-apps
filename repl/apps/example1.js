@@ -3,20 +3,16 @@ title: ./repl/apps/example1.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
-To start example - at REPL prompt (curently automated):
-const { Example } = require($tw.repl.folder + '/repl/apps/example.js');
-var example = new Example($rt, $tw)
-* 
-* 
-* // Network status
-const netStatus = {
-	title: '$:/temp/repl/SideBarSegment',
-	'list-before': '$:/core/ui/SideBarSegments/page-controls',
-	tags: '$:/tags/SideBarSegment',
-	text: `{{$:/temp/lights}}`
-}
+To start lights out! example - at REPL prompt
+*  (curently automated) see ./repl/apps/startup.js
+const { Example1 } = require($tw.repl.folder + '/repl/apps/example1.js');
+var lightswitch = new Example1($rt, $tw)
 
-* 
+Note that a 'tiddler' is always a JS object of tiddler fields:
+{
+  title: 'My tiddler',
+  text: 'This is a my tiddler'
+}
 \*/
 "use strict";
 
@@ -28,137 +24,117 @@ var $rt, $tw;
 function Example1(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw;
 
-  // Initial state of the light switch
-  this.topic = 'lightswitch'; this.name  = 'Example REPL App';
-  this.light = 'on';
-
-  const { Room } = require($tw.repl.twFolder + '/repl/utils/room.js');
-  this.room = new Room('lights');
+  // this.topic is required - is second parameter of websocket macro
+  //  <$button actions=<<websocket lightswitch on>> > flip on </$button>
+  // request.route   == 'websocket'
+  // request.topic   == 'lightswitch'
+  // request.options == 'on'
+  this.topic = 'lightswitch';
   
   // Register this module as a WebSocket message receiver
   $tw.repl.wss.addReceiver(this);
+ 
+  // Other fields as usual...
+  this.name = 'Example REPL App';
 };
 
 // --------------------------------------
-// Optional - called when a WebSocket connects
-// Update this source code tiddler - for docs and examples
+// Functions called by WebSocket server
+//  two optional 'connection(request)' and 'close(request)'
+//  and the required 'message(request)'
+
+// Called when a WebSocket connects
 Example1.prototype.connection = function (request) {
+  // Create source code tiddler 'Example1 code' for docs and examples
+  // 'srcCodeTiddler(...)' returns tiddler of this code file
   const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
-  const { ws, writeToWiki } = request;
-  this.room.add(request);
-  // Send source code tiddler
-  writeToWiki(srcCodeTiddler(this, __filename));
+  request.writeToWiki(srcCodeTiddler(this, __filename));
 }
 
-// Optional - called when a WebSocket has closed
-//   can not reply as all gone ;(
-Example1.prototype.close = function (request) {
-    const { ws } = request;
-}
+// Called when a WebSocket has closed
+//   note: can not reply as comms are all gone ;(
+Example1.prototype.close = function (request) { }
 
-// --------------------------------------
-// Entry point - receive WebSocket request
-// 'run(request)' - return true == processed, false == not processed 
-Example1.prototype.run = function (request) {
-  // Example of ALL request values and reply functions
-  // actions=<<websocket 'example1' 'on'>>
-  //     route, topic, options
-  // Request values - strings
-  const { route, topic, options } = request;
-
-  // Request sender - JS object of requesting tiddler's fields
-  //  (except 'text' - ie: skinny)
-  const { sender } = request;
-
-  // Functions to reply to client's request (can call multiple times)
-  // Reply functions taking a tiddler title
-  const { openStory, closeStory, navToTitle, deleteTitle } = request;
-
-  // Write to client's wiki given a JS object of tiddler fields
-  const { writeToWiki } = request;
-  
-  // Rarely used - low-level client WebSocket instance
-  // Socket connection to the client
-  //  (Note: the WebSocket Server is at $tw.repl.wss)
-  // See https://github.com/websockets/ws
-  const { ws } = request;
-
-  // -------------------
-  // Process request
+// Entry point to receive WebSocket requests
+// 'message(request)' - return true == processed, false == not processed 
+// For example of ALL values and reply functions in 'request'
+//  See './repl/apps/netstat.js'
+Example1.prototype.message = function (request) {
+  const { topic, options } = request;
 
   // Request is not for us
   if (topic !== this.topic) { return false; }
 
   // No options - turn lights on
   if (!options || options === '(none)') {
-    this.lightOn(request); 
+    request.switchstate = 'on';
+    lightOn(request); 
     return true;
   }
 
-  // Update 'this' state with fields from tiddler sending request
-  // There may be multiple connections, some with light on while
-  //  others have light off. Get light setting from sender tiddler
-  this.light = sender.light ? sender.light : 'on'
-
-  // Route the request for processing
-  const option = options;
-  switch (option) {
-    case 'on':     this.lightOn(request);     return true;
-    case 'off':    this.lightOff(request);    return true;
-    case 'toggle': this.lightToggle(request); return true;
+  // Based on the options - route the request for processing
+  // Set on/off switch state to a descriptive field
+  request.switchstate = options;
+  switch (request.switchstate) {
+    case 'on':  lightOn(request);  return true;
+    case 'off': lightOff(request); return true;
     default: return false;
   }
 }
+// --------------------------------------
 
 // --------------------------------------
 // Functions that update light states and
 //  update the tiddler on client wiki
 
-// Reset
-Example1.prototype.lightOn = function (request) {
-  const { writeToWiki } = request;
-  this.light = 'on';
-  writeToWiki(this.lightsTiddler(request));
-  this.room.broadcast(this.otherTiddler(request));
+// Turn light on
+// The request contains a 'writeToWiki' function
+//  routes tiddler to requesting wiki and 
+//  handles ws socket details and encryption for you!
+// This will send two separate WebSocket messages
+function lightOn(request) {
+  const { writeToWiki, navToTitle } = request;
+  writeToWiki(lightSwitchTiddler(request));
+  writeToWiki(lightBulbTiddler(request));
+  // A third message to scroll to tiddler
+  navToTitle('Example 1 - Lights out!');
 }
 
-Example1.prototype.lightOff = function (request) {
-  const { writeToWiki } = request;
-  this.light = 'off';
-  writeToWiki(this.lightsTiddler(request));
-  this.room.broadcast(this.otherTiddler(request));
+// Turn light off
+// Functions taking a single tiddler
+//  can also handle array of tiddlers
+// This will send one WebSocket message
+//  with both tiddlers
+function lightOff(request) {
+  const { writeToWiki, navToTitle } = request;
+  writeToWiki([lightSwitchTiddler(request), lightBulbTiddler(request)]);
+  // scroll to tiddler
+  navToTitle('Example 1 - Lights out!');
 }
-
-Example1.prototype.lightToggle = function (request) {
-  const { writeToWiki } = request;
-  this.light = this.light === 'on' ? 'off' : 'on';
-  writeToWiki(this.lightsTiddler(request));
-  this.room.broadcast(this.otherTiddler(request));
-}
-
 
 // --------------------------------------
-// Lights on/off tiddlers
+// Light on/off tiddlers
 
 // Generate main tiddler
-// The title may change if client clones 'Example 1 - Lights out!'
-Example1.prototype.lightsTiddler = function (request) {
+// {{$:/poc2go/repl/ws/key}} tiddler is normally empty
+//   will prompt user for a new encryption key - if needed
+function lightSwitchTiddler(request) {
   return {
-    title: request.sender.title || 'Example 1 - Lights out!',
-    myname: request.sender.myname,
-    light: this.light,
+    title: 'Example 1 - Lights out!',
+    light: request.switchstate, // light info - 'on' or 'off'
     created:  $tw.utils.stringifyDate(new Date()),
     modified: $tw.utils.stringifyDate(new Date()),
     text: `
+{{$:/poc2go/repl/ws/key}}
+
+!!! Example Of WebSocket broadcast
+
 Click the switch to turn the lights on and off.
 
 <div style="display:flex;">
-
-${lightSwitch(this.light)}
-{{$:/temp/lights}}
-
+${lightSwitch(request)}
+{{$:/temp/example1/lightbulb}}
 </div>
-
 
 [[Example1 code]]
 
@@ -169,12 +145,11 @@ ${lightSwitch(this.light)}
 Modified ICON - https://www.svgrepo.com/svg/522474/bulb
 COLLECTION: Generica Tiny Interface Icons LICENSE: CC Attribution License AUTHOR: Vlad Cristea
 */
-function lightSwitch(flipped) {
-  if (flipped === 'on') {
+function lightSwitch(request) {
+  if (request.switchstate === 'on') {
     return `
 <div style="flex:25%;background:black;height:90px;width:80px;margin:0 1em 0 1em;padding:1.5em 1em 1em 1em;border:1px solid #808080;border-radius:8px;">
-<$button class="tc-btn-invisible tc-tiddlylink"
-actions=<<websocket lightswitch off>> >
+<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket lightswitch off>> >
 <svg fill="#ffffff" width="48px" height="48px" viewBox="-2 0 19 19" xmlns="http://www.w3.org/2000/svg" class="cf-icon-svg"><path d="M7.498 17.1a7.128 7.128 0 0 1-.98-.068 7.455 7.455 0 0 1-1.795-.483 7.26 7.26 0 0 1-3.028-2.332A7.188 7.188 0 0 1 .73 12.52a7.304 7.304 0 0 1 .972-7.128 7.221 7.221 0 0 1 1.387-1.385 1.03 1.03 0 0 1 1.247 1.638 5.176 5.176 0 0 0-.993.989 5.313 5.313 0 0 0-.678 1.181 5.23 5.23 0 0 0-.348 1.292 5.22 5.22 0 0 0 .326 2.653 5.139 5.139 0 0 0 .69 1.212 5.205 5.205 0 0 0 .992.996 5.257 5.257 0 0 0 1.178.677 5.37 5.37 0 0 0 1.297.35 5.075 5.075 0 0 0 1.332.008 5.406 5.406 0 0 0 1.32-.343 5.289 5.289 0 0 0 2.211-1.682 5.18 5.18 0 0 0 1.02-2.465 5.2 5.2 0 0 0 .01-1.336 5.315 5.315 0 0 0-.343-1.318 5.195 5.195 0 0 0-.695-1.222 5.134 5.134 0 0 0-.987-.989 1.03 1.03 0 1 1 1.24-1.643 7.186 7.186 0 0 1 1.384 1.386 7.259 7.259 0 0 1 .97 1.706 7.413 7.413 0 0 1 .473 1.827 7.296 7.296 0 0 1-4.522 7.65 7.476 7.476 0 0 1-1.825.471 7.203 7.203 0 0 1-.89.056zM7.5 9.613a1.03 1.03 0 0 1-1.03-1.029V2.522a1.03 1.03 0 0 1 2.06 0v6.062a1.03 1.03 0 0 1-1.03 1.03z"/></svg>
 </$button>
 </div>
@@ -182,8 +157,7 @@ actions=<<websocket lightswitch off>> >
   } else {
     return `
 <div style="flex:25%;background:black;height:90px;width:80px;margin:0 1em 0 1em;padding:1.5em 1em 1em 1em;border:1px solid #808080;border-radius:8px;">
-<$button class="tc-btn-invisible tc-tiddlylink"
-actions=<<websocket lightswitch on>> >
+<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket lightswitch on>> >
 <svg style="-webkit-transform: scaleY(-1);transform: scaleY(-1);" fill="#ffffff" width="48px" height="48px" viewBox="-2 0 19 19" xmlns="http://www.w3.org/2000/svg" class="cf-icon-svg"><path d="M7.498 17.1a7.128 7.128 0 0 1-.98-.068 7.455 7.455 0 0 1-1.795-.483 7.26 7.26 0 0 1-3.028-2.332A7.188 7.188 0 0 1 .73 12.52a7.304 7.304 0 0 1 .972-7.128 7.221 7.221 0 0 1 1.387-1.385 1.03 1.03 0 0 1 1.247 1.638 5.176 5.176 0 0 0-.993.989 5.313 5.313 0 0 0-.678 1.181 5.23 5.23 0 0 0-.348 1.292 5.22 5.22 0 0 0 .326 2.653 5.139 5.139 0 0 0 .69 1.212 5.205 5.205 0 0 0 .992.996 5.257 5.257 0 0 0 1.178.677 5.37 5.37 0 0 0 1.297.35 5.075 5.075 0 0 0 1.332.008 5.406 5.406 0 0 0 1.32-.343 5.289 5.289 0 0 0 2.211-1.682 5.18 5.18 0 0 0 1.02-2.465 5.2 5.2 0 0 0 .01-1.336 5.315 5.315 0 0 0-.343-1.318 5.195 5.195 0 0 0-.695-1.222 5.134 5.134 0 0 0-.987-.989 1.03 1.03 0 1 1 1.24-1.643 7.186 7.186 0 0 1 1.384 1.386 7.259 7.259 0 0 1 .97 1.706 7.413 7.413 0 0 1 .473 1.827 7.296 7.296 0 0 1-4.522 7.65 7.476 7.476 0 0 1-1.825.471 7.203 7.203 0 0 1-.89.056zM7.5 9.613a1.03 1.03 0 0 1-1.03-1.029V2.522a1.03 1.03 0 0 1 2.06 0v6.062a1.03 1.03 0 0 1-1.03 1.03z"/></svg>
 </$button>
 </div>
@@ -191,42 +165,37 @@ actions=<<websocket lightswitch on>> >
   }
 }
 
-
-Example1.prototype.otherTiddler = function (request) {
+// Update lightblub 
+function lightBulbTiddler(request) {
   return {
-    title: '$:/temp/lights',
-    myname: request.sender.myname,
-    light: this.light,
+    title: '$:/temp/example1/lightbulb',
+    light: request.switchstate, // light info - 'on' or 'off'
     created:  $tw.utils.stringifyDate(new Date()),
     modified: $tw.utils.stringifyDate(new Date()),
     text: `
-
-${this.otherSwitch(request)}
-
+${lightBulb(request)}
 
 ` };
 }
 
-Example1.prototype.otherSwitch = function (request) {
-  var flipped = this.light;
-  if (flipped === 'on') {
+function lightBulb(request) {
+  if (request.switchstate === 'on') {
     return `
-<div style="flex:25%;background:white;height:90px;width:80px;margin:0 1em 0 1em;padding:1em 1em 1em 1em;border-radius:8px;">
+<div style="flex:25%;background:white;height:90px;width:80px;margin:0 1em 0 1em;padding:1em 1em 1em 1em;border:1px solid #808080;border-radius:8px;">
 <span>
-<svg width="64px" height="64px" viewBox="-2.75 -2.75 30.50 30.50" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M19.0006 9.03002C19.0007 8.10058 18.8158 7.18037 18.4565 6.32317C18.0972 5.46598 17.5709 4.68895 16.9081 4.03734C16.2453 3.38574 15.4594 2.87265 14.5962 2.52801C13.7331 2.18336 12.8099 2.01409 11.8806 2.03002C10.0966 2.08307 8.39798 2.80604 7.12302 4.05504C5.84807 5.30405 5.0903 6.98746 5.00059 8.77001C4.95795 9.9595 5.21931 11.1402 5.75999 12.2006C6.30067 13.2609 7.10281 14.1659 8.09058 14.83C8.36897 15.011 8.59791 15.2584 8.75678 15.5499C8.91565 15.8415 8.99945 16.168 9.00059 16.5V18.03H15.0006V16.5C15.0006 16.1689 15.0829 15.843 15.24 15.5515C15.3971 15.26 15.6241 15.0121 15.9006 14.83C16.8528 14.1911 17.6336 13.328 18.1741 12.3167C18.7147 11.3054 18.9985 10.1767 19.0006 9.03002V9.03002Z" stroke="#000000" stroke-width="0.625" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M15 21.04C14.1345 21.6891 13.0819 22.04 12 22.04C10.9181 22.04 9.86548 21.6891 9 21.04" stroke="#000000" stroke-width="0.625" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
+<svg width="64px" height="64px" viewBox="0 -0.5 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M13.667 18.086C13.6891 18.5672 13.3181 18.9757 12.837 19H11.164C10.6829 18.9757 10.3119 18.5672 10.334 18.086V16.311C7.97523 15.4454 6.63685 12.9522 7.21885 10.508C7.80086 8.06376 10.1192 6.44131 12.615 6.73167C15.1107 7.02203 16.9947 9.13341 17 11.646C16.9934 13.7513 15.6565 15.6224 13.667 16.311V18.086Z" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M13.667 17.061C14.0812 17.061 14.417 16.7252 14.417 16.311C14.417 15.8968 14.0812 15.561 13.667 15.561V17.061ZM10.333 15.561C9.91879 15.561 9.583 15.8968 9.583 16.311C9.583 16.7252 9.91879 17.061 10.333 17.061V15.561ZM21.5 12.396C21.9142 12.396 22.25 12.0602 22.25 11.646C22.25 11.2318 21.9142 10.896 21.5 10.896V12.396ZM19.5 10.896C19.0858 10.896 18.75 11.2318 18.75 11.646C18.75 12.0602 19.0858 12.396 19.5 12.396V10.896ZM4.5 12.396C4.91421 12.396 5.25 12.0602 5.25 11.646C5.25 11.2318 4.91421 10.896 4.5 10.896V12.396ZM2.5 10.896C2.08579 10.896 1.75 11.2318 1.75 11.646C1.75 12.0602 2.08579 12.396 2.5 12.396V10.896ZM19.2449 5.53371C19.5397 5.24269 19.5427 4.76783 19.2517 4.47307C18.9607 4.17831 18.4858 4.17528 18.1911 4.46629L19.2449 5.53371ZM16.7731 5.86629C16.4783 6.15731 16.4753 6.63217 16.7663 6.92693C17.0573 7.22169 17.5322 7.22472 17.8269 6.93371L16.7731 5.86629ZM7.22768 17.426C7.52203 17.1345 7.52439 16.6597 7.23296 16.3653C6.94153 16.071 6.46666 16.0686 6.17231 16.36L7.22768 17.426ZM4.75831 17.76C4.46397 18.0515 4.46161 18.5263 4.75304 18.8207C5.04447 19.115 5.51934 19.1174 5.81369 18.826L4.75831 17.76ZM18.1933 18.826C18.4877 19.1174 18.9625 19.115 19.254 18.8207C19.5454 18.5263 19.543 18.0515 19.2487 17.76L18.1933 18.826ZM17.8347 16.36C17.5403 16.0686 17.0655 16.071 16.774 16.3653C16.4826 16.6597 16.485 17.1345 16.7793 17.426L17.8347 16.36ZM6.17307 6.93371C6.46783 7.22472 6.94269 7.22169 7.23371 6.92693C7.52472 6.63217 7.52169 6.15731 7.22693 5.86629L6.17307 6.93371ZM5.80893 4.46629C5.51417 4.17528 5.03931 4.17831 4.74829 4.47307C4.45728 4.76783 4.46031 5.24269 4.75507 5.53371L5.80893 4.46629ZM13.667 15.561H10.333V17.061H13.667V15.561ZM21.5 10.896H19.5V12.396H21.5V10.896ZM4.5 10.896H2.5V12.396H4.5V10.896ZM18.1911 4.46629L16.7731 5.86629L17.8269 6.93371L19.2449 5.53371L18.1911 4.46629ZM6.17231 16.36L4.75831 17.76L5.81369 18.826L7.22768 17.426L6.17231 16.36ZM19.2487 17.76L17.8347 16.36L16.7793 17.426L18.1933 18.826L19.2487 17.76ZM7.22693 5.86629L5.80893 4.46629L4.75507 5.53371L6.17307 6.93371L7.22693 5.86629Z" fill="#000000"></path> </g></svg>
 </span>
 </div>
 `;
   } else {
     return `
-<div style="flex:25%;background:black;height:90px;width:80px;margin:0 1em 0 1em;padding:1em 1em 1em 1em;;border-radius:8px;">
+<div style="flex:25%;background:black;height:90px;width:80px;margin:0 1em 0 1em;padding:1em 1em 1em 1em;border:1px solid #808080;border-radius:8px;">
 <span>
-<svg width="64px" height="64px" viewBox="-2.75 -2.75 30.50 30.50" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M19.0006 9.03002C19.0007 8.10058 18.8158 7.18037 18.4565 6.32317C18.0972 5.46598 17.5709 4.68895 16.9081 4.03734C16.2453 3.38574 15.4594 2.87265 14.5962 2.52801C13.7331 2.18336 12.8099 2.01409 11.8806 2.03002C10.0966 2.08307 8.39798 2.80604 7.12302 4.05504C5.84807 5.30405 5.0903 6.98746 5.00059 8.77001C4.95795 9.9595 5.21931 11.1402 5.75999 12.2006C6.30067 13.2609 7.10281 14.1659 8.09058 14.83C8.36897 15.011 8.59791 15.2584 8.75678 15.5499C8.91565 15.8415 8.99945 16.168 9.00059 16.5V18.03H15.0006V16.5C15.0006 16.1689 15.0829 15.843 15.24 15.5515C15.3971 15.26 15.6241 15.0121 15.9006 14.83C16.8528 14.1911 17.6336 13.328 18.1741 12.3167C18.7147 11.3054 18.9985 10.1767 19.0006 9.03002V9.03002Z" stroke="#ffffff" stroke-width="0.625" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M15 21.04C14.1345 21.6891 13.0819 22.04 12 22.04C10.9181 22.04 9.86548 21.6891 9 21.04" stroke="#ffffff" stroke-width="0.625" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
+<svg style="margin-top: 10px;" width="48px" height="48px" viewBox="0 -0.5 25 25" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M13.8334 17.96C13.866 18.4985 13.4585 18.9626 12.9204 19H11.0804C10.5422 18.9626 10.1348 18.4985 10.1674 17.96V15.94C7.95034 15.1168 6.48494 12.9949 6.50038 10.63C6.46483 7.55667 8.92706 5.03624 12.0004 5C15.0737 5.03624 17.5359 7.55667 17.5004 10.63C17.5158 12.9949 16.0504 15.1168 13.8334 15.94V17.96Z" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M13.8334 15.9399H10.1674" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"></path> </g></svg>
 </span>
 </div>
 `;
   }
 }
-// --------------------------------------
 
 exports.Example1 = Example1;

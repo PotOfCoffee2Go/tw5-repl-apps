@@ -12,6 +12,13 @@ They are also in the '$:/plugins/poc2go/repl/dieimages' TW plugin
 To start Dice roller - at REPL prompt (curently automated):
 const { Dice } = require($tw.repl.folder + '/repl/apps/dice.js');
 var dice = new Dice($rt, $tw)
+* 
+* 
+ICON https://www.svgrepo.com/svg/532269/dice-six
+COLLECTION: Dazzle Line Icons
+LICENSE: CC Attribution License
+AUTHOR: Dazzle UI
+
 \*/
 "use strict";
 // Global
@@ -29,39 +36,40 @@ const notation = (nbrDice) => `${nbrDice}d6`;
 function Dice(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw;
 
+  const { Room } = require($tw.repl.twFolder + '/repl/utils/room.js');
+  this.rooms = {};
+  this.rooms.diceclients = new Room('diceclients');
+
+  this.othersRollHistory = [];
+  
   // Initialize
   this.reset();
 
   // Register this module as a WebSocket message receiver
-  //  REPL framework calls 'start, stop, run' - defined below
+  //  REPL framework calls 'connection, close, message'
+  //  funcions defined below
   $tw.repl.wss.addReceiver(this);
 };
 
 // --------------------------------------
-Dice.prototype.start = function ($rt, $tw) { }
-Dice.prototype.stop  = function ($rt, $tw) { }
+// Optional - called when a WebSocket connects
+// Add this connection to 'diceclients' room
+Dice.prototype.connection = function (request) {
+  this.rooms.diceclients.add(request);
+}
+// Optional - called when a WebSocket has closed
+// Remove this closed connection from 'diceclients' room
+Dice.prototype.close  = function (request) {
+  const { ws } = request;
+  this.rooms.diceclients.close(ws);
+}
 
 // Entry point - receive WebSocket request
-// 'run(request)' - return true == processed, false == not processed 
-Dice.prototype.run = function (request) {
-  // Example of ALL request values and reply functions
-  // Request values - strings
-  const { route, topic, options } = request;
-
-  // Request value - JS object of requesting tiddler's fields
-  const { sender } = request;
-
-  // Functions to reply to client's request (can call multiple times)
-  // Reply functions taking a tiddler title
-  const { openStory, closeStory, navToTitle, deleteTitle } = request;
-
-  // Write to client's wiki given a JS object of tiddler fields
-  const { writeToWiki } = request;
-  
-  // Rarely used - low-level client WebSocket instance
-  // Socket connection to the client
-  //  (Note: the WebSocket Server is at $tw.repl.wss)
-  const { ws } = request;
+// 'message(request)' - return true == processed, false == not processed 
+Dice.prototype.message = function (request) {
+  // For example of ALL values and reply functions in 'request'
+  //  See './repl/apps/netstat.js'
+  const { topic, options, sender, navToTitle } = request;
 
   // -------------------
   // Process request
@@ -113,11 +121,12 @@ Dice.prototype.clearDiceRoll = function () {
 Dice.prototype.reset = function (request) {
   // Initial state of the dice 'table'
   this.topic = 'dice'; this.name  = 'Dice Table';
-  this.nbrDice = 2;    this.dieColorIdx = 0;
-  this.minDice = 1;    this.maxDice = 20;
+
+  this.nbrDice = 2; this.dieColorIdx = 0;
+  this.minDice = 1; this.maxDice = 15;
   this.clearDiceRoll();
   if (request) {
-    const { writeToWiki } = request;
+    const { writeToWiki, deleteTitles } = request;
     writeToWiki(this.diceRollTiddler(request));
   }
 }
@@ -136,6 +145,7 @@ Dice.prototype.roll = function (request) {
   if (drollResult) {
     this.lastDrollResult = drollResult;
     writeToWiki(this.diceRollTiddler(request));
+    this.rooms.diceclients.broadcast(this.otherHistoryTiddler(request));
   }
 }
 
@@ -219,18 +229,46 @@ const dieImage = (pip, colorIdx) => `  <$button actions=<<websocket dice 'roll'>
   </$button>
 `;
 
+// Markup history dice roll total
+const otherDiceTotal = (drollResult) => `@@font-size:1em; &nbsp;=&nbsp;<b>${drollResult.total}</b>@@`;
+
+// Markup history die image
+const otherDieImage = (pip, colorIdx) => '' +
+`<span><$image source="/files/dice/${dieColors[colorIdx]}/${pip}.png" width="32"/></span>
+`;
+
 const installHelp = (request) => {
   if (request.options === 'reset') {
     return `
-To install into any TiddlyWiki (single file or edition)<br/>
-Drag/drop, import, save, restart - these two plugins and Dice Table tiddler:
 
- * [[WebSocket |$:/plugins/poc2go/websocket]] $:/plugins/poc2go/websocket<br/>
- * [[Die Images|$:/plugins/poc2go/dieimages]] $:/plugins/poc2go/dieimages
- * [[Dice Table]]
+'Clone' this tiddler to make another dice table. Alternatively,
+launch the wiki in another browser page or start wiki on another
+computer. Most recent rolls will be displayed.
+
 `;
   }
   return '';
+}
+
+Dice.prototype.otherHistoryTiddler = function (request) {
+  const drollResult = this.lastDrollResult;
+  var otherImages = '';
+  drollResult.rolls.forEach(pip => { otherImages += otherDieImage(pip, this.dieColorIdx) });
+  const myDiceRoll = `<div style="width:40%;display:inline-block;"><table style="min-width:98%;max-width:98%;margin:4px 0 4px 0;"><tbody>
+<tr><td>@@.ptg-mono Player: ${request.sender.tiddlerId}@@ - Rolls ${drollResult.rolls.length} Dice ${otherDiceTotal(drollResult)} </td></tr>
+<tr><td> <div class="ptg-flex-container" style="min-height:50px;">${otherImages}</div> </td></tr>
+</tbody></table></div>`;
+  this.othersRollHistory.unshift(myDiceRoll);
+
+  var otherHistory = '';
+  for (var i=0; i<this.othersRollHistory.length && i<6; i++) {
+    otherHistory += this.othersRollHistory[i];
+  }
+  
+  return {
+    title: '$:/temp/repl/dice/history',
+    text: otherHistory
+  }
 }
 
 // Generate main tiddler (dice table) displaying the button bar and dice
@@ -238,8 +276,11 @@ Dice.prototype.diceRollTiddler = function (request) {
   const drollResult = this.lastDrollResult;
   var diceImages = '';
   drollResult.rolls.forEach(pip => { diceImages += dieImage(pip, this.dieColorIdx) });
+
   return {
     title: request.sender.title ? request.sender.title : 'Dice Table',
+    tiddlerId: request.sender.tiddlerId,
+    icon: '/files/dice/redpip/6.png',
     lastResult: JSON.stringify(drollResult),
     total: drollResult.total,
     nbrDice: this.nbrDice,
@@ -250,28 +291,34 @@ Dice.prototype.diceRollTiddler = function (request) {
     created: $tw.utils.stringifyDate(new Date()),
     modified: $tw.utils.stringifyDate(new Date()),
     text: `<style>
-.flex-container {
+.ptg-flex-container {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.hljs-tag, .hljs-tag .hljs-attr, .hljs-tag .hljs-name {
-    color: #87afff;
-}
+
 </style>
 
 {{$:/poc2go/repl/ws/key}}
 
 Press a die for a new roll or use the 'roll' button.
 
+@@.ptg-mono Player: ${request.sender.tiddlerId}@@
+
 ${diceButtons(this.nbrDice, this.dieColorIdx)}
 
-<div class="flex-container" style="height:70px;">
+<div class="ptg-flex-container" style="height:70px;">
 ${diceImages}
 ${drollResult.total === 0 ? '' : diceTotal(drollResult)}
 </div>
 
 <$button actions=<<websocket dice 'reset'>> > reset </$button>&nbsp;
+
+---
+
+<h2 style="width:100%">Recent rolls:</h2>
+
+{{$:/temp/repl/dice/history}}
 
 ${installHelp(request)}
 
