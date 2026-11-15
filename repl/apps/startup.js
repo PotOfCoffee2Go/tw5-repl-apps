@@ -20,22 +20,28 @@ const wrt = ($rt, txt, code=TCLR) => { stdout.write(`\x1b[38;5;${code}m`);$rt.wr
 
 
 exports.startApps = function ($rt, $tw) {
-	const netstatModule = '/repl/apps/netstat.js';
-	wrt($rt, `const { Netstat } = require($tw.repl.twFolder + '${netstatModule}')\n`); $rt.prompt();
+	const netstatApp = '/repl/apps/netstat.js';
+	wrt($rt, `const { Netstat } = require($tw.repl.twFolder + '${netstatApp}')\n`); $rt.prompt();
 	wrt($rt, `var netstat = new Netstat($rt, $tw)\n`); $rt.prompt();
 
-	const diceModule = '/repl/apps/dice.js';
-	wrt($rt, `const { Dice } = require($tw.repl.twFolder + '${diceModule}')\n`); $rt.prompt();
+	const diceApp = '/repl/apps/dice.js';
+	wrt($rt, `const { Dice } = require($tw.repl.twFolder + '${diceApp}')\n`); $rt.prompt();
 	wrt($rt, `var dice = new Dice($rt, $tw)\n`); $rt.prompt();
 
-	const exampleModule = '/repl/apps/example1.js';
-	wrt($rt, `const { Example1 } = require($tw.repl.twFolder + '${exampleModule}')\n`); $rt.prompt();
+	const example1App = '/repl/apps/example1.js';
+	wrt($rt, `const { Example1 } = require($tw.repl.twFolder + '${example1App}')\n`); $rt.prompt();
 	wrt($rt, `var lightswitch = new Example1($rt, $tw)\n`); $rt.prompt();
+
+	const example2App = '/repl/apps/example2.js';
+	wrt($rt, `const { Example2 } = require($tw.repl.twFolder + '${example2App}')\n`); $rt.prompt();
+	wrt($rt, `var roomswitch = new Example2($rt, $tw)\n`); $rt.prompt();
 
 	$tw.repl.appTiddler = {
 		title: 'REPL Applications',
 		text: `
 [[Lights out!|Example 1 - Lights out!]]
+
+[[Room lights out!|Example 2 - Room lights out!]]
 
 [[Dice Table]]
 

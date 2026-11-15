@@ -107,7 +107,7 @@ function wssServer($rt, nodeServer) {
     // Send a welcome message to the client (browser)
     ws.send('Welcome from server');
 
-    var request = { websocket: 'connection'};
+    var request = { wsStatus: 'connection'};
     receiverList.forEach(receiver => {
       if (receiver.connection) { receiver.connection({ ...request, ...replies(ws, encrypt) }) };
     });
@@ -121,9 +121,12 @@ function wssServer($rt, nodeServer) {
           ws.send('Welcome: wskey does not match');
           return;
         }
+
         var request = JSON.parse(decrypted);
-        request.websocket = 'message';
-        if (request.sender && !request.sender.tiddlerId) {
+        // Insure request has sender and tiddlerId fields
+        request.wsStatus = 'message';
+        if (!request.sender) request.sender = {};
+        if (!request.sender.tiddlerId) {
           request.sender.tiddlerId = require('node:crypto').randomBytes(4).toString('hex');
         }
 
@@ -131,14 +134,15 @@ function wssServer($rt, nodeServer) {
           if (receiver.message) { receiver.message({ ...request, ...replies(ws, encrypt) }) };
         });
       } catch (err) {
-        log(hue(`receiver message(...) error: ${err}`)); $rt.prompt();
+        log(hue(`receiver message(...) error: ${err}`,9));
+        log(hue(err.stack,9));$rt.prompt();
       }
       // log(hue(`Client wiki socket received: ${message}`,13)); $rt.prompt();
     });
 
     // Close event handler
     ws.on('close', () => {
-      var request = { websocket: 'close' };
+      var request = { wsStatus: 'disconnected' };
       receiverList.forEach(receiver => {
         if (receiver.close) { receiver.close({ ...request, ...replies(ws, encrypt) }) };
       });
