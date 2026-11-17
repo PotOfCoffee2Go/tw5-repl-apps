@@ -36,9 +36,8 @@ const notation = (nbrDice) => `${nbrDice}d6`;
 function Dice(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw;
 
-  const { Room } = require($tw.repl.twFolder + '/repl/utils/room.js');
-  this.rooms = {};
-  this.rooms.diceclients = new Room('diceclients');
+  const { Rooms } = require($tw.repl.twFolder + '/repl/utils/rooms.js');
+  this.rooms = new Rooms($rt, $tw, '$:/temp/dice/roll');
 
   this.othersRollHistory = [];
   
@@ -53,15 +52,12 @@ function Dice(_$rt, _$tw) {
 
 // --------------------------------------
 // Optional - called when a WebSocket connects
-// Add this connection to 'diceclients' room
-Dice.prototype.connection = function (request) {
-  this.rooms.diceclients.add(request);
-}
+Dice.prototype.connection = function (connected) { }
 // Optional - called when a WebSocket has closed
 // Remove this closed connection from 'diceclients' room
 Dice.prototype.close  = function (request) {
   const { ws } = request;
-  this.rooms.diceclients.close(ws);
+//  this.roomleave(ws);
 }
 
 // Entry point - receive WebSocket request
@@ -83,6 +79,10 @@ Dice.prototype.message = function (request) {
     navToTitle(sender.title); // Navigate to tiddler just sent
     return true;
   }
+  // Join this request to room 
+  //  specified in request.sender.room
+  request.sender.room = 'history';
+  this.rooms.join(request);
 
   // Update 'this' state with fields from tiddler sending request
   this.dieColorIdx = sender.dieColorIdx ? parseInt(sender.dieColorIdx, 10) : this.dieColorIdx
@@ -145,7 +145,7 @@ Dice.prototype.roll = function (request) {
   if (drollResult) {
     this.lastDrollResult = drollResult;
     writeToWiki(this.diceRollTiddler(request));
-    this.rooms.diceclients.broadcast(this.otherHistoryTiddler(request));
+    this.rooms.broadcast(request, this.otherHistoryText(request));
   }
 }
 
@@ -250,7 +250,7 @@ computer. Most recent rolls will be displayed.
   return '';
 }
 
-Dice.prototype.otherHistoryTiddler = function (request) {
+Dice.prototype.otherHistoryText = function (request) {
   const drollResult = this.lastDrollResult;
   var otherImages = '';
   drollResult.rolls.forEach(pip => { otherImages += otherDieImage(pip, this.dieColorIdx) });
@@ -265,10 +265,7 @@ Dice.prototype.otherHistoryTiddler = function (request) {
     otherHistory += this.othersRollHistory[i];
   }
   
-  return {
-    title: '$:/temp/repl/dice/history',
-    text: otherHistory
-  }
+  return otherHistory;
 }
 
 // Generate main tiddler (dice table) displaying the button bar and dice
@@ -299,8 +296,6 @@ Dice.prototype.diceRollTiddler = function (request) {
 
 </style>
 
-{{$:/poc2go/repl/ws/key}}
-
 Press a die for a new roll or use the 'roll' button.
 
 @@.ptg-mono Player: ${request.sender.tiddlerId}@@
@@ -318,7 +313,7 @@ ${drollResult.total === 0 ? '' : diceTotal(drollResult)}
 
 <h2 style="width:100%">Recent rolls:</h2>
 
-{{$:/temp/repl/dice/history}}
+{{||${this.rooms.broadcastTitle(request)}}}
 
 ${installHelp(request)}
 

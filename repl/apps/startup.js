@@ -20,6 +20,9 @@ const wrt = ($rt, txt, code=TCLR) => { stdout.write(`\x1b[38;5;${code}m`);$rt.wr
 
 
 exports.startApps = function ($rt, $tw) {
+	const promptText = $rt.getPrompt();
+	$rt.setPrompt(' ');
+	wrt($rt,'\n');
 	const netstatApp = '/repl/apps/netstat.js';
 	wrt($rt, `const { Netstat } = require($tw.repl.twFolder + '${netstatApp}')\n`); $rt.prompt();
 	wrt($rt, `var netstat = new Netstat($rt, $tw)\n`); $rt.prompt();
@@ -34,14 +37,25 @@ exports.startApps = function ($rt, $tw) {
 
 	const example2App = '/repl/apps/example2.js';
 	wrt($rt, `const { Example2 } = require($tw.repl.twFolder + '${example2App}')\n`); $rt.prompt();
-	wrt($rt, `var roomswitch = new Example2($rt, $tw)\n`); $rt.prompt();
+	wrt($rt, `var icons = new Example2($rt, $tw)\n`); $rt.prompt();
+
+
+
+	const example4App = '/repl/apps/example4.js';
+	wrt($rt, `const { Example4 } = require($tw.repl.twFolder + '${example4App}')\n`); $rt.prompt();
+	wrt($rt, `var roomswitch = new Example4($rt, $tw)\n`);
+
+	$rt.setPrompt(promptText); $rt.prompt();
+
 
 	$tw.repl.appTiddler = {
 		title: 'REPL Applications',
 		text: `
 [[Lights out!|Example 1 - Lights out!]]
 
-[[Room lights out!|Example 2 - Room lights out!]]
+[[You talkin' to me!?|Example2 - You talkin' to me!?]]
+
+[[Light up a room!|Example 4 - Light up a room!]]
 
 [[Dice Table]]
 

@@ -117,6 +117,7 @@ function wssServer($rt, nodeServer) {
       try {
         var decrypted = $tw.crypto.decrypt(message.toString(),
           $rt.context.$webserver.get('wskey'));
+        // if decryption error: response triggers client to ask for correct key
         if (!decrypted) {
           ws.send('Welcome: wskey does not match');
           return;
@@ -142,9 +143,9 @@ function wssServer($rt, nodeServer) {
 
     // Close event handler
     ws.on('close', () => {
-      var request = { wsStatus: 'disconnected' };
+      var request = { ws, wsStatus: 'disconnected' };
       receiverList.forEach(receiver => {
-        if (receiver.close) { receiver.close({ ...request, ...replies(ws, encrypt) }) };
+        if (receiver.close) { receiver.close({ ...request }) };
       });
       //log(hue('Client wiki socket disconnected',13)); $rt.prompt();
     });

@@ -15,18 +15,24 @@ var hasConnected = false;
 const story = new $tw.Story();
 
 // Created when encryption key invalid
+$tw.wiki.deleteTiddler('$:/poc2go/repl/ws/key'); // remove if exists
 function wskeyUpdate() {
 	const wscurrentkey = localStorage.getItem('wskey');
 	$tw.wiki.addTiddler({
 		title: '$:/poc2go/repl/ws/key',
+		icon: '$:/core/images/locked-padlock',
 		wskey: ``,
 		wscurrentkey: `${wscurrentkey}`,
+		created: $tw.utils.stringifyDate(new Date()),
+		modified: $tw.utils.stringifyDate(new Date()),
 		text: '!! Invalid WebSocket Key\n' +
 			'Current key: @@font-family:monospace; &nbsp;{{$:/poc2go/repl/ws/key!!wscurrentkey}}@@\n' +
 			'\nEnter correct key: @@font-family:monospace; <$edit-text tiddler="$:/poc2go/repl/ws/key" \n' +
 			'field="wskey" size="20"/>@@\n' +
+			'\nWeb page will automatically reload to activate correct key\n' +
 			'\n<$button actions=<<websocket wskey>> > Submit valid key </$button>\n'
 	});
+	story.navigateTiddler('$:/poc2go/repl/ws/key');
 }
 
 function showClose() {
@@ -67,6 +73,10 @@ function wsConnection() {
 		} else {
 			var decrypted = $tw.crypto.decrypt(event.data.toString(),
 				localStorage.getItem("wskey"));
+			if (!decrypted) {
+				wskeyUpdate();
+				return;
+			}
 			wsData(decrypted);
 		}
 	}
@@ -76,7 +86,7 @@ function wsConnection() {
 	ws.onerror = (error) => { console.log('ws.error:', error); }
 	ws.onclose = () => {
 		console.log('ws.closed');
-		showClose();
+		try { showClose(); } catch(e) { }
 		$tw.repl.ws = null;
 		if (hasConnected) { // attempt reconnect
 			setTimeout(() => { wsConnection(); }, RETRY_TIMER);
@@ -86,8 +96,10 @@ function wsConnection() {
 
 // Data to client from WebSocket 
 function wsData(jsonstr) {
-	console.log('wsData length:', jsonstr.length);
-	try { var wsRepy = JSON.parse(jsonstr); } catch(e) {
+	try { 
+		var wsRepy = JSON.parse(jsonstr); 
+		console.log('wsData length:', jsonstr.length);
+	} catch(e) {
 		console.log(`wsData error: ${e}`); return;
 	}
 

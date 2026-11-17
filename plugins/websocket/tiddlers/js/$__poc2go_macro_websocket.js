@@ -58,7 +58,7 @@ if ($tw.browser) {
 			if (topic === 'wskey') {
 				const wskey = $tw.wiki.getTiddler('$:/poc2go/repl/ws/key').fields['wskey'];
 				localStorage.setItem('wskey', wskey);
-				$tw.wiki.deleteTiddler('$:/poc2go/repl/ws/key');
+				window.onbeforeunload = null; location.reload();
 				return;
 			}
 

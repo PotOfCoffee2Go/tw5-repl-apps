@@ -3,118 +3,135 @@ title: ./repl/apps/example1.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
-To start lights out! example - at REPL prompt
-*  (curently automated) see ./repl/apps/startup.js
+Click a switch to turn a light on or off
+* barebones interface to wikis connected via WebSocket server
+* heavily commented to assist developers new to TW5 REPL Apps
+
+To start 'lightswitch' app - at REPL prompt:
 const { Example1 } = require($tw.repl.folder + '/repl/apps/example1.js');
 var lightswitch = new Example1($rt, $tw)
+* curently automated - see ./repl/apps/startup.js
 
-<$button actions=<<websocket lightswitch on>> > flip on </$button>
+WikiText macro to call app:
+`<$button actions=<<websocket lightswitch on>> > Flip switch on </$button>`
 
-Note that a 'tiddler' is always a JS object of tiddler fields:
-{
-  title: 'My tiddler',
-  text: 'This is a my tiddler'
-}
+Note:
+* A 'tiddler' is always a JS object of tiddler fields:
+{ title: 'My tiddler', text: 'This is a my tiddler' }
+
 \*/
 "use strict";
 
 // Global
+// $rt is REPL runtime, $tw is server-side wiki
 var $rt, $tw;
 
-// Example module - $rt is REPL runtime, $tw is server-side wiki
+// Lightswitch TW5 REPL App
 function Example1(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw;
 
-  // this.topic defines this REPL Application (topic)
-  // Is the second parameter of TiddlyWiki websocket macro (request)
-  //   <$button actions=<<websocket lightswitch on>> > flip on </$button>
-  // request.route   == 'websocket'
-  // request.topic   == 'lightswitch'
-  // request.options == 'on'
+  // 'this.topic' identifies this TW5 REPL Application (topic)
+  // Is the second parameter of TiddlyWiki websocket macro
+  //  `<$button actions=<<websocket lightswitch on>> > Flip switch on </$button>`
   this.topic = 'lightswitch';
-  
-  // Register this module as a WebSocket message receiver
+
+  // Register this app as a WebSocket message receiver
   $tw.repl.wss.addReceiver(this);
- 
-  // Any other fields needed by your app...
-  this.name = 'Example REPL App';
 };
 
 // --------------------------------------
-// Functions called by WebSocket server
-//  two optional 'connection(connected)' and 'close(disconnected)'
-//  and the required 'message(request)'
+// A WebSocket message receiver provides functions called by the WebSocket server
+//  'connection(connected)' and 'close(disconnected)' inform the app of
+//  changes to the state of the WebSocket connection between server and each client
 
-// Called when a WebSocket connects
-//  Does not have route, topic, options, sender
-//  Just websocket and reply functions
+// 'connection(connected)' called when a client connects to the server
+//  Happens when web page loaded or during reconnect after comms failure
+//  Has the client's server-side websocket (ws) and reply functions (described later)
 Example1.prototype.connection = function (connected) {
   // console.log('--- connection ---'); console.dir(connected, { depth:0}); $rt.prompt();
   const { ws, writeToWiki } = connected;
 
-  // Create source code tiddler 'Example1 code' for docs and examples
-  // 'srcCodeTiddler(...)' returns tiddler of this code file
+  // Send tiddler 'Example1 code' for docs to client's wiki
+  // 'srcCodeTiddler()' returns tiddler of this current JavaScript file
+  // '$tw.repl.twFolder' is 'server' edition TiddlyWikiFolders directory
+  //   see https://tiddlywiki.com/static/TiddlyWikiFolders.html
   const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
   writeToWiki(srcCodeTiddler(this, __filename));
 }
 
-// Called when a WebSocket has closed
-//   note: can not reply as websocket comms are all gone ;(
-// Can use to cleanup client socket connection resources
+// 'close(disconnected)' called when a client has disconnected from the server
+//  note: can not reply as websocket comms are all gone ;(
+// Can be used to cleanup any app specific socket connection resources
+//  function is rarely needed as normal resource cleanup is done by the server
 Example1.prototype.close = function (disconnected) {
   // console.log('--- disconnected ---'); console.dir(disconnected, { depth:0}); $rt.prompt();
   const { ws } = disconnected;
 }
+// --------------------------------------
 
-// Entry point to receive WebSocket requests
+// --------------------------------------
+/*\
+A WebSocket message receiver also provides a 'message(request)' function
+This function is the work-horse for the application to process client wiki requests
+
+The 'request' object contains the client's websocket (ws) and values of the request:
+ route, topic, options, and sender (fields of requesting tiddler)
+
+'request' also has a set of _reply_ functions that are already set up
+ to handle the encryption and route back to the requesting client
+Reply functions perform actions on the client's wiki:
+ openStory, closeStory, navToTitle, deleteTitles, addToWiki, writeToWiki
+
+See './repl/utils/template.js' for list of all variables, objects,
+ and functions in the 'request' object
+
+The reply function 'writeToWiki(tiddler)' is by far the most commonly used
+\*/
+
 // 'message(request)' - return true == processed, false == not processed 
-// For example of ALL values and reply functions in 'request'
-//  See './repl/apps/netstat.js'
+// Entry point that receives requests from client wikis
+// `<$button actions=<<websocket lightswitch on>> > Flip switch on </$button>`
+//  request.route   == 'websocket'
+//  request.topic   == 'lightswitch'
+//  request.options == 'on'
+//  request.sender is JS object of fields from tiddler sending request
 Example1.prototype.message = function (request) {
   // console.log('--- message ---'); console.dir(request, { depth:0}); $rt.prompt();
-  const { topic, options } = request;
+  var { topic, options } = request;
 
   // Request is not for us
   if (topic !== this.topic) { return false; }
 
-  // No options - turn lights on
-  if (!options || options === '(none)') {
-    request.switchstate = 'on';
-    flipSwitch(request); 
-    return true;
-  }
+  // No options - turn light on
+  if (!options || options === '(none)') { options = 'on'; }
 
-  // Based on the options - route the request for processing
-  // Set on/off switch state to a descriptive field
+  // Add a field 'request.switchstate' to indicate going 'on' or 'off'
   // Flip the switch
   request.switchstate = options;
   switch (request.switchstate) {
     case 'on':
     case 'off':
-      flipSwitch(request);
-      return true;
+      return flipSwitch(request);
     default: return false;
   }
 }
-// --------------------------------------
-
-// --------------------------------------
-// Functions update the tiddler on client wiki
 
 // Turn light on/off based on request.switchstate set above
+// Generate tiddler with the new switch state
+// (Over)write the tiddler on the client's wiki with updated tiddler
+// Have client's wiki navigate to the tiddler
 function flipSwitch(request) {
   const { writeToWiki, navToTitle } = request;
   writeToWiki(lightSwitchTiddler(request));
   navToTitle(lightSwitchTitle);
+  return true;
 }
+// --------------------------------------
 
 // --------------------------------------
-// Light on/off tiddler title
+// Generate tiddler with requested switch state
 const lightSwitchTitle = 'Example 1 - Lights out!';
 
-// Generate main tiddler
-// {{$:/poc2go/repl/ws/key}} tiddler is normally empty
-//   will prompt user for a new encryption key - if needed
 function lightSwitchTiddler(request) {
   return {
     title: lightSwitchTitle,
@@ -122,28 +139,24 @@ function lightSwitchTiddler(request) {
     created:  $tw.utils.stringifyDate(new Date()),
     modified: $tw.utils.stringifyDate(new Date()),
     text: '' +
-`{{$:/poc2go/repl/ws/key}}
+`!!! Simple example Of a TW5 REPL Application
 
-!!! Simple example Of REPL Application
-Can be used as a template.
-
-Click the switch to turn the lights on and off.
+Click the switch to turn the light on or off.
 
 <div style="display:flex;">
 ${request.switchstate === 'on' ? lightSwitchOn : lightSwitchOff}
 ${request.switchstate === 'on' ? lightBulbOn   : lightBulbOff}
 </div>
 
-See [[Example1 code]]
-
+See [[Example1 code]] that serves the '${lightSwitchTitle}' tiddler.<br/>
+Is heavily commented to help developers new to TW5 REPL Apps.
 ` };
 }
 
-// --------------------------------------
-// Light on/off icons
+// Light switch and light blub icons
 
-// Modified originals from:
 // ICONS - https://www.svgrepo.com/collection/generica-tiny-interface-icons/
+// Modified originals from:
 // COLLECTION: Generica Tiny Interface Icons
 // LICENSE: CC Attribution License 
 // AUTHOR: Vlad Cristea
