@@ -39,11 +39,13 @@ exports.startApps = function ($rt, $tw) {
 	wrt($rt, `const { Example2 } = require($tw.repl.twFolder + '${example2App}')\n`); $rt.prompt();
 	wrt($rt, `var icons = new Example2($rt, $tw)\n`); $rt.prompt();
 
-
-
 	const example4App = '/repl/apps/example4.js';
 	wrt($rt, `const { Example4 } = require($tw.repl.twFolder + '${example4App}')\n`); $rt.prompt();
 	wrt($rt, `var roomswitch = new Example4($rt, $tw)\n`);
+
+	const example5App = '/repl/apps/example5.js';
+	wrt($rt, `const { Example5 } = require($tw.repl.twFolder + '${example5App}')\n`); $rt.prompt();
+	wrt($rt, `var requestcounter = new Example5($rt, $tw)\n`); $rt.prompt();
 
 	$rt.setPrompt(promptText); $rt.prompt();
 
@@ -56,6 +58,8 @@ exports.startApps = function ($rt, $tw) {
 [[You talkin' to me!?|Example2 - You talkin' to me!?]]
 
 [[Light up a room!|Example 4 - Light up a room!]]
+
+<$button actions=<<websocket example5 show>> > Example5 </$button>
 
 [[Dice Table]]
 

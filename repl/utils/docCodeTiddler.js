@@ -1,13 +1,15 @@
 /*\
-title:./repl/codeTiddler.js
+title:./repl/utils/docCodeTiddler.js
 type:application/javascript
 author:poc2go @ https://talk.tiddlywiki.org/
 license:MIT
 
 Marks up code with comments as text and code in code blocks
 
+WikiText can be used in code comments
+
 \*/
-function CodeTiddler (codePath) {
+function docCodeTiddler (codePath, codeOnly = false) {
 
   const { log } = console;
   const { stdout } = process;
@@ -126,18 +128,40 @@ function CodeTiddler (codePath) {
     }
   })
 
-//log(flipLines)
 
-  var bomm_comm = 'bomcom';
-  var bomm_code = 'bomcode';
-  var comm_bomm = 'combom';
-  var comm_code = 'comcode';
-  var code_bomm = 'codebom';
-  var code_comm = 'codecom';
+  var markedLines = [`<div class="combom" style="font-family:monospace;padding:.5em .5em 0 .4em;border:1px solid;border-radius:8px">`];
 
-  var markedLines = [];
+  if (codeOnly) {
+    markedLines = [];
+    var getHeaderComment = true;
+    var codeOnlyLines = [];
+    flipLines.forEach((line,idx) => {
+      var type = line.substring(0,9);
+      if (getHeaderComment && type === ':bomment:') {
+        codeOnlyLines.push(':code   :' + line.substring(9));
+      } else {
+        getHeaderComment = false;
+      }
+    })
+    flipLines.forEach((line,idx) => {
+      var type = line.substring(0,9);
+      
+      if (type === ':code   :') {
+        codeOnlyLines.push(line);
+      }
+    })
+    flipLines = codeOnlyLines;
+  }
+
+
+  var bomm_comm = `\n</div>\n<div class="bomcom" style="font-family:monospace;">\n`;
+  var bomm_code = '\n</div>\n\n\`\`\`js';
+  var comm_bomm = `\n</div>\n<div class="combom" style="font-family:monospace;padding:0 .5em 0 .4em;border:1px solid;border-radius:8px">\n`;
+  var comm_code = '\n</div>\n\n\`\`\`js';
+  var code_bomm = '\`\`\`\n\n<div class="codebom" style="font-family:monospace;padding:0 .5em 0 .4em;border:1px solid;border-radius:8px">\n';
+  var code_comm = '\`\`\`\n\n<div class="codecom" style="font-family:monospace;">\n';
+
   flipLines.forEach((line,idx) => {
-log(typeof line)
     var fflag = line.charAt(0);
     if (fflag === '?') {
       throw('Error: flip to the same type???')
@@ -147,8 +171,25 @@ log(typeof line)
     if (fflag === ':') {
       var type = line.substring(0,9);
       line = line.substring(9);
+      if (type === ':comment:') {
+        line = line.replace(/^\/\//, '')/*.replace(/\/\//g, '&#47;&#47;')*/;
+        line = line.replace(/^ /, '&nbsp;');
+        if (!/\>$/.test(line)) {
+          line += '<br/>'; // add line break unless line ends with a '>'
+        }
+      }
+      if (type === ':bomment:') {
+        if (/^\/\*/.test(line) || /^\*\//.test(line)) { return; } // skip block indicator 
+        if (/^\/\*\\/.test(line) || /^\\\*\//.test(line)) { return; } // skip block indicator 
+
+        line = line.replace(/^\/\//, '')/*.replace(/\/\//g, '&#47;&#47;')*/;
+        line = line.replace(/^ /, '&nbsp;');
+        if (!/\>$/.test(line)) {
+          line += '<br/>'; // add line break unless line ends with a '>'
+        }
+      }
       markedLines.push(line);
-    return;
+      return;
     }
     // Flip to new type
     if (fflag === '*') {
@@ -180,11 +221,14 @@ log(typeof line)
     }
   })
 
+  return markedLines.join('\n');
 
 //  fs.writeFileSync('xxx.txt', typeLines.join('\n'));
-  fs.writeFileSync('xxx.txt', markedLines.join('\n'));
+//  fs.writeFileSync('xxx.txt', markedLines.join('\n'));
 //  fs.writeFileSync('xxx.txt', flipLines.join('\n'));
 //  fs.writeFileSync('xxx.txt', wikitext);
 }
 
-CodeTiddler('./apps/example1.js');
+// CodeTiddler('./apps/example1.js');
+
+exports.docCodeTiddler = docCodeTiddler;

@@ -5,13 +5,21 @@ license: MIT
 \*/
 "use strict";
 
+const docs = require('./docCodeTiddler.js')
+
 // Create tiddler of source code. Usage: srcCodeTiddler(this, __filename)
-exports.srcCodeTiddler = function (mdl, filename) {
+exports.srcCodeTiddler = function (mdl, filename, codeOnly = false) {
   try {
-    return { title: mdl.constructor.name + ' code',
-      type: 'application/javascript',
-      text: require('node:fs').readFileSync(filename, 'utf-8'), 
-    };
+    if (codeOnly) {
+      return { title: mdl.constructor.name + ' code',
+        type: 'application/javascript',
+        text: docs.docCodeTiddler(filename, codeOnly), 
+      };
+    } else {
+      return { title: mdl.constructor.name + ' code',
+        text: docs.docCodeTiddler(filename, codeOnly), 
+      };
+    }
   } catch (e) {}
 }
 
