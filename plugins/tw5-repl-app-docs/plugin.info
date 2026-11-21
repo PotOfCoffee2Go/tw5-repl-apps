@@ -1,0 +1,12 @@
+{
+  "title": "$:/plugins/poc2go/tw5-repl-apps/docs",
+  "name": "TW5-REPL-Apps Docs",
+  "description": "Documentation for TW5-REPL-Apps",
+  "author": "poc2go",
+  "version": "1.0.0",
+  "source": "https://TBD",
+  "list": "readme license credits",
+  "plugin-type": "plugin",
+  "stability": "STABILITY_2_STABLE",
+  "core-version": ">=5.0.0"
+}

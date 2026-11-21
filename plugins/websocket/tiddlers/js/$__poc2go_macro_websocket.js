@@ -15,6 +15,8 @@ Start a REPL  for server-side WebSocket endpoint
 
 // Name of route
 const route = 'websocket';
+// Client-side encryption key - must match same in $:/poc2go/library/ws/server.js!!!
+const DEFAULT_WS_KEY = '_default_key_'
 
 // --------------------------------------
 // Client side TiddlyWiki communicates with server-side REPL
@@ -34,6 +36,7 @@ if ($tw.browser) {
 		/*jslint node: true, browser: true */
 		/*global $tw: false */
 		"use strict";
+		const { wsConnection } = require('$:/poc2go/library/ws/client.js');
 
 		// Default encryption
 		if (!localStorage.getItem('wskey')) {
@@ -62,6 +65,16 @@ if ($tw.browser) {
 				return;
 			}
 
+			// Request to set WebSocket url from tiddler to localStorage
+			if (topic === 'wsurl') {
+				const wsurl = $tw.wiki.getTiddler('$:/poc2go/repl/ws/url').fields['wsUrl'];
+				localStorage.setItem('wsurl', wsurl);
+				setTimeout(() => { wsConnection(); }, 100);
+				return;
+			}
+
+			// Remember the sender
+			localStorage.setItem('sender', sender);
 			// Get fields from sending tiddler
 			sender = JSON.parse($tw.wiki.getTiddlerAsJson(sender));
 			delete sender.text; // skinny
@@ -75,7 +88,6 @@ if ($tw.browser) {
 		// --------------------------------------
 
 		// After a bit - startup client socket connection
-		const { wsConnection } = require('$:/poc2go/library/ws/client.js');
 		setTimeout(() => { wsConnection(); }, 1000);
 
 	})(); // (function() {

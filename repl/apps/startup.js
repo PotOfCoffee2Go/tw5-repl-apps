@@ -23,28 +23,33 @@ exports.startApps = function ($rt, $tw) {
 	const promptText = $rt.getPrompt();
 	$rt.setPrompt(' ');
 	wrt($rt,'\n');
-	const netstatApp = '/repl/apps/netstat.js';
-	wrt($rt, `const { Netstat } = require($tw.repl.twFolder + '${netstatApp}')\n`); $rt.prompt();
+
+	const { Netstat } = require($tw.repl.twFolder + '/repl/apps/netstat.js');
+	$rt.context.Netstat = Netstat;
 	wrt($rt, `var netstat = new Netstat($rt, $tw)\n`); $rt.prompt();
 
-	const diceApp = '/repl/apps/dice.js';
-	wrt($rt, `const { Dice } = require($tw.repl.twFolder + '${diceApp}')\n`); $rt.prompt();
+	const { Docsmgr } = require($tw.repl.twFolder + '/repl/apps/docsmgr.js');
+	$rt.context.Docsmgr = Docsmgr;
+	wrt($rt, `var docsmgr = new Docsmgr($rt, $tw)\n`); $rt.prompt();
+
+	const { Dice } = require($tw.repl.twFolder + '/repl/apps/dice.js');
+	$rt.context.Dice = Dice;
 	wrt($rt, `var dice = new Dice($rt, $tw)\n`); $rt.prompt();
 
-	const example1App = '/repl/apps/example1.js';
-	wrt($rt, `const { Example1 } = require($tw.repl.twFolder + '${example1App}')\n`); $rt.prompt();
-	wrt($rt, `var lightswitch = new Example1($rt, $tw)\n`); $rt.prompt();
+	const { Lightswitch } = require($tw.repl.twFolder + '/repl/apps/lightswitch.js');
+	$rt.context.Lightswitch = Lightswitch;
+	wrt($rt, `var lightswitch = new Lightswitch($rt, $tw)\n`); $rt.prompt();
 
-	const example2App = '/repl/apps/example2.js';
-	wrt($rt, `const { Example2 } = require($tw.repl.twFolder + '${example2App}')\n`); $rt.prompt();
+	const { Example2 } = require($tw.repl.twFolder + '/repl/apps/example2.js');
+	$rt.context.Example2 = Example2;
 	wrt($rt, `var icons = new Example2($rt, $tw)\n`); $rt.prompt();
 
-	const example4App = '/repl/apps/example4.js';
-	wrt($rt, `const { Example4 } = require($tw.repl.twFolder + '${example4App}')\n`); $rt.prompt();
+	const { Example4 } = require($tw.repl.twFolder + '/repl/apps/example4.js');
+	$rt.context.Example4 = Example4;
 	wrt($rt, `var roomswitch = new Example4($rt, $tw)\n`);
 
-	const example5App = '/repl/apps/example5.js';
-	wrt($rt, `const { Example5 } = require($tw.repl.twFolder + '${example5App}')\n`); $rt.prompt();
+	const { Example5 } = require($tw.repl.twFolder + '/repl/apps/example5.js');
+	$rt.context.Example5 = Example5;
 	wrt($rt, `var requestcounter = new Example5($rt, $tw)\n`); $rt.prompt();
 
 	$rt.setPrompt(promptText); $rt.prompt();
@@ -52,16 +57,17 @@ exports.startApps = function ($rt, $tw) {
 
 	$tw.repl.appTiddler = {
 		title: 'REPL Applications',
-		text: `
-[[Lights out!|Example 1 - Lights out!]]
+		text: '' +
+`<$button actions=<<websocket lightswitch>> > Light Switch </$button>
 
-[[You talkin' to me!?|Example2 - You talkin' to me!?]]
+<$button actions=<<websocket icons>> > Iconic! </$button>
 
-[[Light up a room!|Example 4 - Light up a room!]]
+<$button actions=<<websocket roomswitch>> > Light up a room! </$button>
 
-<$button actions=<<websocket example5 show>> > Example5 </$button>
+<$button actions=<<websocket requestcounter>> > Example5 Tiddler </$button>
 
-[[Dice Table]]
+<$button actions=<<websocket dice>> > Dice </$button>
+
 
 To install into any TiddlyWiki (single file or edition)<br/>
 Drag/drop, import, save, restart - these two plugins:

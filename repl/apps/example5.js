@@ -18,10 +18,13 @@ Get <$button to="Example5 code" actions=<<websocket example5 codeOnly>> > code <
 
 \*/
 "use strict";
-// Globals
+
+/*
+<h3> Example5 - Broadcasting tiddlers </h3>
+*/
 var $rt, $tw, self;
 
-// <h2> Constructor </h2>
+//<h2> Constructor </h2>
 // Assign references to global values
 // Assign the topic name of this app
 // Specify the prefix tiddler title for rooms
@@ -33,6 +36,8 @@ function Example5(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw; self = this;
 
   this.topic = 'example5';
+  this.title = 'Example5 Tiddler'
+  this.roomsPrefix = `$:/temp/${this.topic}/room/`;
 
   // Setup room title prefix
   //  (request.sender.room name will be added as a suffix)
@@ -42,30 +47,36 @@ function Example5(_$rt, _$tw) {
   // Register this module as a WebSocket message receiver
   $tw.repl.wss.addReceiver(this);
   
-  // Keeping a count of the number of times broadcast
+  // Keeping a count of the number of times room has been broadcast
   this.broadcastCount = 0;
 };
 
-// Functions called by WebSocket server
-
-// <h2> connection(connected) </h2>
+/*
+Functions called by WebSocket server
+*/
+//<h2> connection(connected) </h2>
 // Called when a WebSocket connects
+//  send placeholder/default tiddler that calls this app
 //  send tiddler 'Example5 code' of this JS code
 Example5.prototype.connection = function (connected) {
-  const { writeToWiki } = connected;
+  const { addToWiki, writeToWiki } = connected;
 
+  // Add a placeholder tiddler that calls this app
+  //  (unless the tiddler already exists)
+  addToWiki({ title: this.title, text: `<<websocket ${this.topic}>>` });
+  
   // Create tiddler of this source code
   const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
   writeToWiki(srcCodeTiddler(this, __filename, false)); // true = returns only code blocks
 }
 
-// <h2> close(disconnected) </h2>
+//<h2> close(disconnected) </h2>
 // Called when a WebSocket has closed
 Example5.prototype.close = function (disconnected) {
   const { ws } = disconnected;
 }
 
-// <h2> message(request) </h2>
+//<h2> message(request) </h2>
 /*
 Entry point to receive WebSocket requests
  return true == processed, false == not processed 
@@ -88,6 +99,8 @@ Example5.prototype.message = function (request) {
   if (!options || options === '(none)') { options = 'run'; }
 
   // Join room - room name specified in request.sender.room
+  // This app has only a single room - so override sender's room
+  // Insure we are joined to the room
   request.sender.room = 'request-count'
   this.rooms.join(request);
 
@@ -106,7 +119,7 @@ Example5.prototype.message = function (request) {
   }
 }
 
-// <h2> run(request) </h2>
+//<h2> run(request) </h2>
 // Process the request
 // Notice function is not a 'prototype' - like others above
 // So only available to this app
@@ -132,7 +145,7 @@ function run (request) {
   self.rooms.broadcast(request, broadcastText(request));
 }
 
-// <h2> mainTiddler(request) </h2>
+//<h2> mainTiddler(request) </h2>
 function mainTiddler (request) {
   return {
     title: 'Example5 Tiddler',
@@ -152,7 +165,7 @@ See [[Example5 code]]
 ` };
 }
 
-// <h2> broadcastText(request) </h2>
+//<h2> broadcastText(request) </h2>
 // Broadcast WikiText displaying the broadcast tiddler title and count of requests
 function broadcastText(request) {
   return '' +

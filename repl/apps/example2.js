@@ -15,37 +15,37 @@ WikiText to call app:
 "use strict";
 
 // Global
-var $rt, $tw;
+var $rt, $tw, self;
 
 function Example2(_$rt, _$tw) {
-  $rt = _$rt; $tw = _$tw;
+  $rt = _$rt; $tw = _$tw; self = this;
   this.topic = 'icons';
+  this.title = `Example2 - You talkin' to me!?`;
+  this.roomsPrefix = '$:/temp/icon/room/';
 
-  // Name of the room - 'tw-icons'
-  // Broadcast text goes into tiddler '$:/app/icons/broadcast'
   var { Rooms } = require($tw.repl.twFolder + '/repl/utils/rooms.js')
-  this.rooms = new Rooms($rt, $tw, '$:/temp/icons/broadcast');
+  this.rooms = new Rooms($rt, $tw, this.roomsPrefix);
   
   // Register this module as a WebSocket message receiver
   $tw.repl.wss.addReceiver(this);
 };
-
-// Called when WebSocket connects - when web page loads
+/*
+Functions called by WebSocket server
+*/
+//<h2> connection(connected) </h2>
+// Called when a WebSocket connects
+//  send placeholder/default tiddler that calls this app
+//  send tiddler 'Example5 code' of this JS code
 Example2.prototype.connection = function (connected) {
-  const { writeToWiki } = connected;
+  const { addToWiki, writeToWiki } = connected;
 
-  // Create base tiddler
-  writeToWiki({
-    title: `Example2 - You talkin' to me!?`,
-    created:  $tw.utils.stringifyDate(new Date()),
-    modified: $tw.utils.stringifyDate(new Date()),
-    text: `<<websocket icons>>`
-  });
+  // Add a placeholder tiddler that calls this app (unless the tiddler already exists)
+  addToWiki({ title: this.title, text: `<<websocket ${this.topic}>>` });
   
-  // Create source code tiddler 'Example2 code' for docs and examples
+  // Create source code tiddler for docs and examples
   // 'srcCodeTiddler(...)' returns tiddler of this code file
   const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
-  writeToWiki(srcCodeTiddler(this, __filename));
+  writeToWiki(srcCodeTiddler(this, __filename, false));
 }
 
 // Entry point to receive WebSocket requests
@@ -72,7 +72,7 @@ Example2.prototype.message = function (request) {
 
   // Since only have a single room
   //  set/override the room in sender tiddler
-  // Join the room - already joined? no problem 
+  // Insure we are joined to the room
   request.sender.room = 'tw-icons'
   this.rooms.join(request);
 

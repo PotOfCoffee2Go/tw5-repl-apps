@@ -7,7 +7,9 @@ license: MIT
 \*/
 
 "use strict";
+// Server-side encryption key - must match same in $:/poc2go/macro/websocket.js!!!
 const DEFAULT_WS_KEY = '_default_key_'
+
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -102,6 +104,7 @@ function wssServer($rt, nodeServer) {
 
   // Connected from browser - any type of wiki works - file://, content://, http(s)://, etc 
   wss.on('connection', (ws) => {
+console.log(wss.clients.length);
     //log(hue('Client wiki socket connected',13)); $rt.prompt();
 
     // Send a welcome message to the client (browser)

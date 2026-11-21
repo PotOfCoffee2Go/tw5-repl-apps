@@ -7,7 +7,7 @@ license: MIT
 
 const docs = require('./docCodeTiddler.js')
 
-// Create tiddler of source code. Usage: srcCodeTiddler(this, __filename)
+// Create tiddler of source code. Usage: srcCodeTiddler(this, __filename, codeOnly)
 exports.srcCodeTiddler = function (mdl, filename, codeOnly = false) {
   try {
     if (codeOnly) {
