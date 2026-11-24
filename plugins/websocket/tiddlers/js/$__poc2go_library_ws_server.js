@@ -104,7 +104,6 @@ function wssServer($rt, nodeServer) {
 
   // Connected from browser - any type of wiki works - file://, content://, http(s)://, etc 
   wss.on('connection', (ws) => {
-console.log(wss.clients.length);
     //log(hue('Client wiki socket connected',13)); $rt.prompt();
 
     // Send a welcome message to the client (browser)

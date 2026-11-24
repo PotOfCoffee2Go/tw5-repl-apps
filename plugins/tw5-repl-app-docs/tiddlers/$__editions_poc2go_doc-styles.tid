@@ -72,11 +72,11 @@ a .doc-attr {
 .doc-button svg {
 	height: 1em;
 }
-
+/*
 td svg {
 	height: 1em;
 }
-
+*/
 .doc-key {
 	color: <<color very-muted-foreground>>;
 	font-weight: bold;

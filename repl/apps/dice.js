@@ -22,7 +22,7 @@ AUTHOR: Dazzle UI
 \*/
 "use strict";
 // Global
-var $rt, $tw;
+var $rt, $tw, self;
 
 // Dice roll library
 var droll = require('droll'); // https://github.com/thebinarypenguin/droll
@@ -34,7 +34,7 @@ const notation = (nbrDice) => `${nbrDice}d6`;
 // --------------------------------------
 // Dice module - $rt is REPL runtime, $tw is server-side wiki
 function Dice(_$rt, _$tw) {
-  $rt = _$rt; $tw = _$tw;
+  $rt = _$rt; $tw = _$tw; self = this;
 
   const { Rooms } = require($tw.repl.twFolder + '/repl/utils/rooms.js');
   this.rooms = new Rooms($rt, $tw, '$:/temp/dice/roll');
@@ -52,9 +52,13 @@ function Dice(_$rt, _$tw) {
 
 // --------------------------------------
 // Optional - called when a WebSocket connects
-Dice.prototype.connection = function (connected) { }
-// Optional - called when a WebSocket has closed
-// Remove this closed connection from 'diceclients' room
+Dice.prototype.connection = function (connected) {
+  // Send dice tiddlers from server-side wiki to client
+  const { writeToWiki } = connected;
+  var diceTiddlers = JSON.parse($tw.wiki.getTiddlersAsJson('[tag[tra-dice]]'));
+  writeToWiki(diceTiddlers);
+}
+
 Dice.prototype.close  = function (request) {
   const { ws } = request;
 //  this.roomleave(ws);
@@ -120,13 +124,13 @@ Dice.prototype.clearDiceRoll = function () {
 // Reset dice 
 Dice.prototype.reset = function (request) {
   // Initial state of the dice 'table'
-  this.topic = 'dice'; this.name  = 'Dice Table';
+  this.topic = 'dice'; this.name  = 'Dice Game';
 
   this.nbrDice = 2; this.dieColorIdx = 0;
   this.minDice = 1; this.maxDice = 15;
   this.clearDiceRoll();
   if (request) {
-    const { writeToWiki, deleteTitles } = request;
+    const { writeToWiki } = request;
     writeToWiki(this.diceRollTiddler(request));
   }
 }
@@ -163,79 +167,14 @@ Dice.prototype.decNbrDice = function (request) {
   this.clear(request);
 }
 
-// Rotate thru die colors or select by color name
-Dice.prototype.color = function (request) {
-  const { options, writeToWiki } = request;
-  const opts = options.split('-');
-  // Select next color in list of colors
-  if (opts.length === 1) {
-    this.dieColorIdx++;
-    this.dieColorIdx = this.dieColorIdx >= dieColors.length ? 0 : this.dieColorIdx;
-    writeToWiki(this.diceRollTiddler(request));
-    return;
-  }
-  // Select by color name
-  const colorName = opts[1];
-  const idx = dieColors.indexOf(colorName);
-  if (idx > -1) {
-    this.dieColorIdx = idx;
-    writeToWiki(this.diceRollTiddler(request));
-  }
-}
-
 // --------------------------------------
 // The Dice Table tiddlers
 
-// 'Dice button bar' tiddler
-const diceButtons = (nbrDice, colorIdx) => `
-<$button actions=<<websocket dice 'roll'>> > roll </$button>&nbsp;
-<$button actions=<<websocket dice 'clear'>> > clear </$button>&nbsp;
-<$button actions=<<websocket dice 'dec'>> > - </$button>
-<span style="margin: 0 .5em 0 .5em;"> ${nbrDice} </span>
-<$button actions=<<websocket dice 'inc'>> > + </$button>&nbsp;
-<$button actions=<<websocket dice 'color'>> > color </$button>&nbsp;
-
-<div  style="margin: 0 0 0 .5em;">
-  <$button actions=<<websocket dice 'color-ivory'>> class="tc-btn-invisible">
-    <$image source="/files/dice/ivory/${colorIdx === 0 ? '1.png' : '0.png'}" width="24"/>
-  </$button>&nbsp;
-  <$button actions=<<websocket dice 'color-ebony'>> class="tc-btn-invisible">
-    <$image source="/files/dice/ebony/${colorIdx === 1 ? '1.png' : '0.png'}" width="24"/>
-  </$button>&nbsp;
-  <$button actions=<<websocket dice 'color-blue'>> class="tc-btn-invisible">
-    <$image source="/files/dice/blue/${colorIdx === 2 ? '1.png' : '0.png'}" width="24"/>
-  </$button>&nbsp;
-  <$button actions=<<websocket dice 'color-green'>> class="tc-btn-invisible">
-    <$image source="/files/dice/green/${colorIdx === 3 ? '1.png' : '0.png'}" width="24"/>
-  </$button>&nbsp;
-  <$button actions=<<websocket dice 'color-redpip'>> class="tc-btn-invisible">
-    <$image source="/files/dice/redpip/${colorIdx === 4 ? '1.png' : '0.png'}" width="24"/>
-  </$button>&nbsp;
-  <$button actions=<<websocket dice 'color-red'>> class="tc-btn-invisible">
-    <$image source="/files/dice/red/${colorIdx === 5 ? '1.png' : '0.png'}" width="24"/>
-  </$button>&nbsp;
-  <$button actions=<<websocket dice 'color-yellow'>> class="tc-btn-invisible">
-    <$image source="/files/dice/yellow/${colorIdx === 6 ? '1.png' : '0.png'}" width="24"/>
-  </$button>&nbsp;
-</div>
-`;
-
 // Markup of the dice roll total
-const diceTotal = (drollResult) => `@@font-size:1.5em; &nbsp;=&nbsp;${drollResult.total}@@`;
-
-// Markup of die image
-const dieImage = (pip, colorIdx) => `  <$button actions=<<websocket dice 'roll'>> class="tc-btn-invisible">
-    <$image source="/files/dice/${dieColors[colorIdx]}/${pip}.png" width="64"/>
-  </$button>
-`;
+const diceTotal = (drollResult) => `@@font-size:1.1em; =&nbsp;${drollResult.total}@@`;
 
 // Markup history dice roll total
-const otherDiceTotal = (drollResult) => `@@font-size:1em; &nbsp;=&nbsp;<b>${drollResult.total}</b>@@`;
-
-// Markup history die image
-const otherDieImage = (pip, colorIdx) => '' +
-`<span><$image source="/files/dice/${dieColors[colorIdx]}/${pip}.png" width="32"/></span>
-`;
+const otherDiceTotal = (drollResult) => `@@font-size:1em; =&nbsp;<b>${drollResult.total}</b>@@`;
 
 const installHelp = (request) => {
   if (request.options === 'reset') {
@@ -251,31 +190,45 @@ computer. Most recent rolls will be displayed.
 }
 
 Dice.prototype.otherHistoryText = function (request) {
+  // 
   const drollResult = this.lastDrollResult;
-  var otherImages = '';
-  drollResult.rolls.forEach(pip => { otherImages += otherDieImage(pip, this.dieColorIdx) });
-  const myDiceRoll = `<div style="width:40%;display:inline-block;"><table style="min-width:98%;max-width:98%;margin:4px 0 4px 0;"><tbody>
+  var diceImages = drollResult.rolls.map(pip => `{{||$:/poc2go/die${pip.toString()}}}`);
+  const myDiceRoll = { 
+    diecolour: request.sender.diecolour,
+    pipcolour: request.sender.pipcolour,
+    text:'' +
+`<div style="width:40%;display:inline-block;"><table style="min-width:98%;max-width:98%;margin:4px 0 4px 0;"><tbody>
 <tr><td>@@.ptg-mono Player: ${request.sender.tiddlerId}@@ - Rolls ${drollResult.rolls.length} Dice ${otherDiceTotal(drollResult)} </td></tr>
-<tr><td> <div class="ptg-flex-container" style="min-height:50px;">${otherImages}</div> </td></tr>
-</tbody></table></div>`;
+<tr><td> <div class="ptg-dice-flex-container" style="min-height:50px;">${diceImages.join('')}</div> </td></tr>
+</tbody></table></div>`
+  }
+
+  // Add to front of history
   this.othersRollHistory.unshift(myDiceRoll);
 
-  var otherHistory = '';
+  var sendHistory = [];
   for (var i=0; i<this.othersRollHistory.length && i<6; i++) {
-    otherHistory += this.othersRollHistory[i];
+    sendHistory.push(
+      Object.assign({}, this.othersRollHistory[i], { title: this.rooms.broadcastTitle(request)+(i.toString()) })
+    )
   }
-  
-  return otherHistory;
+  this.rooms.broadcast(request, sendHistory);
+
+  var otherHistoryTiddlers = Array(6).fill(0).map((roll,idx) => `{{$:/temp/dice/roll/history${idx}}}`);
+  return { 
+    title: this.rooms.broadcastTitle(request),
+    created: $tw.utils.stringifyDate(new Date()),
+    modified: $tw.utils.stringifyDate(new Date()),
+    text: otherHistoryTiddlers.join('') + `\n<!-- ${(new Date()).toString()} -->`
+  }
 }
 
 // Generate main tiddler (dice table) displaying the button bar and dice
 Dice.prototype.diceRollTiddler = function (request) {
   const drollResult = this.lastDrollResult;
-  var diceImages = '';
-  drollResult.rolls.forEach(pip => { diceImages += dieImage(pip, this.dieColorIdx) });
-
+  var diceImages = drollResult.rolls.map(pip => `{{||$:/poc2go/die${pip.toString()}}}`);
   return {
-    title: request.sender.title ? request.sender.title : 'Dice Table',
+    title: '$:/poc2go/dice/roll',
     tiddlerId: request.sender.tiddlerId,
     icon: '/files/dice/redpip/6.png',
     lastResult: JSON.stringify(drollResult),
@@ -283,42 +236,22 @@ Dice.prototype.diceRollTiddler = function (request) {
     nbrDice: this.nbrDice,
     minDice: this.minDice,
     maxDice: this.maxDice,
-    dieColorIdx: this.dieColorIdx,
-    color: dieColors[this.dieColorIdx],
     created: $tw.utils.stringifyDate(new Date()),
     modified: $tw.utils.stringifyDate(new Date()),
-    text: `<style>
-.ptg-flex-container {
+    text: '' +
+`<style>
+.ptg-dice-flex-container {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-
 </style>
 
-Press a die for a new roll or use the 'roll' button.
-
-@@.ptg-mono Player: ${request.sender.tiddlerId}@@
-
-${diceButtons(this.nbrDice, this.dieColorIdx)}
-
-<div class="ptg-flex-container" style="height:70px;">
-${diceImages}
+<div class="ptg-dice-flex-container" style="height:70px;">
+${diceImages.join('')}
 ${drollResult.total === 0 ? '' : diceTotal(drollResult)}
 </div>
-
-<$button actions=<<websocket dice 'reset'>> > reset </$button>&nbsp;
-
----
-
-<h2 style="width:100%">Recent rolls:</h2>
-
-{{||${this.rooms.broadcastTitle(request)}}}
-
-${installHelp(request)}
-
-` };
+`  }
 }
-// --------------------------------------
 
 exports.Dice = Dice;

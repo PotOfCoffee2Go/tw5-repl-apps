@@ -90,10 +90,14 @@ Room.prototype.leave = function (request) {
 
 Room.prototype.broadcast = function (wikitext, ws) {
   var unopenedWebSockets = [];
+  var tiddler = { title: this.broadcastTitle(), text: wikitext };
+  if (typeof wikitext !== 'string') {
+    tiddler = wikitext;
+  }
   this.replies.forEach((reply, idx) => {
     if (reply.ws.readyState > 1) { unopenedWebSockets.push(idx); return };  // next client
     if ( ws && ws === reply.ws )   { return };  // do not send to self
-    reply.writeToWiki({ title: this.broadcastTitle(), text: wikitext });
+    reply.writeToWiki(tiddler);
   });
   unopenedWebSockets.forEach(idx => this.replies.splice(idx, 1));
   return this;

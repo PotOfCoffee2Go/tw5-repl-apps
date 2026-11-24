@@ -40,13 +40,9 @@ exports.startApps = function ($rt, $tw) {
 	$rt.context.Lightswitch = Lightswitch;
 	wrt($rt, `var lightswitch = new Lightswitch($rt, $tw)\n`); $rt.prompt();
 
-	const { Example2 } = require($tw.repl.twFolder + '/repl/apps/example2.js');
-	$rt.context.Example2 = Example2;
-	wrt($rt, `var icons = new Example2($rt, $tw)\n`); $rt.prompt();
-
-	const { Example4 } = require($tw.repl.twFolder + '/repl/apps/example4.js');
-	$rt.context.Example4 = Example4;
-	wrt($rt, `var roomswitch = new Example4($rt, $tw)\n`);
+	const { Iconic } = require($tw.repl.twFolder + '/repl/apps/iconic.js');
+	$rt.context.Iconic = Iconic;
+	wrt($rt, `var iconic = new Iconic($rt, $tw)\n`); $rt.prompt();
 
 	const { Example5 } = require($tw.repl.twFolder + '/repl/apps/example5.js');
 	$rt.context.Example5 = Example5;
@@ -60,7 +56,7 @@ exports.startApps = function ($rt, $tw) {
 		text: '' +
 `<$button actions=<<websocket lightswitch>> > Light Switch </$button>
 
-<$button actions=<<websocket icons>> > Iconic! </$button>
+<$button actions=<<websocket iconic>> > Iconic! </$button>
 
 <$button actions=<<websocket roomswitch>> > Light up a room! </$button>
 

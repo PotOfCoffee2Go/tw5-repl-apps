@@ -3,7 +3,7 @@
   "name": "WebSocket",
   "description": "WebSocket to Node.js REPL server",
   "author": "poc2go",
-  "version": "1.4.11",
+  "version": "1.4.15",
   "source": "https://TBD",
   "list": "readme install usage program license",
   "plugin-type": "plugin",

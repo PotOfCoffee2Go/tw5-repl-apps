@@ -1,11 +1,11 @@
 /*\
-title: ./repl/apps/example2.js
+title: ./repl/apps/iconic.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
 To start app - at REPL prompt
-const { Example2 } = require($tw.repl.twFolder + '/repl/apps/example2.js');
-var icons = new Example2($rt, $tw)
+const { Iconic } = require($tw.repl.twFolder + '/repl/apps/iconic.js');
+var icons = new Iconic($rt, $tw)
 *  (curently automated) see ./repl/apps/startup.js
 
 WikiText to call app:
@@ -17,14 +17,14 @@ WikiText to call app:
 // Global
 var $rt, $tw, self;
 
-function Example2(_$rt, _$tw) {
+function Iconic(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw; self = this;
-  this.topic = 'icons';
-  this.title = `Example2 - You talkin' to me!?`;
-  this.roomsPrefix = '$:/temp/icon/room/';
-
+  this.topic = 'iconic';
+  this.title = `Iconic icons`;
+  
+  const prefix = '$:/temp/iconic/room/';
   var { Rooms } = require($tw.repl.twFolder + '/repl/utils/rooms.js')
-  this.rooms = new Rooms($rt, $tw, this.roomsPrefix);
+  this.rooms = new Rooms($rt, $tw, prefix);
   
   // Register this module as a WebSocket message receiver
   $tw.repl.wss.addReceiver(this);
@@ -36,7 +36,7 @@ Functions called by WebSocket server
 // Called when a WebSocket connects
 //  send placeholder/default tiddler that calls this app
 //  send tiddler 'Example5 code' of this JS code
-Example2.prototype.connection = function (connected) {
+Iconic.prototype.connection = function (connected) {
   const { addToWiki, writeToWiki } = connected;
 
   // Add a placeholder tiddler that calls this app (unless the tiddler already exists)
@@ -52,92 +52,67 @@ Example2.prototype.connection = function (connected) {
 // return true == processed, false == skip - not for this app 
 // For an example of ALL values and reply functions in 'request'
 //  See './repl/utils/template.js'
-Example2.prototype.message = function (request) {
-  const { topic, options, sender, navToTitle, writeToWiki } = request;
+Iconic.prototype.message = function (request) {
+  const { topic, sender, navToTitle, writeToWiki } = request;
+  var   { options } = request;
 
   // Request is not for us
   if (topic !== this.topic) { return false; }
-
-  // Create a copy of icon tiddler
-  //  The macro call will be replaced by response from server
-  if (options === 'clone') {
-    var newTiddler = {
-      title: $tw.wiki.generateNewTitle(sender.title.replace(/ +\d$/, '')),
-      text: '<<websocket icons>>'
-    };
-    writeToWiki(newTiddler);
-    navToTitle(newTiddler.title);
-    return true;
-  }
+  // No options - send an icon
+  if (!options || options === '(none)') { options = 'icon'; }
 
   // Since only have a single room
   //  set/override the room in sender tiddler
   // Insure we are joined to the room
-  request.sender.room = 'tw-icons'
+  request.sender.room = 'iconic'
   this.rooms.join(request);
 
+  switch (options) {
+    case 'icon':
+      this.rooms.broadcast(request, iconImage(request));
+      writeToWiki(randomTWIconTiddler(request));
+      navToTitle(this.title);
+      return true;
+    case 'codeDocs':
+    case 'codeOnly':
+      const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
+      writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
+      return true;
+    default: return false;
+  }
+
+}
+
+function iconImage (request) {
   // WikiText to be broadcast - transcluding random image from TW core icons
   // Text goes to '$:/app/icons/broadcast' - established when room was created above
   var iconName = twIcons[Math.floor(Math.random() * twIcons.length)]
-  var broadcastText = `<div style="display:flex;">` + 
+  return `<div style="display:flex;">` + 
     `<p style="margin:0 32px 0 0;border:1px solid;padding:6px 3px 0 3px;">{{$:/core/images/${iconName}}} </p>` +
     `<p style="margin-top:0em;"> ⇐ [[$:/core/images/${iconName}]] </p>` +
     `</div>`;
-  this.rooms.broadcast(request, broadcastText);
-
-  // Replace sender tiddler with ours which displays '$:/app/icons/broadcast'
-  writeToWiki(this.randomTWIconTiddler(request));
 }
-// --------------------------------------
 
-// --------------------------------------
 // Main tiddler
-//  note: in our case - 'this.room.broadcastTitle()' returns '$:/app/icons/broadcast/tw-icons'
-//
-// When first called 'request.sender.shortText' will not exist so
-//  will display the info and instructions - once user makes another
-//  request - 'request.sender.shortText' will exist so the intro
-//  and instructions will be in a <details>.
-
-Example2.prototype.randomTWIconTiddler = function (request) {
-  return {
-    title: request.sender.title,
+//  note: in our case - 'self.room.broadcastTitle()' returns '$:/temp/iconic/room/iconic'
+function randomTWIconTiddler (request) { return {
+    title: self.title,
     room:  request.sender.room,
     created:  $tw.utils.stringifyDate(new Date()),
     modified: $tw.utils.stringifyDate(new Date()),
     shortText: 'yes',
-    text: `
-Broadcast next random <$button actions=<<websocket icons>> > icon </$button>. 
+    text: '' +
+`Broadcast next random <$button actions=<<websocket iconic icon>> > icon </$button>. 
 
-{{${this.rooms.broadcastTitle(request)}}}
+{{${self.rooms.broadcastTitle(request)}}}
 
-${request.sender.shortText ? details() : instructions()}
+Bring up this wiki in another web page (anywhere!). Open tiddler 'Iconic icons',
+all will see the same icon!
 
-See [[Example2 code]] - Broadcast icons to all connected clients
+See [[Iconic code]] - Broadcast icons to all connected clients
 
 ` };
 }
-
-function details() { return '' +
-`<details><summary>More...</summary>
-${instructions()}
-</details>
-`;}
-
-function instructions() { return '' +
-`Everyone gets the same broadcasted icon. Can change frequently depending on number of users.
-
-Make a <$button actions=<<websocket icons clone>> > Clone </$button>.
-
-Or create a new tiddler with the text \`<<websocket icons>>\`.<br/>
-Will become the receiver of random icons!
-
-<<.warning "Any tiddler that calls the \`<<websocket icons>>\` macro<br/>
-@@WILL BE REPLACED!!!@@ as a random icon receiver!!!">>
-
-Bring up this wiki in another web page (anywhere!). Open tiddler 'Example2 - You talkin' to me!?',
-will see all icon receivers everywhere will have the same icon!
-`;}
 
 // List of $:/core/images icons
 const twIcons = ['add-comment', 'advanced-search-button', 'auto-height', 'bold', 'cancel-button',
@@ -159,4 +134,4 @@ const twIcons = ['add-comment', 'advanced-search-button', 'auto-height', 'bold',
  'unlocked-padlock', 'up-arrow', 'video', 'warning'];
 
 
-exports.Example2 = Example2;
+exports.Iconic = Iconic;
