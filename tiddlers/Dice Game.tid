@@ -1,0 +1,42 @@
+bg: green
+created: 20261119162017100
+creator: kim
+diecolour: MediumVioletRed
+modified: 20261124012606963
+modifier: kim
+pipcolour: Cyan
+room: history
+tags: tra-dice
+title: Dice Game
+type: text/vnd.tiddlywiki
+
+<$button actions=<<websocket dice 'roll'>> > roll </$button>&nbsp;
+<$button actions=<<websocket dice 'clear'>> > clear </$button>&nbsp;
+<$button actions=<<websocket dice 'dec'>> > - </$button>
+<span style="margin: 0 .5em 0 .5em;"> {{$:/poc2go/dice/roll!!nbrDice}} </span>
+<$button actions=<<websocket dice 'inc'>> > + </$button>&nbsp;
+
+<div>{{||$:/poc2go/dice/roll}}</div>
+<$button actions=<<websocket dice 'reset'>> > reset </$button>
+
+<details ><summary> Dice colours </summary>
+<div style="display:flex;">
+<div style="flex:left;max-width:49%;border-top: 2px solid;border-left: 2px solid;border-radius:8px;margin:0 .5em 0 .5em;padding: 0 0 0 .5em;">
+<h3>Face:</h3>
+<p style="float:right;margin:-2em 2em -2em 0;"> {{||$:/poc2go/die5}} </p>
+{{||colour-picker dice}}
+</div>
+<div style="flex:right;max-width:49%;border-top: 2px solid;border-left: 2px solid;border-radius:8px;margin:0 .5em 0 .5em;padding: 0 0 0 .5em;">
+<h3>Pips:</h3>
+<p style="float:right;margin:-2em 2em -2em 0;"> {{||$:/poc2go/die5}} </p>
+{{||colour-picker pip}}
+</div>
+</div>
+</details>
+
+---
+
+<h2 style="width:100%">Recent rolls:</h2>
+
+{{$:/temp/dice/roll/history}}
+
