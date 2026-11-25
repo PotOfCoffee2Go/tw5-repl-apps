@@ -1,0 +1,12 @@
+{
+  "title": "$:/plugins/poc2go/websocket/server",
+  "name": "WebSocketServer",
+  "description": "WebSocket Server to Node.js REPL",
+  "author": "poc2go",
+  "version": "1.5.0",
+  "source": "https://TBD",
+  "list": "readme install usage program license",
+  "plugin-type": "plugin",
+  "stability": "STABILITY_2_STABLE",
+  "core-version": ">=5.0.0"
+}

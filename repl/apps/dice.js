@@ -23,10 +23,10 @@ AUTHOR: Dazzle UI
 "use strict";
 // Global
 var $rt, $tw, self;
+var $twdb;
 
 // Dice roll library
 var droll = require('droll'); // https://github.com/thebinarypenguin/droll
-const dieColors = ['ivory', 'ebony', 'blue', 'green', 'redpip', 'red', 'yellow'];
 
 // Dice notation - six sided die
 const notation = (nbrDice) => `${nbrDice}d6`;
@@ -35,6 +35,7 @@ const notation = (nbrDice) => `${nbrDice}d6`;
 // Dice module - $rt is REPL runtime, $tw is server-side wiki
 function Dice(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw; self = this;
+  $twdb = require($tw.repl.twFolder + '/repl/twdb/twdb.js').$twdb;
 
   const { Rooms } = require($tw.repl.twFolder + '/repl/utils/rooms.js');
   this.rooms = new Rooms($rt, $tw, '$:/temp/dice/roll');
@@ -55,7 +56,7 @@ function Dice(_$rt, _$tw) {
 Dice.prototype.connection = function (connected) {
   // Send dice tiddlers from server-side wiki to client
   const { writeToWiki } = connected;
-  var diceTiddlers = JSON.parse($tw.wiki.getTiddlersAsJson('[tag[tra-dice]]'));
+  var diceTiddlers = JSON.parse($twdb.wiki.getTiddlersAsJson('[tag[tra-dice]]'));
   writeToWiki(diceTiddlers);
 }
 

@@ -1,0 +1,260 @@
+title: Docsmgr code
+type: text/vnd.tiddlywiki
+
+<div class="combom" style="font-family:monospace;padding:.5em .5em 0 .4em;border:1px solid;border-radius:8px">
+title: ./repl/apps/docsmgr.js<br/>
+author: poc2go @ https://talk.tiddlywiki.org/<br/>
+license: MIT<br/>
+<br/>
+To start docsmgr - at REPL prompt<br/>
+const { Docsmgr } = require($tw.repl.twFolder + '/repl/apps/docsmgr.js');<br/>
+var docsmgr = new Docsmgr($rt, $tw)<br/>
+*  (curently automated) see ./repl/apps/startup.js<br/>
+<br/>
+<hr>
+<br/>
+When in code only mode - copy/paste into a new tiddler:<br/>
+<br/>
+Get <$button to="Docsmgr code" actions=<<websocket docsmgr codeDocs>> > full </$button> code docs <span>&nbsp;</span>
+Get <$button to="Docsmgr code" actions=<<websocket docsmgr codeOnly>> > code </$button> only <br/>
+<br/>
+
+</div>
+
+```js
+"use strict";
+
+```
+
+<div class="codebom" style="font-family:monospace;padding:0 .5em 0 .4em;border:1px solid;border-radius:8px">
+
+<h3> Docsmgr - Documentation Manager </h3>
+
+</div>
+
+```js
+var $rt, $tw, self;
+var $twdocs; // TiddlyWiki TW5-REPL-Apps documentation database
+
+const path = require('node:path');
+
+```
+
+<div class="codecom" style="font-family:monospace;">
+
+<h2> Constructor </h2>
+&nbsp;Assign references to global values<br/>
+&nbsp;Assign the topic name of this app<br/>
+&nbsp;TW5-REPL-Apps docs are in TiddlyWiki on Node.js wiki used as database<br/>
+&nbsp; tiddlywiki ./repl/docs &#45;&#45;listen port=8081 host=0.0.0.0<br/>
+&nbsp;Boot the wiki given TiddlyWikiFolder directory - one with 'tiddlywiki.info'<br/>
+&nbsp;Register this app to get connection, close, and message<br/>
+&nbsp; calls from the WebSocket server<br/>
+
+</div>
+
+```js
+function Docsmgr(_$rt, _$tw) {
+  $rt = _$rt; $tw = _$tw; self = this;
+
+  this.topic = 'docsmgr';
+  this.title = 'Docsmgr Tiddler'
+
+  // Boot the docs database so can use TW functions and filters to access tiddlers
+  $twdocs = require('tiddlywiki').TiddlyWiki();
+  $twdocs.boot.argv = [path.resolve(__dirname, '../docs')];
+  $twdocs.boot.boot(() => { }) // after boot finished
+
+  // Register this module as a WebSocket message receiver
+  $tw.repl.wss.addReceiver(this);
+};
+
+```
+
+<div class="codebom" style="font-family:monospace;padding:0 .5em 0 .4em;border:1px solid;border-radius:8px">
+
+Functions called by WebSocket server when client socket connection state changes<br/>
+
+</div>
+<div class="bomcom" style="font-family:monospace;">
+
+<h2> connection(connected) </h2>
+&nbsp;Called when a WebSocket connects<br/>
+&nbsp; send placeholder/default tiddler transcluded by plugin 'readme'<br/>
+&nbsp;  ie: readme text is `{{$:/poc2go/tw5-repl-apps/docs/list}}`<br/>
+&nbsp; send tiddler 'Docsmgr code' of this JS code<br/>
+
+</div>
+
+```js
+Docsmgr.prototype.connection = function (connected) {
+  const { writeToWiki } = connected;
+
+  // Placeholder tiddler that calls this app for user/dev docs
+  writeToWiki({
+    title: '$:/poc2go/tw5-repl-apps/docs/list',
+    tags: 'tra-docs',
+    text: `Docs for <$button actions=<<websocket docsmgr user>> > Users </$button>&nbsp; or&nbsp; ` +
+    `<$button actions=<<websocket docsmgr dev>> > Developers </$button>` +
+    ``
+  });
+  
+  // Create tiddler of this source code
+  const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
+  writeToWiki(srcCodeTiddler(this, __filename, false)); // true = returns only code blocks
+}
+
+```
+
+<div class="codecom" style="font-family:monospace;">
+
+<h2> close(disconnected) </h2>
+&nbsp;Called when a WebSocket has closed<br/>
+&nbsp;Can do app specific resource cleanup >
+&nbsp;<<.note "Unable to reply as the WebSocket has already shutdown">>
+
+</div>
+
+```js
+Docsmgr.prototype.close = function (disconnected) {
+  const { ws } = disconnected;
+}
+
+```
+
+<div class="codebom" style="font-family:monospace;padding:0 .5em 0 .4em;border:1px solid;border-radius:8px">
+
+Entry point to receive WebSocket requests<br/>
+
+</div>
+<div class="bomcom" style="font-family:monospace;">
+
+<h2> message(request) </h2>
+&nbsp;Check message is for this app<br/>
+&nbsp;Set default options if options not provided<br/>
+&nbsp;Based on the options - process the request<br/>
+
+</div>
+
+```js
+Docsmgr.prototype.message = function (request) {
+  const { topic, writeToWiki, navToTitle }   = request;
+  var   { options } = request;
+
+  // Request is not for us - no options default to 'user'
+  if (topic !== this.topic) { return false; }
+  if (!options || options === '(none)') { options = 'user'; }
+
+  // Run the request
+  switch (options) {
+    case 'user':    user(request);   return true;
+    case 'dev':     dev(request);    return true;
+    case 'remove':  remove(request); return true;
+    case 'codeDocs':
+    case 'codeOnly':
+      const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
+      writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
+      navToTitle('Docsmgr code');
+      return true;
+    default:
+      return false;
+  }
+}
+
+
+```
+
+<div class="codebom" style="font-family:monospace;padding:0 .5em 0 .4em;border:1px solid;border-radius:8px">
+
+Functions called based on request options field<br/>
+
+</div>
+<div class="bomcom" style="font-family:monospace;">
+
+<h2> user(request) </h2>
+&nbsp;Get user documentation tiddlers from docs TW database <br/>
+
+</div>
+
+```js
+function user(request) {
+  const { writeToWiki } = request;
+
+  // Send user docs tiddlers to client
+  var docsTiddlers = JSON.parse($twdocs.wiki.getTiddlersAsJson('[tag[tra-docs-user]]'));
+  writeToWiki(docsTiddlers);
+
+  // Update readme transcluded tiddler {{$:/poc2go/tw5-repl-apps/docs/list}}
+  writeToWiki({
+    title: '$:/poc2go/tw5-repl-apps/docs/list',
+    list: '$:/poc2go/tra/user/intro $:/poc2go/tra/user/install $:/poc2go/tra/user/usage',
+    tags: 'tra-docs',
+    text: `Docs for <$button actions=<<websocket docsmgr user>> > Users </$button>&nbsp; or&nbsp; ` +
+    `<$button actions=<<websocket docsmgr dev>> > Developers </$button>&nbsp;` +
+    `&nbsp; Can <$button actions=<<websocket docsmgr remove>> > remove </$button> documentaion tiddlers` +
+      `\n\n!!! Received User Documentation - (${docsTiddlers.length}) tiddlers\n` +
+      '<<tabs "[list[$:/poc2go/tw5-repl-apps/docs/list!!list]]" "$:/poc2go/tra/user/intro" "$:/state/tw5-repl-apps/docs/user-tabs" >>\n'
+  });
+}
+
+```
+
+<div class="codecom" style="font-family:monospace;">
+
+<h2> dev(request) </h2>
+&nbsp;Get developer documentation tiddlers from docs TW database <br/>
+
+</div>
+
+```js
+function dev(request) {
+  const { writeToWiki } = request;
+
+  // Send user docs tiddlers to client
+  var docsTiddlers = JSON.parse($twdocs.wiki.getTiddlersAsJson('[tag[tra-docs-dev]]'));
+  writeToWiki(docsTiddlers);
+
+  // Update readme transcluded tiddler {{$:/poc2go/tw5-repl-apps/docs/list}}
+  writeToWiki({
+    title: '$:/poc2go/tw5-repl-apps/docs/list',
+    list: '$:/poc2go/tra/dev/intro $:/poc2go/tra/dev/install $:/poc2go/tra/dev/usage',
+    tags: 'tra-docs',
+    text: `Docs for <$button actions=<<websocket docsmgr user>> > Users </$button>&nbsp; or&nbsp; ` +
+    `<$button actions=<<websocket docsmgr dev>> > Developers </$button>&nbsp;` +
+    `&nbsp; Can <$button actions=<<websocket docsmgr remove>> > remove </$button> documentaion tiddlers` +
+    `\n\n!!! Received Developer Documentation (${docsTiddlers.length}) tiddlers\n` +
+    `\nSee Documentation Manager - Docsmgr code - ` +
+    `<$button actions=<<websocket docsmgr codeDocs>> > full </$button> or <$button actions=<<websocket docsmgr codeOnly>> > code </$button> only` +
+    '<<tabs "[list[$:/poc2go/tw5-repl-apps/docs/list!!list]]" "$:/poc2go/tra/dev/intro" "$:/state/tw5-repl-apps/docs/dev-tabs" >>\n'
+  });
+}
+
+```
+
+<div class="codecom" style="font-family:monospace;">
+
+<h2> remove(request) </h2>
+
+</div>
+
+```js
+function remove(request) {
+  const { deleteTitles, writeToWiki } = request;
+
+  // Send list of docs tiddlers to be deleted from client wiki
+  var docsTitles = $twdocs.wiki.filterTiddlers('[tag[tra-docs]]');
+  deleteTitles(docsTitles);
+
+  // Update readme transcluded tiddler {{$:/poc2go/tw5-repl-apps/docs/list}}
+  writeToWiki({
+    title: '$:/poc2go/tw5-repl-apps/docs/list',
+    list: '$:/poc2go/tra/dev/intro $:/poc2go/tra/dev/install $:/poc2go/tra/dev/usage',
+    tags: 'tra-docs',
+    text: `Docs for <$button actions=<<websocket docsmgr user>> > Users </$button>&nbsp; or&nbsp; ` +
+    `<$button actions=<<websocket docsmgr dev>> > Developers </$button>` +
+    `\n\n!!! Removed Documentation tiddlers from client wiki\n` +
+    ``
+  });
+}
+
+exports.Docsmgr = Docsmgr;

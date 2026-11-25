@@ -1,0 +1,189 @@
+/*\
+title: $:/poc2go/library/ws/server.js
+type: application/javascript
+module-type: library
+author: poc2go @ https://talk.tiddlywiki.org/
+license: MIT
+\*/
+
+"use strict";
+// Server-side encryption key - must match same in $:/poc2go/macro/websocket.js!!!
+const DEFAULT_WS_KEY = '_default_key_'
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+// Shortcuts
+const { log } = console;
+const hue = (txt, code=214) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
+
+// Functions that perform actions on client wiki are
+//  executed with the client's socket and encrytion instances
+// Thus modules loaded into REPL as 'receivers' do not have
+//  to keep track of WebSocket connection instances
+// These functions are passed to the REPL App 'message()' function
+function replies(ws, encrypt) {
+  return {
+    ws,
+    openStory :  (title)   => { ws.send(encrypt({openStory:    title})); },
+    closeStory:  (title)   => { ws.send(encrypt({closeStory:   title})); },
+    navToTitle:  (title)   => { ws.send(encrypt({navToTitle:   title})); },
+    deleteTitles:(titles)  => { ws.send(encrypt({deleteTitles: titles})); },
+    writeToWiki: (tiddler) => { ws.send(encrypt({writeToWiki:  tiddler})); },
+    addToWiki:   (tiddler) => { ws.send(encrypt({addToWiki:    tiddler})); },
+  };
+};
+
+// Placeholder when WebSocket server ($tw.repl.wss) has not started or broken
+const wssPlaceholder = {
+  send: (data) => { log(hue('WebSocket Server: Not available',9)) }
+};
+
+// WebSocket server handler
+function wssServer($rt, nodeServer) {
+  // --------------------------------------
+  // Locate the WebSocket (ws) library
+  
+  // Is './node_modules/ws' found in this dirPath?
+  const isWsLib = (dirPath) => fs.existsSync(dirPath) && fs.statSync(dirPath).isDirectory()
+    && fs.existsSync(path.resolve(dirPath, './node_modules/ws'));
+
+  // From wikiTiddlersPath
+  //  recursive check parent folders for first 'node_modules' that has 'ws' installed 
+  var dependencies;
+  var folder = $tw.boot.wikiTiddlersPath.split('/');
+  while (folder.length) {
+    folder.pop();
+    if (isWsLib(folder.join('/'))) {
+      folder.push('node_modules');
+      dependencies = folder.join('/');
+      break;
+    }
+  }
+
+  // Get 'ws' module - if not found exit displaying the npm command to install it
+  var WebSocket;
+  try {
+    WebSocket = require(path.resolve(dependencies, 'ws'));
+  } catch (err) {
+    log(hue(`WebSocket library not found. Please install:`,125));
+    log(`npm install ws --prefix '${$tw.repl.folder}'`);
+    process.exit(-1);
+  }
+
+  // --------------------------------------
+  // Encryption
+
+  // Set encryption key to default unless provided on command line
+  // 'wskey' custom param https://tiddlywiki.com/static/NamedCommandParameters.html
+  if (!$rt.context.$webserver.get('wskey')) {
+    $rt.context.$webserver.variables['wskey'] = DEFAULT_WS_KEY;
+  }
+
+  // Encrypt JS object 'reply' using 'wskey' parameter value
+  const encrypt = (reply) => $tw.crypto.encrypt(JSON.stringify(reply),
+    $rt.context.$webserver.get('wskey'));
+
+  // --------------------------------------
+  // WebSocket Server (wss)
+
+  // Create a WebSocket riding on TW WebServer's base HTTP connection (nodeserver)
+  const wss = new WebSocket.Server({ server: nodeServer });
+  // Reference socket server via REPL - to broadcast use - $tw.repl.wss.send('message')
+  $tw.repl.wss = wss;
+
+  // Display what is happening
+  // For pretty output (async stuff going on)
+  //  - displaying this info here - upon WebSocket startup
+  log(hue(`WebSocket Serving on ws://${nodeServer.address().address}:${nodeServer.address().port}`,13));
+  log(hue(`Assign REPL access to instances:`,104));
+  log(hue(' $rt (REPLServer), $nodeserver (WebSocket server), $webserver (TW WebServer)',104));
+  log(hue(' Server-side: $tw (WebServer wiki), $twdb (App tiddler database)',104));
+  log(hue(`Start Node.js applications in REPL context:`,2));
+  $rt.prompt();
+
+  // Connected from browser - any type of wiki works - file://, content://, http(s)://, etc 
+  wss.on('connection', (ws) => {
+    //log(hue('Client wiki socket connected',13)); $rt.prompt();
+
+    // Send a welcome message to the client (browser)
+    ws.send('Welcome from server');
+
+    var request = { wsStatus: 'connection'};
+    receiverList.forEach(receiver => {
+      if (receiver.connection) { receiver.connection({ ...request, ...replies(ws, encrypt) }) };
+    });
+
+    // Handler calls all message receivers message() function
+    ws.on('message', (message) => {
+      try {
+        var decrypted = $tw.crypto.decrypt(message.toString(),
+          $rt.context.$webserver.get('wskey'));
+        // if decryption error: response triggers client to ask for correct key
+        if (!decrypted) {
+          ws.send('Welcome: wskey does not match');
+          return;
+        }
+
+        var request = JSON.parse(decrypted);
+        // Insure request has sender and tiddlerId fields
+        request.wsStatus = 'message';
+        if (!request.sender) request.sender = {};
+        if (!request.sender.tiddlerId) {
+          request.sender.tiddlerId = require('node:crypto').randomBytes(4).toString('hex');
+        }
+
+        receiverList.forEach(receiver => {
+          if (receiver.message) { receiver.message({ ...request, ...replies(ws, encrypt) }) };
+        });
+      } catch (err) {
+        log(hue(`receiver message(...) error: ${err}`,9));
+        log(hue(err.stack,9));$rt.prompt();
+      }
+      // log(hue(`Client wiki socket received: ${message}`,13)); $rt.prompt();
+    });
+
+    // Close event handler
+    ws.on('close', () => {
+      var request = { ws, wsStatus: 'disconnected' };
+      receiverList.forEach(receiver => {
+        if (receiver.close) { receiver.close({ ...request }) };
+      });
+      //log(hue('Client wiki socket disconnected',13)); $rt.prompt();
+    });
+  });
+
+  // --------------------------------------
+  // WebSocket Message Receivers
+  //  REPL Apps '$tw.repl.wss.addReceiver(this);'
+  // app.message(request) called with stuff - including WebSocket message
+
+  // List of WebSocket message receivers
+  const receiverList = [];
+  // Register/unRegister receiver
+  wss.addReceiver = function(receiver) {
+    receiverList.push(receiver);
+  }
+
+  wss.removeReceiver = function(receiver) {
+    var r = receiverList.indexOf(receiver);
+    while(r !== -1) {
+      receiverList.splice(t,1);
+      t = receiverList.indexOf(receiver);
+    }
+  }
+
+  // Rarely used!! - Send to ALL connected clients
+  // See './repl/utils/room.js' for a REPL app
+  //  to broadcast to a room of clients using the app
+  wss.send = function(data = { topic: 'sync' }) {
+    wss.clients.forEach(function each(client) {
+      if (client.readyState === wss.options.WebSocket.OPEN) {
+        client.send(data);
+      }
+    });
+  }
+}
+
+exports.wssServer = wssServer;
+exports.wssPlaceholder = wssPlaceholder;

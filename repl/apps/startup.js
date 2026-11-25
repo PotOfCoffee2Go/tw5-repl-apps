@@ -18,15 +18,23 @@ const { stdout } = process;
 const hue = (txt, code=214) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
 const wrt = ($rt, txt, code=TCLR) => { stdout.write(`\x1b[38;5;${code}m`);$rt.write(txt);stdout.write(`\x1b[0m`); }
 
-
 exports.startApps = function ($rt, $tw) {
+	
+	// Prevent any more changes to Webserver wiki
+	$tw.wiki.addTiddler = () => {} 
+	$tw.wiki.deleteTiddler = () => {} 
+
+  // Create the reference to TW database in REPL
+  $rt.context.$twdb = require($tw.repl.twFolder + '/repl/twdb/twdb.js').$twdb;
+
+	// Sidebar network status to REPL
+	const { Netstat } = require($tw.repl.twFolder + '/repl/apps/netstat.js');
+	$rt.context.Netstat = Netstat;
+	$rt.context.netstat = new $rt.context.Netstat($rt, $tw);
+
 	const promptText = $rt.getPrompt();
 	$rt.setPrompt(' ');
 	wrt($rt,'\n');
-
-	const { Netstat } = require($tw.repl.twFolder + '/repl/apps/netstat.js');
-	$rt.context.Netstat = Netstat;
-	wrt($rt, `var netstat = new Netstat($rt, $tw)\n`); $rt.prompt();
 
 	const { Docsmgr } = require($tw.repl.twFolder + '/repl/apps/docsmgr.js');
 	$rt.context.Docsmgr = Docsmgr;

@@ -1,0 +1,20 @@
+title: REPL Applications
+type: text/vnd.tiddlywiki
+
+<$button actions=<<websocket lightswitch>> > Light Switch </$button>
+
+<$button actions=<<websocket iconic>> > Iconic! </$button>
+
+<$button actions=<<websocket roomswitch>> > Light up a room! </$button>
+
+<$button actions=<<websocket requestcounter>> > Example5 Tiddler </$button>
+
+<$button actions=<<websocket dice>> > Dice </$button>
+
+
+To install into any TiddlyWiki (single file or edition)<br/>
+Drag/drop, import, save, restart - these two plugins:
+
+ * [[WebSocket|$:/plugins/poc2go/websocket]] ~$:/plugins/poc2go/websocket<br/>
+ * [[Die Images|$:/plugins/poc2go/dieimages]] ~$:/plugins/poc2go/dieimages
+
