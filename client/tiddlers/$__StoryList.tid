@@ -1,5 +1,7 @@
-created: 20261125130520121
-list: [[Lightswitch - Lights out!]] [[Lightswitch code]] [[REPL Applications]]
-modified: 20261125224707016
+created: 20261128154231155
+creator: poc2go
+list: $:/ControlPanel $:/plugins/poc2go/websocket/client
+modified: 20261128154238931
+modifier: poc2go
 title: $:/StoryList
 type: text/vnd.tiddlywiki

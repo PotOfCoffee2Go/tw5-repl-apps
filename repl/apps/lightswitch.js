@@ -10,9 +10,9 @@ Click a switch to turn a light on or off
 * ''heavily'' commented to assist developers new to TW5 REPL Apps
 
 To start 'lightswitch' app - at REPL prompt:
-`const { Lightswitch } = require($tw.repl.folder + '/repl/apps/lightswitch.js')`
-`var lightswitch = new Lightswitch($rt, $tw)`
- * curently automated - see ./repl/apps/startup.js
+`const { Lightswitch } = require($tw.repl.path + '/repl/apps/lightswitch.js')`
+`const lightswitch = new Lightswitch($rt, $twdb)`
+ * curently automated - see ./repl/startup.js
 
 WikiText macro to call app:
 `<$button actions=<<websocket lightswitch on>> > Flip switch on </$button>`
@@ -114,24 +114,13 @@ server does normal network resource cleanup upon disconnect.
 //</details>
 Lightswitch.prototype.connection = function (connected) {
   // console.log('--- connection ---'); console.dir(connected, { depth:0}); $rt.prompt();
-
-  // Using two of the __reply__ functions: 
-  //  writeToWiki() adds or overwrites a tiddler on the client
-  //  addToWiki() writes a tiddler on the client only if the tiddler does
-  //   not already exist
-  const { writeToWiki, addToWiki } = connected;
-
-  // Add a placeholder tiddler that calls this app unless the tiddler already exists
-  addToWiki({ title: this.title, text: `<<websocket ${this.topic}>>` });
 }
-//> See [[TiddlyWikiFolders|https://tiddlywiki.com/static/TiddlyWikiFolders.html]] for '$tw.repl.twFolder' info
 //<h2> close(disconnected) </h2>
 // Called when a client has disconnected from the server
 // Can be used to cleanup any app specific socket connection resources
 // Function is rarely needed and doesn't need to be defined if not in use.
 Lightswitch.prototype.close = function (disconnected) {
   // console.log('--- disconnected ---'); console.dir(disconnected, { depth:0}); $rt.prompt();
-  const { ws } = disconnected;
 } 
 //> '''close(disconnect)''' can not reply to client wiki<br/> as websocket comms are all gone ;(
 // <hr class="ptg-hr">
@@ -187,7 +176,7 @@ Lightswitch.prototype.message = function (request) {
       return flipSwitch(request);
     case 'codeDocs':
     case 'codeOnly':
-      const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
+      const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
       writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
       return true;
     default: return false;

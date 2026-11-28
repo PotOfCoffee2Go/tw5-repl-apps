@@ -1,0 +1,39 @@
+title: $:/content/websocket/client/install/single
+caption: single file
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+<h2> Single-file TiddlyWikis</h2>
+<div style="padding:0 1em 0 1em;border:1px solid;border-radius:6px;">
+
+Brain-dead simple ...
+
+ * Open https://potofcoffee2go.github.io/Game-of-Life.html
+ **  (is https://tiddlyWiki.com/empty.html with the plugin)
+ * Will see connection status in the sidebar
+ * Save locally, or not - can use as is
+
+<hr class="ptg-hr"/>
+
+To manually do above ...
+
+ * Open https://tiddlyWiki.com/empty.html
+ * Drag/drop $:/plugins/poc2go/websocket/client into it
+ * When asked - import it
+ * Save file on your local drive
+ * Open the saved HTML file 
+ * Will see connection status in the sidebar
+
+<hr class="ptg-hr"/>
+
+Existing single-file wiki ...
+
+ * Drag/drop $:/plugins/poc2go/websocket/client into it
+ * Save file on your local drive
+ * Open the saved HTML file 
+ * Will see connection status in the sidebar
+
+</div>

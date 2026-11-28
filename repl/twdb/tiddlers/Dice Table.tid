@@ -1,13 +1,10 @@
-bg: green
+title: Dice Table
 created: 20261119162017100
-creator: kim
-diecolour: MediumVioletRed
+creator: poc2go
 modified: 20261124012606963
-modifier: kim
-pipcolour: Cyan
+modifier: poc2go
 room: history
 tags: tra-dice
-title: Dice Game
 type: text/vnd.tiddlywiki
 
 <$button actions=<<websocket dice 'roll'>> > roll </$button>&nbsp;

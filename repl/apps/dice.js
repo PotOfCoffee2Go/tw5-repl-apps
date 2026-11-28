@@ -1,29 +1,17 @@
 /*\
-title: dice.js
+title: ./repl/apps/dice.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
-Die images are server-side in ./files/dice/{color}/{number}.png
-They are also in the '$:/plugins/poc2go/repl/dieimages' TW plugin
-* Is recommended to install the 'dieimages' plugin
-* Depending on browser cache - the network latency can be noticable to get images
-* 'dieimages' plugin is required for single-file wikis (since no server ;)
-
-To start Dice roller - at REPL prompt (curently automated):
-const { Dice } = require($tw.repl.folder + '/repl/apps/dice.js');
-var dice = new Dice($rt, $tw)
-* 
-* 
-ICON https://www.svgrepo.com/svg/532269/dice-six
-COLLECTION: Dazzle Line Icons
-LICENSE: CC Attribution License
-AUTHOR: Dazzle UI
+To start Dice roller - at REPL prompt:
+const { Dice } = require($tw.repl.path + '/repl/apps/dice.js');
+const dice = new Dice($rt, $twdb)
+*  (curently automated) see ./repl/startup.js
 
 \*/
 "use strict";
 // Global
 var $rt, $tw, self;
-var $twdb;
 
 // Dice roll library
 var droll = require('droll'); // https://github.com/thebinarypenguin/droll
@@ -31,13 +19,11 @@ var droll = require('droll'); // https://github.com/thebinarypenguin/droll
 // Dice notation - six sided die
 const notation = (nbrDice) => `${nbrDice}d6`;
 
-// --------------------------------------
 // Dice module - $rt is REPL runtime, $tw is server-side wiki
 function Dice(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw; self = this;
-  $twdb = require($tw.repl.twFolder + '/repl/twdb/twdb.js').$twdb;
 
-  const { Rooms } = require($tw.repl.twFolder + '/repl/utils/rooms.js');
+  const { Rooms } = require($tw.repl.path + '/repl/utils/rooms.js');
   this.rooms = new Rooms($rt, $tw, '$:/temp/dice/roll');
 
   this.othersRollHistory = [];
@@ -51,18 +37,10 @@ function Dice(_$rt, _$tw) {
   $tw.repl.wss.addReceiver(this);
 };
 
-// --------------------------------------
 // Optional - called when a WebSocket connects
-Dice.prototype.connection = function (connected) {
-  // Send dice tiddlers from server-side wiki to client
-  const { writeToWiki } = connected;
-  var diceTiddlers = JSON.parse($twdb.wiki.getTiddlersAsJson('[tag[tra-dice]]'));
-  writeToWiki(diceTiddlers);
-}
-
 Dice.prototype.close  = function (request) {
   const { ws } = request;
-//  this.roomleave(ws);
+  // this.room.leave(ws);
 }
 
 // Entry point - receive WebSocket request
@@ -70,19 +48,16 @@ Dice.prototype.close  = function (request) {
 Dice.prototype.message = function (request) {
   // For example of ALL values and reply functions in 'request'
   //  See './repl/apps/netstat.js'
-  const { topic, options, sender, navToTitle } = request;
-
-  // -------------------
-  // Process request
-
+  const { topic, sender, navToTitle, writeToWiki } = request;
+  var   { options } = request;
+  
   // Request is not for us
   if (topic !== this.topic) { return false; }
 
   // No options
   if (!options || options === '(none)') {
-    this.clear(request);      // Init dice and send to client wiki
-    navToTitle(sender.title); // Navigate to tiddler just sent
-    return true;
+    this.sendPlugin(request);
+    options = 'reset'
   }
   // Join this request to room 
   //  specified in request.sender.room
@@ -90,12 +65,7 @@ Dice.prototype.message = function (request) {
   this.rooms.join(request);
 
   // Update 'this' state with fields from tiddler sending request
-  this.dieColorIdx = sender.dieColorIdx ? parseInt(sender.dieColorIdx, 10) : this.dieColorIdx
-  this.nbrDice = sender.nbrDice ? parseInt(sender.nbrDice, 10) : this.nbrDice;
-  this.minDice = sender.minDice ? parseInt(sender.minDice, 10) : this.minDice;
-  this.maxDice = sender.maxDice ? parseInt(sender.maxDice, 10) : this.maxDice;
-  try { this.lastDrollResult = JSON.parse(sender.lastResult); }
-    catch (e) { this.clearDiceRoll(); }
+  this.updateDiceState(sender);
 
   // Route the request for processing
   const option = options.split('-')[0];
@@ -106,12 +76,26 @@ Dice.prototype.message = function (request) {
     case 'inc':   this.incNbrDice(request); return true;
     case 'dec':   this.decNbrDice(request); return true;
     case 'color': this.color(request);      return true;
+    case 'codeDocs':
+    case 'codeOnly':
+      const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
+      writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
+      return true;
     default: return false;
   }
 }
 
-// --------------------------------------
 // Functions that update dice states
+
+// Update values to match sender's fields
+Dice.prototype.updateDiceState = function (sender) {
+  this.dieColorIdx = sender.dieColorIdx ? parseInt(sender.dieColorIdx, 10) : this.dieColorIdx
+  this.nbrDice = sender.nbrDice ? parseInt(sender.nbrDice, 10) : this.nbrDice;
+  this.minDice = sender.minDice ? parseInt(sender.minDice, 10) : this.minDice;
+  this.maxDice = sender.maxDice ? parseInt(sender.maxDice, 10) : this.maxDice;
+  try { this.lastDrollResult = JSON.parse(sender.lastResult); }
+    catch (e) { this.clearDiceRoll(); }
+}
 
 // Initialize the dice to zero (blank) and total === 0
 Dice.prototype.clearDiceRoll = function () {
@@ -131,8 +115,9 @@ Dice.prototype.reset = function (request) {
   this.minDice = 1; this.maxDice = 15;
   this.clearDiceRoll();
   if (request) {
-    const { writeToWiki } = request;
+    const { writeToWiki, navToTitle } = request;
     writeToWiki(this.diceRollTiddler(request));
+    navToTitle('Dice Table');
   }
 }
 
@@ -168,7 +153,27 @@ Dice.prototype.decNbrDice = function (request) {
   this.clear(request);
 }
 
-// --------------------------------------
+Dice.prototype.sendPlugin = function (request) {
+  // Create and send dice plugin from database to client
+  var plugin = Object.assign({}, request,
+    { topic: 'pluginmaker', options: '',
+      sender: {
+        title: 'Dice app',
+        pluginTitle: '$:/temp/plugins/dice',
+        tiddlersFilter: '[tag[tra-dice]]',
+        name: 'Dice table',
+        description: 'Resources for Dice table',
+        author: 'poc2go',
+        version: '1.0.7',
+        stability: 'STABILITY_2_STABLE',
+        source: 'https://TBD'
+      }
+    }
+  );
+  const pluginMaker = new $rt.context.PluginMaker($rt, $tw);
+  pluginMaker.message(plugin);
+}
+
 // The Dice Table tiddlers
 
 // Markup of the dice roll total
@@ -190,8 +195,8 @@ computer. Most recent rolls will be displayed.
   return '';
 }
 
+// WikiText to broadcast
 Dice.prototype.otherHistoryText = function (request) {
-  // 
   const drollResult = this.lastDrollResult;
   var diceImages = drollResult.rolls.map(pip => `{{||$:/poc2go/die${pip.toString()}}}`);
   const myDiceRoll = { 

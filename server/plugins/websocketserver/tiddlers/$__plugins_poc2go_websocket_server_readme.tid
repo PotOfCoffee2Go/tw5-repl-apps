@@ -1,0 +1,14 @@
+title: $:/plugins/poc2go/websocket/server/readme
+caption: Readme
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+!! Welcome
+
+<div style="float:right;"><h3 style="margin: -3em 0 0 0;"> {{$/poc2go/server/lock/status}} </h3></div>
+
+This plugin allows tiddlers to be shared with other single-file wikis.
+

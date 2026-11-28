@@ -2,11 +2,8 @@ title: $:/plugins/poc2go/websocket/client/readme
 caption: Readme
 created: 20260724175221626
 creator: poc2go
-modified: 20260724190403326
+modified: 20261126215713669
 modifier: poc2go
 type: text/vnd.tiddlywiki
 
-!! Welcome
-
-This plugin allows tiddlers to be shared with other single-file wikis.
-
+{{$:/content/websocket/client/readme}}

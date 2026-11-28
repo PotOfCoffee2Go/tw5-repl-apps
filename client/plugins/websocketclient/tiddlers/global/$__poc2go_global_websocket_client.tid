@@ -4,20 +4,27 @@ created: 20260724175221626
 creator: poc2go
 modified: 20260724190403326
 modifier: poc2go
-type: text/plain
+type: text/vnd.tiddlywiki
 
-\procedure repl-nav(text,tab)
-<$button class="tc-btn-invisible tc-tiddlylink ptg-mono" to="$:/plugins/poc2go/repl">
-<$action-setfield $tiddler="$:/state/plugin-info-52646808-$:/plugins/poc2go/repl--1781534763" text=<<tab>>/>
+\procedure client-nav(text,tab)
+<$button class="tc-btn-invisible tc-tiddlylink ptg-mono" to="$:/plugins/poc2go/websocket/client">
+<$action-setfield $tiddler="$:/state/plugin-info-278046488-$:/plugins/poc2go/websocket/client---1234451633" text=<<tab>>/>
 __<<text>>__
 </$button>
 \end
 
-\procedure repl-nav-usage(text,subtiddler)
-<$button class="tc-btn-invisible tc-tiddlylink ptg-mono" to="$:/plugins/poc2go/repl">
-<$action-setfield $tiddler="$:/state/plugin-info-52646808-$:/plugins/poc2go/repl--1781534763" text="usage"/>
-<$action-setfield $tiddler="$:/state/repl/usage-tabs--474948070" text=<<subtiddler>>/>
+\procedure client-nav-install(text,subtitle)
+<$button class="tc-btn-invisible tc-tiddlylink ptg-mono" to="$:/plugins/poc2go/websocket/client">
+<$action-setfield $tiddler="$:/state/plugin-info-278046488-$:/plugins/poc2go/websocket/client---1234451633" text="install"/>
+<$action-setfield $tiddler="$:/state/websocket/client/install-tabs--1167847394" text=<<subtitle>> />
 __<<text>>__
 </$button>
 \end
 
+\procedure client-nav-usage(text,subtitle)
+<$button class="tc-btn-invisible tc-tiddlylink ptg-mono" to="$:/plugins/poc2go/websocket/client">
+<$action-setfield $tiddler="$:/state/plugin-info-278046488-$:/plugins/poc2go/websocket/client---1234451633" text="usage"/>
+<$action-setfield $tiddler="$:/state/websocket/client/usage-tabs--458783964" text=<<subtitle>> />
+__<<text>>__
+</$button>
+\end

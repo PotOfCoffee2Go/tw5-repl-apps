@@ -1,6 +1,8 @@
-created: 20261125130520082
+created: 20261128154218823
+creator: poc2go
 currentWsUrl: ws:&#47;&#47;localhost:8080
-modified: 20261125224706873
+modified: 20261128154218823
+modifier: poc2go
 title: $:/poc2go/repl/ws/url
 type: text/vnd.tiddlywiki
 wsUrl: ws://localhost:8080

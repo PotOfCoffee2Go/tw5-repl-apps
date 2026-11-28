@@ -15,7 +15,7 @@ var $twdb; // Apps tiddler database
   if ($twdb) { return $twdb }
 
   const path = require('node:path');
-  // Boot the docs database so can use TW functions and filters to access tiddlers
+  // Boot the database so apps can use TW functions
   $twdb = require('tiddlywiki').TiddlyWiki();
   $twdb.boot.argv = [path.resolve(__dirname)];
   $twdb.boot.boot(() => { }) // after boot finished

@@ -4,12 +4,12 @@ author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
 To start app - at REPL prompt
-const { Iconic } = require($tw.repl.twFolder + '/repl/apps/iconic.js');
-var icons = new Iconic($rt, $tw)
-*  (curently automated) see ./repl/apps/startup.js
+const { Iconic } = require($tw.repl.path + '/repl/apps/iconic.js');
+const icons = new Iconic($rt, $twdb)
+*  (curently automated) see ./repl/startup.js
 
 WikiText to call app:
-<$button actions=<<websocket icons>> > single room broadcast </$button>
+ `<$button actions=<<websocket iconic>> > share an icon </$button>`
 
 \*/
 "use strict";
@@ -17,41 +17,33 @@ WikiText to call app:
 // Global
 var $rt, $tw, self;
 
+/*
+Broadcast a random TiddlyWiki icon to all clients with
+ the 'Iconic icons' tiddler
+*/
+//<h3> Constructor </h3>
 function Iconic(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw; self = this;
+  const { Rooms } = require($tw.repl.path + '/repl/utils/rooms.js');
+
+  // Macro topic and title of main tiddler
   this.topic = 'iconic';
   this.title = `Iconic icons`;
   
+  // Tiddlers broadcast will have this prefix
+  //  the 'room' name will be appended
+  //  which comes from sender tiddler's 'room' field
   const prefix = '$:/temp/iconic/room/';
-  var { Rooms } = require($tw.repl.twFolder + '/repl/utils/rooms.js')
   this.rooms = new Rooms($rt, $tw, prefix);
   
-  // Register this module as a WebSocket message receiver
+  // Register this app as a WebSocket message receiver
   $tw.repl.wss.addReceiver(this);
 };
 /*
-Functions called by WebSocket server
+Entry point to receive WebSocket requests
+ return true == processed, false == skipped - not for this app 
 */
-//<h2> connection(connected) </h2>
-// Called when a WebSocket connects
-//  send placeholder/default tiddler that calls this app
-//  send tiddler 'Example5 code' of this JS code
-Iconic.prototype.connection = function (connected) {
-  const { addToWiki, writeToWiki } = connected;
-
-  // Add a placeholder tiddler that calls this app (unless the tiddler already exists)
-  addToWiki({ title: this.title, text: `<<websocket ${this.topic}>>` });
-  
-  // Create source code tiddler for docs and examples
-  // 'srcCodeTiddler(...)' returns tiddler of this code file
-  const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
-  writeToWiki(srcCodeTiddler(this, __filename, false));
-}
-
-// Entry point to receive WebSocket requests
-// return true == processed, false == skip - not for this app 
-// For an example of ALL values and reply functions in 'request'
-//  See './repl/utils/template.js'
+//<h3> Receive WebSocket Messages </h3>
 Iconic.prototype.message = function (request) {
   const { topic, sender, navToTitle, writeToWiki } = request;
   var   { options } = request;
@@ -61,32 +53,46 @@ Iconic.prototype.message = function (request) {
   // No options - send an icon
   if (!options || options === '(none)') { options = 'icon'; }
 
-  // Since only have a single room
-  //  set/override the room in sender tiddler
-  // Insure we are joined to the room
-  request.sender.room = 'iconic'
+/*
+In our case the broadcast tiddler title 
+ is the prefix (see constructor) '~$:/temp/iconic/room'
+ with the room name 'icon' appended
+  ie: $:/temp/iconic/room/icon
+<<.note "Since only have a single room - 'icon'<br/>
+Set/override the room in sender tiddler - just to be sure">>
+*/
+  // Join the 'icon' room - already joined? - is no problem
+  request.sender.room = 'icon';
   this.rooms.join(request);
 
+  // Process the requested option
   switch (options) {
+    // Broadcast the icon WikiText
+    // Send and navigate to the main 'Iconic icon' tiddler
     case 'icon':
-      this.rooms.broadcast(request, iconImage(request));
+      this.rooms.broadcast(request, randomIconImage());
       writeToWiki(randomTWIconTiddler(request));
       navToTitle(this.title);
       return true;
+
+    // Send tiddler 'Iconic code' of this JavaScript file 
+    //  the tiddler you are reading right now!
+    // Markup the comments in WikiText - code in code blocks
+    // Navigate to the tiddler
     case 'codeDocs':
     case 'codeOnly':
-      const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
+      const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
       writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
+      navToTitle('Iconic code');
       return true;
+
     default: return false;
   }
-
 }
 
-function iconImage (request) {
-  // WikiText to be broadcast - transcluding random image from TW core icons
-  // Text goes to '$:/app/icons/broadcast' - established when room was created above
-  var iconName = twIcons[Math.floor(Math.random() * twIcons.length)]
+// Icon WikiText to be broadcast - main tiddler transcludes the broadcast tiddler
+function randomIconImage () {
+  var iconName = twIcons[Math.floor(Math.random() * twIcons.length)];
   return `<div style="display:flex;">` + 
     `<p style="margin:0 32px 0 0;border:1px solid;padding:6px 3px 0 3px;">{{$:/core/images/${iconName}}} </p>` +
     `<p style="margin-top:0em;"> ⇐ [[$:/core/images/${iconName}]] </p>` +
@@ -94,13 +100,13 @@ function iconImage (request) {
 }
 
 // Main tiddler
-//  note: in our case - 'self.room.broadcastTitle()' returns '$:/temp/iconic/room/iconic'
+//  in our case - 'self.rooms.broadcastTitle(request)'
+//   returns '$:/temp/iconic/room/icon' which is transcluded to display the icon
 function randomTWIconTiddler (request) { return {
     title: self.title,
     room:  request.sender.room,
     created:  $tw.utils.stringifyDate(new Date()),
     modified: $tw.utils.stringifyDate(new Date()),
-    shortText: 'yes',
     text: '' +
 `Broadcast next random <$button actions=<<websocket iconic icon>> > icon </$button>. 
 
@@ -109,12 +115,12 @@ function randomTWIconTiddler (request) { return {
 Bring up this wiki in another web page (anywhere!). Open tiddler 'Iconic icons',
 all will see the same icon!
 
-See [[Iconic code]] - Broadcast icons to all connected clients
+See <$button actions=<<websocket iconic codeDocs>> > Code Docs </$button> - Broadcast icons to all connected clients
 
 ` };
 }
 
-// List of $:/core/images icons
+// Will grab a random $:/core/images icon from this list
 const twIcons = ['add-comment', 'advanced-search-button', 'auto-height', 'bold', 'cancel-button',
  'chevron-down', 'chevron-left', 'chevron-right', 'chevron-up', 'clone-button', 'close-all-button', 'close-button',
  'close-others-button', 'copy-clipboard', 'delete-button', 'discord', 'done-button', 'down-arrow',
@@ -132,6 +138,5 @@ const twIcons = ['add-comment', 'advanced-search-button', 'auto-height', 'bold',
  'storyview-zoomin', 'strikethrough', 'subscript', 'superscript', 'tag-button', 'theme-button', 'timestamp-off',
  'timestamp-on', 'tip', 'transcludify', 'twitter', 'underline', 'unfold-all-button', 'unfold-button',
  'unlocked-padlock', 'up-arrow', 'video', 'warning'];
-
 
 exports.Iconic = Iconic;

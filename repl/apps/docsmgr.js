@@ -4,9 +4,9 @@ author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
 To start docsmgr - at REPL prompt
-const { Docsmgr } = require($tw.repl.twFolder + '/repl/apps/docsmgr.js');
-var docsmgr = new Docsmgr($rt, $tw)
-*  (curently automated) see ./repl/apps/startup.js
+const { Docsmgr } = require($tw.repl.path + '/repl/apps/docsmgr.js');
+const docsmgr = new Docsmgr($rt, $twdb)
+*  (curently automated) see ./repl/startup.js
 
 <hr>
 
@@ -50,39 +50,6 @@ function Docsmgr(_$rt, _$tw) {
 };
 
 /*
-Functions called by WebSocket server when client socket connection state changes
-*/
-//<h2> connection(connected) </h2>
-// Called when a WebSocket connects
-//  send placeholder/default tiddler transcluded by plugin 'readme'
-//   ie: readme text is `{{$:/poc2go/tw5-repl-apps/docs/list}}`
-//  send tiddler 'Docsmgr code' of this JS code
-Docsmgr.prototype.connection = function (connected) {
-  const { writeToWiki } = connected;
-
-  // Placeholder tiddler that calls this app for user/dev docs
-  writeToWiki({
-    title: '$:/poc2go/tw5-repl-apps/docs/list',
-    tags: 'tra-docs',
-    text: `Docs for <$button actions=<<websocket docsmgr user>> > Users </$button>&nbsp; or&nbsp; ` +
-    `<$button actions=<<websocket docsmgr dev>> > Developers </$button>` +
-    ``
-  });
-  
-  // Create tiddler of this source code
-  const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
-  writeToWiki(srcCodeTiddler(this, __filename, false)); // true = returns only code blocks
-}
-
-//<h2> close(disconnected) </h2>
-// Called when a WebSocket has closed
-// Can do app specific resource cleanup >
-// <<.note "Unable to reply as the WebSocket has already shutdown">>
-Docsmgr.prototype.close = function (disconnected) {
-  const { ws } = disconnected;
-}
-
-/*
 Entry point to receive WebSocket requests
 */
 //<h2> message(request) </h2>
@@ -104,7 +71,7 @@ Docsmgr.prototype.message = function (request) {
     case 'remove':  remove(request); return true;
     case 'codeDocs':
     case 'codeOnly':
-      const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
+      const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
       writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
       navToTitle('Docsmgr code');
       return true;
@@ -112,7 +79,6 @@ Docsmgr.prototype.message = function (request) {
       return false;
   }
 }
-
 
 /*
 Functions called based on request options field

@@ -108,7 +108,7 @@ function wsConnection() {
 
 		// Decrypt the message - got issues? ask user for valid key
 		//  otherwise can process the decrypted message
-		var decrypted = $tw.crypto.decrypt(event.data.toString(), localStorage.getItem("wskey"));
+		var decrypted = $tw.crypto.decrypt(event.data.toString(), localStorage.getItem('wskey'));
 		if (!decrypted) { wskeyUpdate(); return; }
 		wsData(decrypted);
 	}

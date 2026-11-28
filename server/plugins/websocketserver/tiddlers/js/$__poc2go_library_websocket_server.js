@@ -1,14 +1,18 @@
 /*\
-title: $:/poc2go/library/ws/server.js
+title: $:/poc2go/library/websocket/server.js
 type: application/javascript
 module-type: library
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 \*/
-
 "use strict";
-// Server-side encryption key - must match same in $:/poc2go/macro/websocket.js!!!
-const DEFAULT_WS_KEY = '_default_key_'
+
+// Server-side default encryption key
+//  must match same in client-side WebSocketClient plugin:
+//  $:/poc2go/macro/websocket/client.js!!!
+const DEFAULT_WS_KEY = '_default_key_';
+// All tiddlers from WebSocket server are tagged
+const DEFAULT_WS_TAG = require('node:os').hostname();
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -19,8 +23,8 @@ const hue = (txt, code=214) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
 
 // Functions that perform actions on client wiki are
 //  executed with the client's socket and encrytion instances
-// Thus modules loaded into REPL as 'receivers' do not have
-//  to keep track of WebSocket connection instances
+// Thus TW5-REPL apps loaded into REPL as 'receivers' do not have
+//  to keep track of WebSocket encryption or routing
 // These functions are passed to the REPL App 'message()' function
 function replies(ws, encrypt) {
   return {
@@ -80,10 +84,17 @@ function wssServer($rt, nodeServer) {
     $rt.context.$webserver.variables['wskey'] = DEFAULT_WS_KEY;
   }
 
-  // Encrypt JS object 'reply' using 'wskey' parameter value
-  const encrypt = (reply) => $tw.crypto.encrypt(JSON.stringify(reply),
-    $rt.context.$webserver.get('wskey'));
+  // Set server tag to default unless provided on command line
+  if (!$rt.context.$webserver.get('wshost')) {
+    $rt.context.$webserver.variables['wshost'] = DEFAULT_WS_TAG;
+  }
 
+  // Encrypt JS object using 'wskey' parameter value
+  const encrypt = (reply) => {
+    reply = appendWsTag(reply);
+    return $tw.crypto.encrypt(JSON.stringify(reply), $rt.context.$webserver.get('wskey'));
+  }
+  
   // --------------------------------------
   // WebSocket Server (wss)
 
@@ -99,6 +110,14 @@ function wssServer($rt, nodeServer) {
   log(hue(`Assign REPL access to instances:`,104));
   log(hue(' $rt (REPLServer), $nodeserver (WebSocket server), $webserver (TW WebServer)',104));
   log(hue(' Server-side: $tw (WebServer wiki), $twdb (App tiddler database)',104));
+
+  // - Check 'unlock' --listen paramater to allow updates
+  if ($rt.context.$webserver.get('unlock') !== 'yes') {
+    log(hue('TiddlyWiki ($tw) is locked',9));
+  } else {
+    log(hue('TiddlyWiki ($tw) is unlocked!!!',214));
+  }
+
   log(hue(`Start Node.js applications in REPL context:`,2));
   $rt.prompt();
 
@@ -152,6 +171,26 @@ function wssServer($rt, nodeServer) {
       //log(hue('Client wiki socket disconnected',13)); $rt.prompt();
     });
   });
+
+  // --------------------------------------
+  // Tag all WebSocket tiddlers with wshost
+  function appendWsTag(reply) {
+    const wshost = $rt.context.$webserver.get('wshost'); 
+    if (reply.writeToWiki) {
+      if (!Array.isArray(reply.writeToWiki)) { reply.writeToWiki = [reply.writeToWiki]; }
+      for (var t=0; t<reply.writeToWiki.length; t++) {
+        reply.writeToWiki[t].wshost = wshost;
+      }
+    }
+
+    if (reply.addToWiki) {
+      if (!Array.isArray(reply.addToWiki)) { reply.addToWiki = [reply.addToWiki]; }
+      for (var t=0; t<reply.addToWiki.length; t++) {
+        reply.addToWiki[t].wshost = wshost;
+      }
+    }
+    return reply;
+  }
 
   // --------------------------------------
   // WebSocket Message Receivers

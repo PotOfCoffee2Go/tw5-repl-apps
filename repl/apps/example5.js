@@ -4,9 +4,9 @@ author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
 To start example5 - at REPL prompt
-const { Example5 } = require($tw.repl.twFolder + '/repl/apps/example5.js');
-var example5 = new Example5($rt, $tw)
-*  (curently automated) see ./repl/apps/startup.js
+const { Example5 } = require($tw.repl.path + '/repl/apps/example5.js');
+const example5 = new Example5($rt, $twdb)
+*  (curently automated) see ./repl/startup.js
 
 <hr>
 
@@ -41,7 +41,7 @@ function Example5(_$rt, _$tw) {
 
   // Setup room title prefix
   //  (request.sender.room name will be added as a suffix)
-  var { Rooms } = require($tw.repl.twFolder + '/repl/utils/rooms.js')
+  var { Rooms } = require($tw.repl.path + '/repl/utils/rooms.js')
   this.rooms = new Rooms($rt, $tw, '$:/temp/example5/');
 
   // Register this module as a WebSocket message receiver
@@ -50,31 +50,6 @@ function Example5(_$rt, _$tw) {
   // Keeping a count of the number of times room has been broadcast
   this.broadcastCount = 0;
 };
-
-/*
-Functions called by WebSocket server
-*/
-//<h2> connection(connected) </h2>
-// Called when a WebSocket connects
-//  send placeholder/default tiddler that calls this app
-//  send tiddler 'Example5 code' of this JS code
-Example5.prototype.connection = function (connected) {
-  const { addToWiki, writeToWiki } = connected;
-
-  // Add a placeholder tiddler that calls this app
-  //  (unless the tiddler already exists)
-  addToWiki({ title: this.title, text: `<<websocket ${this.topic}>>` });
-  
-  // Create tiddler of this source code
-  const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
-  writeToWiki(srcCodeTiddler(this, __filename, false)); // true = returns only code blocks
-}
-
-//<h2> close(disconnected) </h2>
-// Called when a WebSocket has closed
-Example5.prototype.close = function (disconnected) {
-  const { ws } = disconnected;
-}
 
 //<h2> message(request) </h2>
 /*
@@ -111,7 +86,7 @@ Example5.prototype.message = function (request) {
       return true;
     case 'codeDocs':
     case 'codeOnly':
-      const { srcCodeTiddler } = require($tw.repl.twFolder + '/repl/utils/srcCodeTiddler.js');
+      const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
       writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
       return true;
     default:

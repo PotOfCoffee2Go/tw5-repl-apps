@@ -1,0 +1,50 @@
+title: $:/content/websocket/client/install/nodejs
+caption: on Node.js
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+
+<h2> TiddlyWiki on Node.js</h2>
+<div style="padding:0 1em 0 1em;border:1px solid;border-radius:6px;">
+
+<<.note "Will need to install [[Node.js|]]<br/>
+followed by 'npm install tiddlywiki -g'">>
+
+If from scratch ...<br/>
+Initialize a 'TiddlyWiki on Node.js' server
+
+```
+tiddlywiki mywiki --init server
+```
+
+Now start up an existing server or the one just created
+
+In terminal:
+
+```
+tiddlywiki mywiki --listen port=8080
+```
+
+In browser 'http://localhost:8080'<br/>
+Drag/drop $:/plugins/poc2go/websocket/client into it<br/>
+When asked - import it
+
+Go back to terminal to restart the server:
+
+```
+{ctrl-c}
+tiddlywiki mywiki --listen port=8080 console=yes
+```
+
+<<.tip "Parameter 'console=yes' has the server display a prompt.<br/>
+Can be used for debugging purposes. See <<client-nav usage usage>> tab">>
+
+Finally - reload page in brower<br/>
+Will see connection status in the sidebar
+
+<hr class="ptg-hr"/>
+
+</div>
