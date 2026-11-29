@@ -1,0 +1,11 @@
+title: $:/temp/plugins/dice/readme
+created: 20261129170247563
+creator: poc2go
+modified: 20261129170838966
+modifier: poc2go
+tags: tra-dice
+type: text/vnd.tiddlywiki
+
+This temporary plugin has the dice, dice color pickers, and dice table tiddlers.
+
+The plugin is only loaded when playing the dice table. 
