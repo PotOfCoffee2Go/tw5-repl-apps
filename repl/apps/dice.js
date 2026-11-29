@@ -56,7 +56,7 @@ Dice.prototype.message = function (request) {
 
   // No options
   if (!options || options === '(none)') {
-    this.sendPlugin(request);
+    writeToWiki(this.dicePlugin(request));
     options = 'reset'
   }
   // Join this request to room 
@@ -153,25 +153,22 @@ Dice.prototype.decNbrDice = function (request) {
   this.clear(request);
 }
 
-Dice.prototype.sendPlugin = function (request) {
+Dice.prototype.dicePlugin = function (request) {
   // Create and send dice plugin from database to client
-  var plugin = Object.assign({}, request,
-    { topic: 'pluginmaker', options: '',
-      sender: {
-        title: 'Dice app',
-        pluginTitle: '$:/temp/plugins/dice',
-        tiddlersFilter: '[tag[tra-dice]]',
-        name: 'Dice table',
-        description: 'Resources for Dice table',
-        author: 'poc2go',
-        version: '1.0.7',
-        stability: 'STABILITY_2_STABLE',
-        source: 'https://TBD'
-      }
-    }
-  );
-  const pluginMaker = new $rt.context.PluginMaker($rt, $tw);
-  pluginMaker.message(plugin);
+  var plugin = {
+    title: 'Dice resources',
+    pluginTitle: '$:/temp/plugins/dice',
+    tiddlersFilter: '[tag[tra-dice]]',
+    name: 'Dice table',
+    description: 'Resources for Dice table',
+    list: 'readme',
+    author: 'poc2go',
+    version: '1.0.7',
+    stability: 'STABILITY_2_STABLE',
+    source: 'https://TBD'
+  }
+
+  return require($tw.repl.path + '/repl/utils/plugin.js').packPlugin($tw, plugin);
 }
 
 // The Dice Table tiddlers
