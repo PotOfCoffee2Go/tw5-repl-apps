@@ -10,7 +10,7 @@ type: text/vnd.tiddlywiki
 
 Installing WebSocketClient is to drag/drop the plugin to any wiki, save and reload.
 
-For more details see TiddlyWiki instructions to [[manually install a plugin|https://tiddlywiki.com/static/Manually%2520installing%2520a%2520plugin.html]].
+For more details see TiddlyWiki instructions to [[Manually installing WebSocketClient plugin]].
 
 Summaries of installing on a <<client-nav-install 'single-file' '$:/content/websocket/client/install/single'>> wiki and TiddlyWiki <<client-nav-install 'on Node.js' '$:/content/websocket/client/install/nodejs'>> are provided in the tabs above.
  

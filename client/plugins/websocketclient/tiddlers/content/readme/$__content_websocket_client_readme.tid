@@ -11,3 +11,5 @@ type: text/vnd.tiddlywiki
 WebSocketClient allows Node.js server applications to be shared with 'TiddlyWiki on Node.js' and/or single-file wikis. It is the client-side while it's companion WebSocketServer plugin implements the server side.
 
 Any wiki can connect to the server regardless of the source of the wiki - file, content, or http(s). See <<client-nav 'install' 'install'>> for examples.
+
+{{REPL Applications}}

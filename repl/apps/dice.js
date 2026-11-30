@@ -56,7 +56,7 @@ Dice.prototype.message = function (request) {
 
   // No options
   if (!options || options === '(none)') {
-    writeToWiki(this.dicePlugin(request));
+    writeToWiki(dicePlugin(request));
     options = 'reset'
   }
   // Join this request to room 
@@ -153,19 +153,17 @@ Dice.prototype.decNbrDice = function (request) {
   this.clear(request);
 }
 
-Dice.prototype.dicePlugin = function (request) {
+function dicePlugin (request) {
   // Create and send dice plugin from database to client
   var plugin = {
-    title: 'Dice resources',
-    pluginTitle: '$:/temp/plugins/dice',
+    title: '$:/temp/plugins/dice',
     tiddlersFilter: '[tag[tra-dice]]',
     name: 'Dice table',
     description: 'Resources for Dice table',
     list: 'readme',
     author: 'poc2go',
-    version: '1.0.7',
-    stability: 'STABILITY_2_STABLE',
-    source: 'https://TBD'
+    // stability: 'STABILITY_2_STABLE',
+    version: '1.0.9',
   }
 
   return require($tw.repl.path + '/repl/utils/plugin.js').packPlugin($tw, plugin);
@@ -201,7 +199,7 @@ Dice.prototype.otherHistoryText = function (request) {
     pipcolour: request.sender.pipcolour,
     text:'' +
 `<div style="width:40%;display:inline-block;"><table style="min-width:98%;max-width:98%;margin:4px 0 4px 0;"><tbody>
-<tr><td>@@.ptg-mono Player: ${request.sender.tiddlerId}@@ - Rolls ${drollResult.rolls.length} Dice ${otherDiceTotal(drollResult)} </td></tr>
+<tr><td>@@.ptg-mono Roll Id: ${request.sender.tiddlerId}@@ - Rolls ${drollResult.rolls.length} Dice ${otherDiceTotal(drollResult)} </td></tr>
 <tr><td> <div class="ptg-dice-flex-container" style="min-height:50px;">${diceImages.join('')}</div> </td></tr>
 </tbody></table></div>`
   }

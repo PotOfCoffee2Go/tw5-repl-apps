@@ -14,10 +14,9 @@ var $twdb; // Apps tiddler database
   "use strict";
   if ($twdb) { return $twdb }
 
-  const path = require('node:path');
   // Boot the database so apps can use TW functions
   $twdb = require('tiddlywiki').TiddlyWiki();
-  $twdb.boot.argv = [path.resolve(__dirname)];
+  $twdb.boot.argv = [require('node:path').resolve(__dirname, 'twdb')];
   $twdb.boot.boot(() => { }) // after boot finished
 })();
 

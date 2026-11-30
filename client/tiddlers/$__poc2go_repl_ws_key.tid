@@ -1,0 +1,17 @@
+created: 20261127185908054
+icon: $:/core/images/locked-padlock
+modified: 20261127185908054
+title: $:/poc2go/repl/ws/key
+type: text/vnd.tiddlywiki
+wscurrentkey: _default_key_
+wskey: 
+
+!! Invalid WebSocket Encryption Key
+Current key: @@font-family:monospace; &nbsp;{{$:/poc2go/repl/ws/key!!wscurrentkey}}@@
+
+Enter correct key: @@font-family:monospace; <$edit-text tiddler="$:/poc2go/repl/ws/key" 
+field="wskey" size="20"/>@@
+
+Web page will automatically reload to activate correct key
+
+<$button actions=<<websocket wskey>> > Submit valid key </$button>
