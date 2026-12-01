@@ -1,9 +1,9 @@
 /*\
-title: ./repl/twdb/twdb.js
+title: ./repl/twdb.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
-A TiddlyWiki databae for tw5-repl-apps
+A TiddlyWiki database for tw5-repl-apps
 
 \*/
 "use strict";

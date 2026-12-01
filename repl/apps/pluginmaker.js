@@ -56,8 +56,6 @@ PluginMaker.prototype.message = function (request) {
       return true;
 
     // Send tiddler 'PluginMaker code' of this JavaScript file 
-    // Markup the comments in WikiText
-    // Navigate to the tiddler
     case 'codeDocs':
     case 'codeOnly':
       const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');

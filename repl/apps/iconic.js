@@ -76,9 +76,6 @@ Set/override the room in sender tiddler - just to be sure">>
       return true;
 
     // Send tiddler 'Iconic code' of this JavaScript file 
-    //  the tiddler you are reading right now!
-    // Markup the comments in WikiText - code in code blocks
-    // Navigate to the tiddler
     case 'codeDocs':
     case 'codeOnly':
       const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');

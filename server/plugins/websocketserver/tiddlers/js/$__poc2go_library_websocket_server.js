@@ -151,9 +151,9 @@ function wssServer($rt, nodeServer) {
         if (!request.sender.tiddlerId) {
           request.sender.tiddlerId = require('node:crypto').randomBytes(4).toString('hex');
         }
-
+        var clientRequest = { ...request, ...replies(ws, encrypt) };
         receiverList.forEach(receiver => {
-          if (receiver.message) { receiver.message({ ...request, ...replies(ws, encrypt) }) };
+          if (receiver.message) { receiver.message(clientRequest) };
         });
       } catch (err) {
         log(hue(`receiver message(...) error: ${err}`,9));

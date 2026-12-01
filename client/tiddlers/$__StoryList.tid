@@ -1,7 +1,7 @@
-created: 20261130141406964
+created: 20261201091937346
 creator: poc2go
-list: $:/AdvancedSearch $:/plugins/poc2go/websocket/client [[Manually installing WebSocketClient plugin]]
-modified: 20261130150601434
+list: $:/plugins/poc2go/websocket/client
+modified: 20261201092004917
 modifier: poc2go
 title: $:/StoryList
 type: text/vnd.tiddlywiki

@@ -40,11 +40,6 @@ function Docsmgr(_$rt, _$tw) {
   this.topic = 'docsmgr';
   this.title = 'Docsmgr Tiddler'
 
-  // Boot the docs database so can use TW functions and filters to access tiddlers
-  $twdocs = require('tiddlywiki').TiddlyWiki();
-  $twdocs.boot.argv = [path.resolve(__dirname, '../docs')];
-  $twdocs.boot.boot(() => { }) // after boot finished
-
   // Register this module as a WebSocket message receiver
   $tw.repl.wss.addReceiver(this);
 };
@@ -63,12 +58,15 @@ Docsmgr.prototype.message = function (request) {
   // Request is not for us - no options default to 'user'
   if (topic !== this.topic) { return false; }
   if (!options || options === '(none)') { options = 'user'; }
-
   // Run the request
   switch (options) {
-    case 'user':    user(request);   return true;
+    case 'user':
+      writeToWiki(userDocsPlugin(request));
+      navToTitle('$:/temp/plugins/tw5-repl-apps/docs');
+      return true;
     case 'dev':     dev(request);    return true;
     case 'remove':  remove(request); return true;
+    // Send tiddler 'Docsmgr code' of this JavaScript file 
     case 'codeDocs':
     case 'codeOnly':
       const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
@@ -79,6 +77,25 @@ Docsmgr.prototype.message = function (request) {
       return false;
   }
 }
+
+
+function userDocsPlugin (request) {
+  // Create and send docs plugin from database to client
+  var plugin = {
+    title: '$:/temp/plugins/tw5-repl-apps/docs',
+    tiddlersFilter: '[tag[plugins]]',
+    name: 'User Docs',
+    description: 'TW5-REPL-Apps user documentation',
+    list: 'readme license credits',
+    author: 'poc2go',
+    // stability: 'STABILITY_2_STABLE',
+    version: '1.0.0',
+  }
+
+  return require($tw.repl.path + '/repl/utils/plugin.js').packPlugin($tw, plugin);
+}
+
+
 
 /*
 Functions called based on request options field

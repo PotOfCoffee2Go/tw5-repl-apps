@@ -84,6 +84,7 @@ Example5.prototype.message = function (request) {
     case 'run':
       run(request);
       return true;
+    // Send tiddler 'Example5 code' of this JavaScript file 
     case 'codeDocs':
     case 'codeOnly':
       const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');

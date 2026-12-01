@@ -159,7 +159,7 @@ The reply function 'writeToWiki(tiddler)' is by far the most commonly used
 //</details>
 Lightswitch.prototype.message = function (request) {
   // console.log('--- message ---'); console.dir(request, { depth:0}); $rt.prompt();
-  var { topic, options, writeToWiki } = request;
+  var { topic, options, writeToWiki, navToTitle } = request;
 
   // Request is not for us
   if (topic !== this.topic) { return false; }
@@ -174,10 +174,12 @@ Lightswitch.prototype.message = function (request) {
     case 'on':
     case 'off':
       return flipSwitch(request);
+    // Send tiddler 'Lightswitch code' of this JavaScript file 
     case 'codeDocs':
     case 'codeOnly':
       const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
       writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
+      navToTitle('Lightswitch code');
       return true;
     default: return false;
   }

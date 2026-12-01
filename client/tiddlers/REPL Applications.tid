@@ -2,16 +2,13 @@ title: REPL Applications
 type: text/vnd.tiddlywiki
 wshost: rpi5
 
-<$button actions=<<websocket lightswitch>> > Light Switch </$button>
-
-<$button actions=<<websocket iconic>> > Iconic! </$button>
-
-<$button actions=<<websocket roomswitch>> > Light up a room! </$button>
-
-<$button actions=<<websocket requestcounter>> > Example5 Tiddler </$button>
-
-<$button actions=<<websocket dice>> > Dice </$button>
-
+| Application | Description | Code |h
+|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket lightswitch>> > Light Switch </$button>|Turn a light on or off |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket lightswitch codeDocs>> > Light switch code </$button><br/>Heavily commented |
+|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket iconic>> > Iconic! </$button>|Broadcast a random TW icon|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket iconic codeDocs>> > Iconic! code </$button><br/>Broadcast example |
+|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket requestcounter>> > Example5 Tiddler </$button>|||
+|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket dice>> > Dice </$button>|||
+|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket docsmgr user>> > User Docs </$button>|||
+|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket docsmgr dev>> > Developer Docs </$button>|||
 
 To install into any TiddlyWiki (single file or edition)<br/>
 Drag/drop, import, save, restart - plugin:

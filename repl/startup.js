@@ -26,22 +26,32 @@ exports.startApps = function ($rt, $tw) {
 	// lockdown WebServer's tiddlywiki ($tw) - will be using $twdb instead
 	lockdownWebServer($rt, $tw);
 
+	// --------- TW Databases ---------
 	// Create the references to $twdb - TiddlyWiki wiki used by TW5 REPL Apps
-	const $twdb = require($tw.repl.path + '/repl/twdb.js').$twdb;
+	const $twdb = require($tw.repl.path + '/repl/dbs/twdb.js').$twdb;
 	$twdb.repl = $tw.repl; $rt.context.$twdb = $twdb;
+
+	// References to $twdocs - TiddlyWiki wiki used by Docsmgr
+	const $twdocs = require($tw.repl.path + '/repl/dbs/twdocs.js').$twdocs;
+	$twdocs.repl = $tw.repl; $rt.context.$twdocs = $twdocs;
+
+	// --------- Startup Apps ---------
+	// Temporarily set REPL prompt to a space
+	const promptText = $rt.getPrompt(); $rt.setPrompt(' '); wrt($rt,'\n');
 
 	// Sidebar network status
 	const { Netstat } = require($tw.repl.path + '/repl/apps/netstat.js');
 	$rt.context.Netstat = Netstat;
 	$rt.context.netstat = new $rt.context.Netstat($rt, $twdb);
 
-	// --------- Startup Apps ---------
-	// Temporarily set REPL prompt to a space
-	const promptText = $rt.getPrompt(); $rt.setPrompt(' '); wrt($rt,'\n');
+	const { Lightswitch } = require($tw.repl.path + '/repl/apps/lightswitch.js');
+	$rt.context.Lightswitch = Lightswitch;
+	wrt($rt, `const lightswitch = new Lightswitch($rt, $twdb)\n`); $rt.prompt();
 
+	// Note: Docmgr $tw is $twdocs (not $twdb) 
 	const { Docsmgr } = require($tw.repl.path + '/repl/apps/docsmgr.js');
-	$rt.context.Docsmgr = Docsmgr;
-	wrt($rt, `const docsmgr = new Docsmgr($rt, $twdb)\n`); $rt.prompt();
+	$rt.context.Docsmgr = Docsmgr; 
+	wrt($rt, `const docsmgr = new Docsmgr($rt, $twdocs)\n`); $rt.prompt();
 
 	const { PluginMaker } = require($tw.repl.path + '/repl/apps/pluginmaker.js');
 	$rt.context.PluginMaker = PluginMaker;
@@ -50,10 +60,6 @@ exports.startApps = function ($rt, $tw) {
 	const { Dice } = require($tw.repl.path + '/repl/apps/dice.js');
 	$rt.context.Dice = Dice;
 	wrt($rt, `const dice = new Dice($rt, $twdb)\n`); $rt.prompt();
-
-	const { Lightswitch } = require($tw.repl.path + '/repl/apps/lightswitch.js');
-	$rt.context.Lightswitch = Lightswitch;
-	wrt($rt, `const lightswitch = new Lightswitch($rt, $twdb)\n`); $rt.prompt();
 
 	const { Iconic } = require($tw.repl.path + '/repl/apps/iconic.js');
 	$rt.context.Iconic = Iconic;

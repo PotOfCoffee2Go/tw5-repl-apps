@@ -28,7 +28,7 @@ function wskeyUpdate() {
 	$tw.wiki.addTiddler({
 		title: '$:/poc2go/repl/ws/key',
 		icon: '$:/core/images/locked-padlock',
-		wskey: ``,
+		wskey: `wss://apps.poc2go.net`,
 		wscurrentkey: `${wscurrentkey}`,
 		created: $tw.utils.stringifyDate(new Date()),
 		modified: $tw.utils.stringifyDate(new Date()),
