@@ -97,35 +97,7 @@ function Lightswitch(_$rt, _$tw) {
 };
 
 /*
-A WebSocket message receiver provides functions called by the WebSocket server.
-'connection(connected)' and 'close(disconnected)' inform the app of
-changes to the state of the WebSocket connection between server and client.
-
-Both functions are optional, 'close(disconnected)' is rarely needed as the
-server does normal network resource cleanup upon disconnect.
-*/
-//<details><summary><span style="font-size:1.2em;"> connection(connected) </span></summary>
-// Called when a client connects to the server
-// Happens when web page (re)loaded or during reconnect after comms failure
-// Has the client's __reply__ functions.
-//
-// The connection function is optional but is normal to send to the client the app's
-//  main tiddler and any supporting tiddlers required client-side
-//</details>
-Lightswitch.prototype.connection = function (connected) {
-  // console.log('--- connection ---'); console.dir(connected, { depth:0}); $rt.prompt();
-}
-//<h2> close(disconnected) </h2>
-// Called when a client has disconnected from the server
-// Can be used to cleanup any app specific socket connection resources
-// Function is rarely needed and doesn't need to be defined if not in use.
-Lightswitch.prototype.close = function (disconnected) {
-  // console.log('--- disconnected ---'); console.dir(disconnected, { depth:0}); $rt.prompt();
-} 
-//> '''close(disconnect)''' can not reply to client wiki<br/> as websocket comms are all gone ;(
-// <hr class="ptg-hr">
-/*
-A WebSocket message receiver also provides a '''message(request)''' function
+A WebSocket message receiver provides a '''message(request)''' function
 This function is the work-horse for the application to process client wiki requests
 
 The 'request' object contains the client's websocket (ws) and values of the request:
@@ -282,3 +254,33 @@ That's it!
 Press [[Lightswitch - Lights out!⇑|Lightswitch - Lights out!]] to try it out!
 */
 exports.Lightswitch = Lightswitch;
+
+/*
+A WebSocket message receiver can also provide functions called by the WebSocket
+server that  inform the app of changes to the state of the WebSocket connection
+between server and client.
+
+'connection(connected)' and 'close(disconnected)'
+
+Both functions are optional and not frequently needed as the server does normal
+network resource cleanup upon disconnect.
+*/
+//<details><summary><span style="font-size:1.2em;"> connection(connected) </span></summary>
+// Called when a client connects to the server
+// Happens when web page (re)loaded or during reconnect after comms failure
+// Has the client's __reply__ functions.
+//
+// The connection function is optional but can be used to send the app's main tiddler and
+// any supporting tiddlers required client-side
+//</details>
+Lightswitch.prototype.connection = function (connected) {
+  // console.log('--- connection ---'); console.dir(connected, { depth:0}); $rt.prompt();
+}
+//<h2> close(disconnected) </h2>
+// Called when a client has disconnected from the server
+// Can be used to cleanup any app specific socket connection resources
+// Function is rarely needed and doesn't need to be defined if not in use.
+Lightswitch.prototype.close = function (disconnected) {
+  // console.log('--- disconnected ---'); console.dir(disconnected, { depth:0}); $rt.prompt();
+} 
+//<<.note "'''close(disconnect)''' can not reply to client wiki<br/> as websocket comms are all gone ;(">>

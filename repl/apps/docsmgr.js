@@ -25,6 +25,7 @@ var $rt, $tw, self;
 var $twdocs; // TiddlyWiki TW5-REPL-Apps documentation database
 
 const path = require('node:path');
+const packPlugin = require(path.resolve( __dirname, '../utils/plugin.js')).packPlugin;
 
 //<h2> Constructor </h2>
 // Assign references to global values
@@ -39,6 +40,9 @@ function Docsmgr(_$rt, _$tw) {
 
   this.topic = 'docsmgr';
   this.title = 'Docsmgr Tiddler'
+
+  this.userPluginTitle = '$:/temp/plugins/tw5-repl-apps/user/docs';
+  this.devPluginTitle = '$:/temp/plugins/tw5-repl-apps/dev/docs';
 
   // Register this module as a WebSocket message receiver
   $tw.repl.wss.addReceiver(this);
@@ -61,10 +65,13 @@ Docsmgr.prototype.message = function (request) {
   // Run the request
   switch (options) {
     case 'user':
-      writeToWiki(userDocsPlugin(request));
-      navToTitle('$:/temp/plugins/tw5-repl-apps/docs');
+      writeToWiki(this.userDocsPlugin(request));
+      navToTitle(this.userPluginTitle);
       return true;
-    case 'dev':     dev(request);    return true;
+    case 'dev':
+      writeToWiki(this.devDocsPlugin(request));
+      navToTitle(this.devPluginTitle);
+      return true;
     case 'remove':  remove(request); return true;
     // Send tiddler 'Docsmgr code' of this JavaScript file 
     case 'codeDocs':
@@ -79,11 +86,11 @@ Docsmgr.prototype.message = function (request) {
 }
 
 
-function userDocsPlugin (request) {
+Docsmgr.prototype.userDocsPlugin = function (request) {
   // Create and send docs plugin from database to client
   var plugin = {
-    title: '$:/temp/plugins/tw5-repl-apps/docs',
-    tiddlersFilter: '[tag[plugins]]',
+    title: this.userPluginTitle,
+    tiddlersFilter: '[tag[user-plugin]]',
     name: 'User Docs',
     description: 'TW5-REPL-Apps user documentation',
     list: 'readme license credits',
@@ -92,7 +99,23 @@ function userDocsPlugin (request) {
     version: '1.0.0',
   }
 
-  return require($tw.repl.path + '/repl/utils/plugin.js').packPlugin($tw, plugin);
+  return packPlugin($tw, plugin);
+}
+
+Docsmgr.prototype.devDocsPlugin = function (request) {
+  // Create and send docs plugin from database to client
+  var plugin = {
+    title: this.devPluginTitle,
+    tiddlersFilter: '[tag[dev-plugin]]',
+    name: 'Developer Docs',
+    description: 'TW5-REPL-Apps developer documentation',
+    list: 'readme license credits',
+    author: 'poc2go',
+    // stability: 'STABILITY_2_STABLE',
+    version: '1.0.0',
+  }
+
+  return packPlugin($tw, plugin);
 }
 
 

@@ -117,7 +117,7 @@ See <$button actions=<<websocket iconic codeDocs>> > Code Docs </$button> - Broa
 ` };
 }
 
-// Will grab a random $:/core/images icon from this list
+// Will grab a random ~$:/core/images icon from this list
 const twIcons = ['add-comment', 'advanced-search-button', 'auto-height', 'bold', 'cancel-button',
  'chevron-down', 'chevron-left', 'chevron-right', 'chevron-up', 'clone-button', 'close-all-button', 'close-button',
  'close-others-button', 'copy-clipboard', 'delete-button', 'discord', 'done-button', 'down-arrow',
