@@ -37,12 +37,6 @@ function Dice(_$rt, _$tw) {
   $tw.repl.wss.addReceiver(this);
 };
 
-// Optional - called when a WebSocket connects
-Dice.prototype.close  = function (request) {
-  const { ws } = request;
-  // this.room.leave(ws);
-}
-
 // Entry point - receive WebSocket request
 // 'message(request)' - return true == processed, false == not processed 
 Dice.prototype.message = function (request) {
@@ -115,7 +109,8 @@ Dice.prototype.reset = function (request) {
   this.minDice = 1; this.maxDice = 15;
   this.clearDiceRoll();
   if (request) {
-    const { writeToWiki, navToTitle } = request;
+    const { navToTitle } = request;
+    const { writeToWiki } = request;
     writeToWiki(this.diceRollTiddler(request));
     navToTitle('Dice Table');
   }
@@ -199,7 +194,7 @@ Dice.prototype.otherHistoryText = function (request) {
     pipcolour: request.sender.pipcolour,
     text:'' +
 `<div style="width:40%;display:inline-block;"><table style="min-width:98%;max-width:98%;margin:4px 0 4px 0;"><tbody>
-<tr><td>@@.ptg-mono Roll Id: ${request.sender.tiddlerId}@@ - Rolls ${drollResult.rolls.length} Dice ${otherDiceTotal(drollResult)} </td></tr>
+<tr><td>@@.ptg-mono Roll: ${request.sender.tiddlerId}@@ - ${drollResult.rolls.length} Dice ${otherDiceTotal(drollResult)} </td></tr>
 <tr><td> <div class="ptg-dice-flex-container" style="min-height:50px;">${diceImages.join('')}</div> </td></tr>
 </tbody></table></div>`
   }

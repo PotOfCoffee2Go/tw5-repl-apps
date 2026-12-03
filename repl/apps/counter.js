@@ -1,26 +1,27 @@
 /*\
-title: ./repl/apps/example5.js
+title: ./repl/apps/counter.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
-To start example5 - at REPL prompt
-const { Example5 } = require($tw.repl.path + '/repl/apps/example5.js');
-const example5 = new Example5($rt, $twdb)
+To start counter - at REPL prompt
+const { Counter } = require($tw.repl.path + '/repl/apps/counter.js');
+const counter = new Counter($rt, $twdb)
 *  (curently automated) see ./repl/startup.js
 
 <hr>
 
 When in code only mode - copy/paste into a new tiddler:
 
-<$button actions=<<websocket example5 run>> > Run </$button> Example5 <span>&nbsp;</span>
-Get <$button to="Example5 code" actions=<<websocket example5 codeDocs>> > full </$button> code docs <span>&nbsp;</span>
-Get <$button to="Example5 code" actions=<<websocket example5 codeOnly>> > code </$button> only <br/>
+<$button actions=<<websocket counter run>> > Run </$button> Counter <span>&nbsp;</span>
+Get <$button to="Counter code" actions=<<websocket counter codeDocs>> > full </$button> code docs <span>&nbsp;</span>
+Get <$button to="Counter code" actions=<<websocket counter codeOnly>> > code </$button> only <br/>
 
 \*/
 "use strict";
+const path = require('node:path');
 
 /*
-<h3> Example5 - Broadcasting tiddlers </h3>
+<h3> Counter - Broadcasting tiddlers </h3>
 */
 var $rt, $tw, self;
 
@@ -32,17 +33,17 @@ var $rt, $tw, self;
 // Register this app to get connection, close, and message
 //  calls from the WebSocket server
 // Variable that increments every time a request is received
-function Example5(_$rt, _$tw) {
+function Counter(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw; self = this;
 
-  this.topic = 'example5';
-  this.title = 'Example5 Tiddler'
+  this.topic = 'counter';
+  this.title = 'Counter Tiddler'
   this.roomsPrefix = `$:/temp/${this.topic}/room/`;
 
   // Setup room title prefix
   //  (request.sender.room name will be added as a suffix)
-  var { Rooms } = require($tw.repl.path + '/repl/utils/rooms.js')
-  this.rooms = new Rooms($rt, $tw, '$:/temp/example5/');
+  const { Rooms } = require(path.resolve(__dirname, '../utils/rooms.js'));
+  this.rooms = new Rooms($rt, $tw, '$:/temp/counter/');
 
   // Register this module as a WebSocket message receiver
   $tw.repl.wss.addReceiver(this);
@@ -65,8 +66,8 @@ Entry point to receive WebSocket requests
 // Place room name in the requesting sender tiddler 'room' field
 // Join the room in case not already joined
 // Based on the options - process the request
-Example5.prototype.message = function (request) {
-  const { topic, writeToWiki }   = request;
+Counter.prototype.message = function (request) {
+  const { topic, writeToWiki, navToTitle } = request;
   var   { options } = request;
 
   // Request is not for us - no options default to 'run'
@@ -84,11 +85,12 @@ Example5.prototype.message = function (request) {
     case 'run':
       run(request);
       return true;
-    // Send tiddler 'Example5 code' of this JavaScript file 
+    // Send tiddler 'Counter code' of this JavaScript file 
     case 'codeDocs':
     case 'codeOnly':
       const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
       writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
+      navToTitle('Counter code');
       return true;
     default:
       return false;
@@ -124,7 +126,7 @@ function run (request) {
 //<h2> mainTiddler(request) </h2>
 function mainTiddler (request) {
   return {
-    title: 'Example5 Tiddler',
+    title: 'Counter Tiddler',
     created:  $tw.utils.stringifyDate(new Date()),
     modified: $tw.utils.stringifyDate(new Date()),
     ex5scrollTo: 'no',
@@ -136,8 +138,6 @@ function mainTiddler (request) {
 {{||${self.rooms.broadcastTitle(request)}}}
 
 </div>
-
-See [[Example5 code]]
 ` };
 }
 
@@ -147,11 +147,11 @@ function broadcastText(request) {
   return '' +
 `This broadcasted room (tiddler) is: @@font-family:monospace; [[${self.rooms.broadcastTitle(request)}]]@@
 
-Send another <$button actions=<<websocket example5 run>> > request </$button>
+Send another <$button actions=<<websocket counter run>> > request </$button>
 
 Room broadcasted @@background:aliceblue;color:black;font-size:1.2em;border:1px solid;padding:0 .3em 0 .3em;
  ${++self.broadcastCount}@@ times!!!
 `;
 }
 
-exports.Example5 = Example5;
+exports.Counter = Counter;

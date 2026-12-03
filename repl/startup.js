@@ -5,13 +5,15 @@ author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
 Add REPL applications here!
-Update this function to start applications in REPL context
-Use $rt.write() to show on the console - preferred
-or $rt.context to not show (see Netstat for example)
+Update this function to start applications in the REPL context
+
+Add the app to './repl/dbs/twdb/tiddlers/REPL Applications' 
+to display the app as being available to users.
 \*/
 "use strict";
 // Shortcuts
 const TCLR = 2; // default text color
+const path = require('node:path');
 
 const { log } = console; const { stdout } = process;
 const hue = (txt, code=214) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
@@ -28,46 +30,46 @@ exports.startApps = function ($rt, $tw) {
 
 	// --------- TW Databases ---------
 	// Create the references to $twdb - TiddlyWiki wiki used by TW5 REPL Apps
-	const $twdb = require($tw.repl.path + '/repl/dbs/twdb.js').$twdb;
+	const $twdb = require(path.resolve(__dirname, './dbs/twdb.js')).$twdb;
 	$twdb.repl = $tw.repl; $rt.context.$twdb = $twdb;
 
 	// References to $twdocs - TiddlyWiki wiki used by Docsmgr
-	const $twdocs = require($tw.repl.path + '/repl/dbs/twdocs.js').$twdocs;
+	const $twdocs = require(path.resolve(__dirname, './dbs/twdocs.js')).$twdocs;
 	$twdocs.repl = $tw.repl; $rt.context.$twdocs = $twdocs;
 
 	// --------- Startup Apps ---------
+	// Sidebar network status
+	const { Sidebar } = require(path.resolve(__dirname, './apps/sidebar.js'));
+	$rt.context.Sidebar = Sidebar;
+	$rt.context.sidebar = new $rt.context.Sidebar($rt, $twdb);
+
 	// Temporarily set REPL prompt to a space
 	const promptText = $rt.getPrompt(); $rt.setPrompt(' '); wrt($rt,'\n');
 
-	// Sidebar network status
-	const { Netstat } = require($tw.repl.path + '/repl/apps/netstat.js');
-	$rt.context.Netstat = Netstat;
-	$rt.context.netstat = new $rt.context.Netstat($rt, $twdb);
-
-	const { Lightswitch } = require($tw.repl.path + '/repl/apps/lightswitch.js');
+	const { Lightswitch } = require(path.resolve(__dirname, './apps/lightswitch.js'));
 	$rt.context.Lightswitch = Lightswitch;
 	wrt($rt, `const lightswitch = new Lightswitch($rt, $twdb)\n`); $rt.prompt();
 
 	// Note: Docmgr $tw is $twdocs (not $twdb) 
-	const { Docsmgr } = require($tw.repl.path + '/repl/apps/docsmgr.js');
+	const { Docsmgr } = require(path.resolve(__dirname, './apps/docsmgr.js'));
 	$rt.context.Docsmgr = Docsmgr; 
 	wrt($rt, `const docsmgr = new Docsmgr($rt, $twdocs)\n`); $rt.prompt();
 
-	const { PluginMaker } = require($tw.repl.path + '/repl/apps/pluginmaker.js');
+	const { PluginMaker } = require(path.resolve(__dirname, './apps/pluginmaker.js'));
 	$rt.context.PluginMaker = PluginMaker;
 	wrt($rt, `const pluginMaker = new PluginMaker($rt, $twdb)\n`); $rt.prompt();
 
-	const { Dice } = require($tw.repl.path + '/repl/apps/dice.js');
+	const { Dice } = require(path.resolve(__dirname, './apps/dice.js'));
 	$rt.context.Dice = Dice;
 	wrt($rt, `const dice = new Dice($rt, $twdb)\n`); $rt.prompt();
 
-	const { Iconic } = require($tw.repl.path + '/repl/apps/iconic.js');
+	const { Iconic } = require(path.resolve(__dirname, './apps/iconic.js'));
 	$rt.context.Iconic = Iconic;
 	wrt($rt, `const iconic = new Iconic($rt, $twdb)\n`); $rt.prompt();
 
-	const { Example5 } = require($tw.repl.path + '/repl/apps/example5.js');
-	$rt.context.Example5 = Example5;
-	wrt($rt, `const requestcounter = new Example5($rt, $twdb)\n`); $rt.prompt();
+	const { Counter } = require(path.resolve(__dirname, './apps/counter.js'));
+	$rt.context.Counter = Counter;
+	wrt($rt, `const counter = new Counter($rt, $twdb)\n`); $rt.prompt();
 
 	// Restore original REPL prompt
 	$rt.setPrompt(promptText); $rt.prompt();
@@ -92,5 +94,4 @@ exports.startApps = function ($rt, $tw) {
 			});
 		}
 	}
-
 }

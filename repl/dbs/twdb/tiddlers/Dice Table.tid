@@ -3,6 +3,9 @@ created: 20261119162017100
 creator: poc2go
 modified: 20261124012606963
 modifier: poc2go
+wshost: plugin
+diecolour: White
+pipcolour: Black
 room: history
 tags: tra-dice
 type: text/vnd.tiddlywiki

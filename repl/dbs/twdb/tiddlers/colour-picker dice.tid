@@ -1,10 +1,11 @@
+title: colour-picker dice
 created: 20261122185511510
 modified: 20261123031126559
 tags: tra-dice
-title: colour-picker dice
+pipcolour: White
 type: text/vnd.tiddlywiki
 
-Colour: <$edit-text field='diecolour' tag='input' placeholder='(unset)' default=''/>
+Colour: <$edit-text field='diecolour' tag='input' placeholder='(unset)' default='White'/>
 
 <$macrocall $name='colour-picker' actions="
 

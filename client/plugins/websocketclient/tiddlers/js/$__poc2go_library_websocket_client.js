@@ -63,6 +63,11 @@ const wsManualUrl = {
 }
 $tw.wiki.addTiddler(new $tw.Tiddler(wsManualUrl));
 
+// Remove any server tiddlers from prior session 
+window.onload = function() {
+	$tw.wiki.filterTiddlers('[has[wshost]]').forEach(title => $tw.wiki.deleteTiddler(title));
+}
+
 // Establish client WebSocket connection to server
 function wsConnection() {
 	// Already connected? close it - triggers a reconnect
