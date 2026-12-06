@@ -61,7 +61,7 @@ if ($tw.browser) {
 			// Got request to set encryption key from tiddler to localStorage
 			//  set localStorage then reload web page
 			if (topic === 'wskey') {
-				const wskey = $tw.wiki.getTiddler('$:/poc2go/repl/ws/key').fields['wskey'];
+				const wskey = $tw.wiki.getTiddler('$:/tw5-repl-apps/ws/key').fields['wskey'];
 				localStorage.setItem('wskey', wskey);
 				window.onbeforeunload = null; location.reload();
 				return;
@@ -70,9 +70,9 @@ if ($tw.browser) {
 			// Got request to set WebSocket url from tiddler to localStorage
 			//  set localStorage then attempt connection to new URL
 			if (topic === 'wsurl') {
-				const wsurl = $tw.wiki.getTiddler('$:/poc2go/repl/ws/url').fields['wsUrl'];
+				const wsurl = $tw.wiki.getTiddler('$:/tw5-repl-apps/ws/url').fields['wsUrl'];
 				localStorage.setItem('wsurl', wsurl);
-				setTimeout(() => { wsConnection(); }, 100);
+				window.onbeforeunload = null; location.reload();
 				return;
 			}
 

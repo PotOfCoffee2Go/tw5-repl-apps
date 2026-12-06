@@ -28,13 +28,14 @@ const hue = (txt, code=214) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
 // These functions are passed to the REPL App 'message()' function
 function replies(ws, encrypt) {
   return {
-    ws,
     openStory :  (title)   => { ws.send(encrypt({openStory:    title})); },
     closeStory:  (title)   => { ws.send(encrypt({closeStory:   title})); },
     navToTitle:  (title)   => { ws.send(encrypt({navToTitle:   title})); },
     deleteTitles:(titles)  => { ws.send(encrypt({deleteTitles: titles})); },
     writeToWiki: (tiddler) => { ws.send(encrypt({writeToWiki:  tiddler})); },
     addToWiki:   (tiddler) => { ws.send(encrypt({addToWiki:    tiddler})); },
+    getFromWiki: (tiddler) => { ws.send(encrypt({getFromWiki:  tiddler})); },
+    getWebSocket:() => { return ws; },
   };
 };
 
@@ -71,7 +72,7 @@ function wssServer($rt, nodeServer) {
     WebSocket = require(path.resolve(dependencies, 'ws'));
   } catch (err) {
     log(hue(`WebSocket library not found. Please install:`,125));
-    log(`npm install ws --prefix '${$tw.repl.folder}'`);
+    log(`npm install ws --prefix '${$tw.repl.path}'`);
     process.exit(-1);
   }
 
@@ -113,9 +114,9 @@ function wssServer($rt, nodeServer) {
 
   // - Check 'unlock' --listen paramater to allow updates
   if ($rt.context.$webserver.get('unlock') !== 'yes') {
-    log(hue('TiddlyWiki ($tw) is locked',9));
+    log(hue('TiddlyWiki WebServer ($tw) is locked',9));
   } else {
-    log(hue('TiddlyWiki ($tw) is unlocked!!!',214));
+    log(hue('TiddlyWiki WebServer ($tw) is unlocked!!!',214));
   }
 
   log(hue(`Start Node.js applications in REPL context:`,2));
@@ -130,7 +131,7 @@ function wssServer($rt, nodeServer) {
 
     var request = { wsStatus: 'connection'};
     receiverList.forEach(receiver => {
-      if (receiver.connection) { receiver.connection({ ...request, ...replies(ws, encrypt) }) };
+      if (receiver.connection) { receiver.connection({ ...request, ws, ...replies(ws, encrypt) }) };
     });
 
     // Handler calls all message receivers message() function
@@ -143,20 +144,18 @@ function wssServer($rt, nodeServer) {
           ws.send('Welcome: wskey does not match');
           return;
         }
-
         var request = JSON.parse(decrypted);
-        // Insure request has sender and tiddlerId fields
+
         request.wsStatus = 'message';
-        if (!request.sender) request.sender = {};
-        if (!request.sender.tiddlerId) {
-          request.sender.tiddlerId = require('node:crypto').randomBytes(4).toString('hex');
-        }
+        request.messageId = require('node:crypto').randomBytes(8).toString('hex');
+        if (!request.sender) { request.sender = {}; }
+
         var clientRequest = { ...request, ...replies(ws, encrypt) };
         receiverList.forEach(receiver => {
           if (receiver.message) { receiver.message(clientRequest) };
-        });
+        })
       } catch (err) {
-        log(hue(`receiver message(...) error: ${err}`,9));
+        log(hue(`ws.on message() error: ${err}`,9));
         log(hue(err.stack,9));$rt.prompt();
       }
       // log(hue(`Client wiki socket received: ${message}`,13)); $rt.prompt();
@@ -166,7 +165,7 @@ function wssServer($rt, nodeServer) {
     ws.on('close', () => {
       var request = { ws, wsStatus: 'disconnected' };
       receiverList.forEach(receiver => {
-        if (receiver.close) { receiver.close({ ...request }) };
+        if (receiver.close) { receiver.close({ ...request, ws }) };
       });
       //log(hue('Client wiki socket disconnected',13)); $rt.prompt();
     });
@@ -175,6 +174,8 @@ function wssServer($rt, nodeServer) {
   // --------------------------------------
   // Tag all WebSocket tiddlers with wshost
   function appendWsTag(reply) {
+    delete reply.ws; // if present - do not send socket object to client
+
     const wshost = $rt.context.$webserver.get('wshost'); 
     if (reply.writeToWiki) {
       if (!Array.isArray(reply.writeToWiki)) { reply.writeToWiki = [reply.writeToWiki]; }

@@ -19,7 +19,7 @@ var droll = require('droll'); // https://github.com/thebinarypenguin/droll
 // Dice notation - six sided die
 const notation = (nbrDice) => `${nbrDice}d6`;
 
-// Dice module - $rt is REPL runtime, $tw is server-side wiki
+// Dice module - $rt is REPL runtime, $tw is server-side ./repl/dbs/twdb wiki
 function Dice(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw; self = this;
 
@@ -194,7 +194,7 @@ Dice.prototype.otherHistoryText = function (request) {
     pipcolour: request.sender.pipcolour,
     text:'' +
 `<div style="width:40%;display:inline-block;"><table style="min-width:98%;max-width:98%;margin:4px 0 4px 0;"><tbody>
-<tr><td>@@.ptg-mono Roll: ${request.sender.tiddlerId}@@ - ${drollResult.rolls.length} Dice ${otherDiceTotal(drollResult)} </td></tr>
+<tr><td>@@.ptg-mono Roll: ${request.messageId.substring(0,8)}@@ - ${drollResult.rolls.length} Dice ${otherDiceTotal(drollResult)} </td></tr>
 <tr><td> <div class="ptg-dice-flex-container" style="min-height:50px;">${diceImages.join('')}</div> </td></tr>
 </tbody></table></div>`
   }
@@ -225,7 +225,7 @@ Dice.prototype.diceRollTiddler = function (request) {
   var diceImages = drollResult.rolls.map(pip => `{{||$:/poc2go/die${pip.toString()}}}`);
   return {
     title: '$:/poc2go/dice/roll',
-    tiddlerId: request.sender.tiddlerId,
+    messageId: request.messageId,
     icon: '/files/dice/redpip/6.png',
     lastResult: JSON.stringify(drollResult),
     total: drollResult.total,

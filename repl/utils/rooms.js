@@ -71,17 +71,17 @@ Room.prototype.broadcastTitle = function () {
 }
 
 Room.prototype.join = function (request) {
-  const idx = this.replies.findIndex(reply => reply.ws === request.ws);
+  const idx = this.replies.findIndex(reply => reply.ws === request.getWebSocket());
   if (idx === -1) {
-    this.replies.push({ ws: request.ws, writeToWiki: request.writeToWiki });
+    this.replies.push({ ws: request.getWebSocket(), writeToWiki: request.writeToWiki });
   } else {
-    this.replies[idx] = { ws: request.ws, writeToWiki: request.writeToWiki };
+    this.replies[idx] = { ws: request.getWebSocket(), writeToWiki: request.writeToWiki };
   }
   return this;
 }
 
 Room.prototype.leave = function (request) {
-  const idx = this.replies.findIndex(reply => reply.ws === request.ws);
+  const idx = this.replies.findIndex(reply => reply.ws === request.getWebSocket());
   if (idx !== -1) {
     this.replies.splice(idx, 1);
   }

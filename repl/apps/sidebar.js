@@ -35,7 +35,6 @@ Update sidebar with connect time and number of users
 */
 Sidebar.prototype.connection = function (connected) {
   const { writeToWiki, addToWiki } = connected;
-  $tw.repl.appTiddler = JSON.parse($tw.wiki.getTiddlerAsJson('REPL Applications'));
   writeToWiki([ $tw.repl.appTiddler, sidebarSideBar(), connectDateTime() ]);
 
   this.join(connected);
@@ -114,7 +113,7 @@ Sidebar.prototype.broadcast = function (tiddler) {
 For display in sidebar when client connects 
 */
 function connectDateTime() { return {
-  title: '$:/temp/repl/sidebar/connected',
+  title: '$:/temp/websocket/sidebar/connected',
   text: `${$tw.utils.stringifyDate(new Date())}`
 }}
 
@@ -134,12 +133,12 @@ function sidebarSideBar() { return {
   'list-before': '$:/core/ui/SideBarSegments/page-controls',
   tags: '$:/tags/SideBarSegment',
   text: '<div style="display:flex;">\n' +
-    '<div style="gap:10px;margin-top:.4em;">{{$:/temp/repl/sidebar/SideBarSegment!!check}}</div>\n' +
+    '<div style="gap:10px;margin-top:.4em;">{{$:/temp/websocket/sidebar/SideBarSegment!!check}}</div>\n' +
     '<div style="gap:10px;"> ' +
     ' Connected at\n' +
-    ' <$view tiddler="$:/temp/repl/sidebar/connected" format="date" template="hh12:0mmam"/>\n' +
+    ' <$view tiddler="$:/temp/websocket/sidebar/connected" format="date" template="hh12:0mmam"/>\n' +
     ' | Users: {{$:/temp/allclients/users}}<br/>' + 
-    ' @@.ptg-mono <$button to="$:/poc2go/repl/ws/url" class="tc-btn-invisible tc-tiddlylink">{{$:/poc2go/repl/ws/url!!currentWsUrl}}⇑</$button>@@<br/>\n' +
+    ' @@.ptg-mono <$button to="$:/tw5-repl-apps/ws/url" class="tc-btn-invisible tc-tiddlylink">{{$:/tw5-repl-apps/ws/url!!currentWsUrl}}⇑</$button>@@<br/>\n' +
     ' [[Server Applications⇑|REPL Applications]]</div>\n' +
     '</div>\n',
   check: '<svg width="32px" height="32px" viewBox="0 -0.5 25 25" fill="#000000" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M5.5 12.0002C5.50024 8.66068 7.85944 5.78639 11.1348 5.1351C14.4102 4.48382 17.6895 6.23693 18.9673 9.32231C20.2451 12.4077 19.1655 15.966 16.3887 17.8212C13.6119 19.6764 9.91127 19.3117 7.55 16.9502C6.23728 15.6373 5.49987 13.8568 5.5 12.0002Z" stroke="#69f79f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M9 12.0002L11.333 14.3332L16 9.66724" stroke="#69f79f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>',

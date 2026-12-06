@@ -118,8 +118,6 @@ Docsmgr.prototype.devDocsPlugin = function (request) {
   return packPlugin($tw, plugin);
 }
 
-
-
 /*
 Functions called based on request options field
 */

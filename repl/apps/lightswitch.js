@@ -3,8 +3,6 @@ title: ./repl/apps/lightswitch.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
-Press [[Lightswitch - Lights out!⇑|Lightswitch - Lights out!]] to try it out!
-
 Click a switch to turn a light on or off
 * barebones interface to wikis connected via WebSocket server
 * ''heavily'' commented to assist developers new to TW5 REPL Apps
@@ -88,7 +86,7 @@ function Lightswitch(_$rt, _$tw) {
 
   // Two common variables - topic and tiddler title
   this.topic = 'lightswitch';
-  this.title = 'Lightswitch - Lights out!';
+  this.title = 'Light Switch';
 
   // Register this app as a WebSocket message receiver
   $tw.repl.wss.addReceiver(this);
@@ -251,7 +249,7 @@ const lightBulbOff = '' +
 /*
 Export the app constructor
 That's it!
-Press [[Lightswitch - Lights out!⇑|Lightswitch - Lights out!]] to try it out!
+Press [[Light Switch⇑|Light Switch]] to try it out!
 */
 exports.Lightswitch = Lightswitch;
 

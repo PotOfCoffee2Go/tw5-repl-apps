@@ -1,7 +1,7 @@
-created: 20261203063449605
+created: 20261206104159428
 creator: poc2go
-list: [[Dice Table]] $:/ControlPanel $:/plugins/poc2go/websocket/client
-modified: 20261203063850314
+list: $:/plugins/poc2go/websocket/client
+modified: 20261206120523901
 modifier: poc2go
 title: $:/StoryList
 type: text/vnd.tiddlywiki

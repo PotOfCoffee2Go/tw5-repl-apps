@@ -1,0 +1,21 @@
+title: $:/poc2go/styles/websocket/client
+caption: WebSocket Plugin Styles
+tags: $:/tags/Stylesheet
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+.ptg-mono { font-family:monospace; }
+.ptg-capt { font-family:monospace; }
+.ptg-emph { font-family:monospace;color:<<colour code-foreground>>; }
+.ptg-key  { font-family:monospace;color:#808080; }
+.ptg-details { padding:0 .5em 0 .5em;border:1px solid #007bb8;border-radius:.5em;}
+.ptg-hr { margin: 0 5% 0 5%; opacity: .4; }
+.ptg-nav-hr { opacity: .5; }
+.ptg-nav { font-family:monospace;opacity:.7; }
+.ptg-tab-nav { font-family:monospace;font-size:.8em;line-height:.1em;padding:0 3em 0 3em; }
+[data-tiddler-title*="$:/plugins/poc2go/repl"].tc-tiddler-view-frame button.tc-tab-selected {
+    font-family:monospace;font-weight:bold;
+}

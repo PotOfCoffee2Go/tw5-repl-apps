@@ -1,0 +1,11 @@
+title: $:/content/tw5-repl-apps/dev/docs/readme/learn
+tags: dev-plugin
+caption: Learn
+list: $:/content/tw5-repl-apps/dev/docs/readme/learn/prerequisite $:/content/tw5-repl-apps/dev/docs/readme/learn/lightswitch
+created: 20260724174308430
+creator: poc2go
+modified: 20261205020931912
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+<<tabs "[list[$:/content/tw5-repl-apps/dev/docs/readme/learn!!list]]" "$:/content/tw5-repl-apps/dev/docs/readme/learn/prerequisite" "$:/state/dev/docs/readme/learn-tabs">>

@@ -1,0 +1,36 @@
+title: $:/content/tw5-repl-apps/dev/docs/readme/learn/prerequisite
+tags: dev-plugin
+caption: Prerequisites
+created: 20260724174308430
+creator: poc2go
+modified: 20261204214353496
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+Before writing a server app will need to have a few things to test the app.
+
+Assuming Git, Node.js, and TiddlyWiki are already installed...
+
+```
+git clone https://gitnub
+cd tw5-repl-apps
+npm install
+tiddlywiki server --listen port=8080 host=0.0.0.0
+```
+
+Will see server startup info ending in a 'server >' command prompt.
+
+<<.note "Will see the server TiddlyWiki ($tw) is 'locked'<br/>This is a good thing when facing the web<br/>The server must be restarted for app changes to take effect">>
+
+Will be using a single-file client wiki already set up with the WebSocketClient plugin installed.
+
+Browse to https://potofcoffee2go.github.io/emptywebsocketclient.html
+
+The sidebar shows connected to some other server URL - probably @@.ptg-mono 'wss:&#47;&#47;poc2go.a.pinggy.link'@@. Click the URL and enter a New WebSocket URL: @@.ptg-mono 'ws:&#47;&#47;localhost:8080'@@. The page will reload and connect to the server you started above.
+
+> The browser may ask to allow/block local network access - press to allow.
+
+From now on https://potofcoffee2go.github.io/emptywebsocketclient.html will connect to your local server (unless you decide to change it).
+
+<<.tip "If you make changes to the wiki, palette for example,<br/>make the changes and save the wiki on your local drive<br/>navigate and launch it from there using your file manager">>
+

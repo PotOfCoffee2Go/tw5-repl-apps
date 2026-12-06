@@ -6,6 +6,7 @@ The applications available on this server:
 
 | Application | Description | Code |<|h
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket lightswitch>> > Light Switch </$button>|Turn a light on or off|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket lightswitch codeDocs>> >Lightswitch code</$button> |Heavily commented|
+|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket puller>> > Puller </$button>|Gets tiddlers from client wiki|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket puller codeDocs>> >Puller code</$button> |Is a simple App - great as a template|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket counter>> > Counter </$button> |Broadcast counter|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket counter codeDocs>> > Counter code </$button> |Basic broadcasting example|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket iconic>> > Iconic! </$button> |Broadcast a random TW icon|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket iconic codeDocs>> > Iconic code </$button> |More involved broadcast example|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket docsmgr user>> > User Docs </$button><br/><$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket docsmgr dev>> > Dev Docs </$button>|Documention|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket docsmgr codeDocs>> > Docmgr code </$button> |Custom TW database<br/>Example of dynamic (temporary) plugins|
@@ -16,4 +17,3 @@ To install into any TiddlyWiki (single file or edition)<br/>
 Drag/drop, import, save, restart - plugin:
 
  * [[WebSocketClient|$:/plugins/poc2go/websocket/client]] ~$:/plugins/poc2go/websocket
-
