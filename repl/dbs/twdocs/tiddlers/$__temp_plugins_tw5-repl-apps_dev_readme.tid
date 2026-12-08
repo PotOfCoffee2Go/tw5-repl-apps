@@ -1,4 +1,4 @@
-title: $:/temp/plugins/tw5-repl-apps/dev/docs/readme
+title: $:/temp/plugins/tw5-repl-apps/dev/readme
 tags: dev-plugin
 caption: Readme
 created: 20260724174308430
@@ -7,4 +7,4 @@ modifier: poc2go
 modified: 20260724191736515
 type: text/vnd.tiddlywiki
 
-{{$:/content/tw5-repl-apps/dev/docs/readme}}
+{{$:/content/tw5-repl-apps/dev/readme}}

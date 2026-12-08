@@ -1,0 +1,22 @@
+created: 20261208051843602
+creator: poc2go
+currentWsUrl: wss:&#47;&#47;poc2go.a.pinggy.link
+modified: 20261208064844348
+modifier: poc2go
+title: $:/tw5-repl-apps/ws/url
+type: text/vnd.tiddlywiki
+wsUrl: wss://poc2go.a.pinggy.link
+
+WebSocket server URL - currently is: @@font-family:monospace; &nbsp;{{$:/tw5-repl-apps/ws/url!!currentWsUrl}}@@
+
+New WebSocket URL: @@font-family:monospace; <$edit-text tiddler="$:/tw5-repl-apps/ws/url" 
+field="wsUrl" size="30"/>@@
+
+<$button actions=<<websocket wsurl>> > Submit URL </$button>
+
+Examples:
+
+|local system |ws:&#47;&#47;localhost:8080|
+|local network IP|ws:&#47;&#47;192.168.1.100:8080|
+|local hostname|ws:&#47;&#47;upstairs:8080|
+|internet domain|wss:&#47;&#47;poc2go.a.pinggy.link|

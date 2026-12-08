@@ -1,0 +1,22 @@
+title: $:/content/tw5-repl-apps/dev/learn/connection
+caption: connection
+created: 20260724174308430
+creator: poc2go
+modified: 20261206131437694
+modifier: poc2go
+tags: dev-plugin
+type: text/vnd.tiddlywiki
+
+With the Server running on your localhost, will need a client to connect to it.
+
+Will be using a single-file client wiki already set up with the WebSocketClient plugin installed (the client-side companion to the server-side WebSocketServer plugin).
+
+Browse to https://potofcoffee2go.github.io/emptywebsocketclient.html which is https://tiddlywiki.com/empty.html that has the WebSocketClient plugin installed with a few of my fav settings (dark palette, no line wrapping, default tiddler, etc).
+
+The sidebar shows connected to some other server URL - probably @@.ptg-mono 'wss:&#47;&#47;poc2go.a.pinggy.link'@@. Click the URL and enter a New WebSocket URL: @@.ptg-mono 'ws:&#47;&#47;localhost:8080'@@. Submit it, the page will reload and connect to the server you started in prerequisites tab.
+
+> The browser may ask to allow/block local network access - press to allow.
+
+From now on everytime you browse to https://potofcoffee2go.github.io/emptywebsocketclient.html it will connect to your local server.
+
+<<.tip "If you make changes to the wiki, palette for example,<br/>save the wiki on your local drive<br/>navigate and launch it from there using your file manager">>

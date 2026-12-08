@@ -1,0 +1,44 @@
+caption: Folders
+created: 20260724174308430
+creator: poc2go
+list: $:/content/tw5-repl-apps/dev/readme/folders/server $:/content/tw5-repl-apps/dev/readme/folders/client $:/content/tw5-repl-apps/dev/readme/folders/repl
+modified: 20261206181316715
+modifier: poc2go
+tags: dev-plugin
+title: $:/content/tw5-repl-apps/dev/readme/folders
+type: text/vnd.tiddlywiki
+
+There are three folders in the TW5-REPL-Apps project directory of interest to developers. The @@.ptg-mono 'server'@@ and @@.ptg-mono 'client'@@ folders are TiddlyWiki [[TiddlyWikiFolders|https://tiddlywiki.com/static/TiddlyWikiFolders.html]] which define the core plugins of the system. Unless adding features or bug fixes to the TW5-REPL-Apps framework itself, these folders would be left unmodified.  
+
+The @@.ptg-mono 'repl'@@ folder is of most interest to developers as it contains the Node.js modules which implement new server-side applications. 
+
+<div style="display:flex;">
+<div style="margin:0 3em 0 0;padding:3em 0 0 0;font-family:monospace;line-height:1em;">
+<pre>
+
+tw5-repl-apps
+│
+├── @@color:pink;background:blue;font-size:1.1em;server@@
+│   ├── plugins
+│   ├── tiddlers
+│   └── tiddlywiki.info
+│
+├── @@color:pink;background:blue;font-size:1.1em;client@@
+│   ├── plugins
+│   ├── tiddlers
+│   └── tiddlywiki.info
+│
+└── @@color:pink;background:blue;font-size:1.1em;repl@@
+    ├── apps
+    ├── dbs
+    ├── utils
+    └── startup.js
+</pre>
+</div>
+
+<div>
+
+<<tabs "[list[$:/content/tw5-repl-apps/dev/readme/folders!!list]]" "$:/content/tw5-repl-apps/dev/readme/folders/server" "$:/state/dev/readme/folders-tabs" >>
+
+</div>
+</div>

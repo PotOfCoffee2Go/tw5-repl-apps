@@ -80,7 +80,6 @@ if ($tw.node) {
 				displayVersions($rt);
 				setTimeout(() => {
 					wssServer($rt, nodeServer);
-					$rt.prompt();
 					require($tw.repl.path + '/repl/startup.js').startApps($rt, $tw);
 				}, 100);
 		});

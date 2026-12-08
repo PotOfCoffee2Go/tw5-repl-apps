@@ -61,7 +61,6 @@ const wsManualUrl = {
 		'|local hostname|ws:&#47;&#47;upstairs:8080|\n' +
 		'|internet domain|wss:&#47;&#47;poc2go.a.pinggy.link|\n'
 }
-$tw.wiki.addTiddler(new $tw.Tiddler(wsManualUrl));
 
 // Remove any server tiddlers from prior session 
 window.onload = function() {
@@ -140,9 +139,10 @@ function wsConnection() {
 
 		// If got here:
 		// Initial attempt to connect to ws(s):// URL has failed
-		// Sidebar indicates not connected
-		// No further connects will be attempted until
-		//  user clicks URL in sidebar and enters a valid ws(s):// URL
+		if (!$tw.wiki.tiddlerExists('$:/tw5-repl-apps/ws/url')) {
+			$tw.wiki.addTiddler(new $tw.Tiddler(wsManualUrl));
+		}
+		story.navigateTiddler('$:/tw5-repl-apps/ws/url');
 	}
 }
 
@@ -200,19 +200,24 @@ function wsData(jsonstr) {
 // Returns WebSocket URL
 function getWsUrl() {
 	// localStorage takes precedence
+	//  user clicks sidebar link to change
 	if (localStorage.getItem('wsurl')) {
 		$tw.wiki.setText('$:/tw5-repl-apps/ws/url', 'currentWsUrl', null, localStorage.getItem('wsurl').replace('//', '&#47;&#47;'));
 		return localStorage.getItem('wsurl');
 	}
 
 	// Get URL from '$:/tw5-repl-apps/ws/url' tiddler
-	// IE: uses default wsUrl in '$:/tw5-repl-apps/ws/url' shipped with wiki (by server admin/developer)
+	// Place url into local storage
+	if (!$tw.wiki.tiddlerExists('$:/tw5-repl-apps/ws/url')) {
+		$tw.wiki.addTiddler(new $tw.Tiddler(wsManualUrl));
+	}
 	var wsUrlTiddler = JSON.parse($tw.wiki.getTiddlerAsJson('$:/tw5-repl-apps/ws/url'));
 	if (wsUrlTiddler.wsUrl) {
 		localStorage.setItem('wsurl', wsUrlTiddler.wsUrl)
 		$tw.wiki.setText('$:/tw5-repl-apps/ws/url', 'currentWsUrl', null, localStorage.getItem('wsurl').replace('//', '&#47;&#47;'));
-		return wsUrlTiddler.wsUrl
+		return localStorage.getItem('wsurl');
 	}
+
 	// No URL in localStorage or tiddler '$:/tw5-repl-apps/ws/url'
 	//  so throw - will be caught to ask user to enter a URL
 	throw new Error('Unable to determine WebSocket URL')

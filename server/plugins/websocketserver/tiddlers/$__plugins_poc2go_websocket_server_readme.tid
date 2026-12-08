@@ -10,5 +10,9 @@ type: text/vnd.tiddlywiki
 
 <div style="float:right;"><h3 style="margin: -3em 0 0 0;"> {{$/poc2go/server/lock/status}} </h3></div>
 
-This plugin allows tiddlers to be shared with other single-file wikis.
+This TiddlyWiki plugin implements a WebSocket Server with server-side applications. Single-file and/or 'TiddlyWiki on Node.js' wikis connect to the server by importing the WebSocketClient.
+
+See https://potofcoffee2go.github.io/emptywebsocketclient.html to drag/drop the WebSocketClient into any TiddlyWiki.
+
+> This server is '''locked'''.<br/>Any browser page connected (like this one)<br/>Will periodically revert back to the locked configuration<br/>''Changes made will be discarded without warning!''
 

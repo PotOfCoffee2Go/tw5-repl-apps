@@ -7,87 +7,73 @@ license: MIT
 Add REPL applications here
 Update this code to start applications in the REPL context
 
-Note!! Also add the app to './repl/dbs/twdb/tiddlers/REPL Applications' 
+Note!! Also add the app to './repl/dbs/twdb/tiddlers/Server Applications' 
 to display the app as being available to users.
 \*/
 "use strict";
 // Shortcuts
-const TCLR = 2; // default text color
+const TCLR = 2; // default text colour - terminal 256-color code
 const path = require('node:path');
 
-const { log } = console; const { stdout } = process;
-const hue = (txt, code=214) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
-const wrt = ($rt, txt, code=TCLR) => { 
-	stdout.write(`\x1b[38;5;${code}m`); $rt.write(txt); stdout.write(`\x1b[0m`);
-}
+// Syntax candy
+const { log } = console;
+const hue = (txt, code=TCLR) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
 
-// Note: $tw is the server-side WebServer tiddlywiki
+// Note: startApps is passed the server-side WebServer tiddlywiki ($tw)
 exports.startApps = function ($rt, $tw) {
-	// Add startup.js directory as the __dirname
-	$rt.context.__dirname = __dirname;
+	const $rtc = $rt.context; // shortened name for the REPL's context
 
-	// Lockdown WebServer's tiddlywiki ($tw) - will be using $twdb instead
+	// Add startup.js's directory path to REPL as '__dirname'
+	$rtc.__dirname = __dirname;
+
+	// Lockdown WebServer's tiddlywiki ($tw) - will be using './repl/dbs/twdb' ($twdb) instead
 	// FROM THIS POINT - $tw (WebServer's wiki) will no longer accept updates!
-	lockdownWebServer($rt, $tw);
+	//   $tw.wiki.addTiddler() and $tw.wiki.deleteTiddler() perform no operations
+	lockdownWebServer($rtc, $tw);
 
-	// --------- TW Databases ---------
-	// Create the references to $twdb - TiddlyWiki wiki used by TW5 REPL Apps
+	log(hue(`Load applications into REPL context:`,2));
+
+	// --------- TW Databases used by apps ---------
+	// Create the references to $twdb - TiddlyWiki wiki used by most TW5 REPL Apps
 	const $twdb = require(path.resolve(__dirname, './dbs/twdb.js')).$twdb;
-	 $rt.context.$twdb = $twdb; $twdb.repl = $tw.repl; $tw.repl.appTiddler = appTiddler;
+	 $rtc.$twdb = $twdb; $twdb.repl = $tw.repl; $tw.repl.appTiddler = appTiddler;
+	log(hue(` Boot TW database $twdb`,214));
 
-	// References to $twdocs - TiddlyWiki wiki used by Docsmgr
+	// References to $twdocs - TiddlyWiki wiki used by Docsmgr app
 	const $twdocs = require(path.resolve(__dirname, './dbs/twdocs.js')).$twdocs;
-	$rt.context.$twdocs = $twdocs; $twdocs.repl = $tw.repl; $tw.repl.appTiddler = appTiddler;
+	$rtc.$twdocs = $twdocs; $twdocs.repl = $tw.repl; $tw.repl.appTiddler = appTiddler;
+	log(hue(` Boot TW database $twdocs`,214));
 
-	// --------- Startup Apps ---------
-	// Temporarily set REPL prompt to a space
-	const promptText = $rt.getPrompt(); $rt.setPrompt(' '); wrt($rt,'\n');
+	// ---------       Startup Apps        ---------
+	launch('./apps/sidebar.js', 'Sidebar', 'sidebar');
+	launch('./apps/loopback.js', 'Loopback', 'loopback');
+	launch('./apps/lightswitch.js', 'Lightswitch', 'lightswitch');
+	launch('./apps/docsmgr.js', 'Docsmgr', 'docsmgr', $twdocs);
+	launch('./apps/pluginmaker.js', 'PluginMaker', 'pluginMaker');
+	launch('./apps/dice.js', 'Dice', 'dice');
+	launch('./apps/iconic.js', 'Iconic', 'iconic');
+	launch('./apps/counter.js', 'Counter', 'counter');
+	launch('./apps/puller.js', 'Puller', 'puller');
 
-	// Sidebar network status
-	const { Sidebar } = require(path.resolve(__dirname, './apps/sidebar.js'));
-	$rt.context.Sidebar = Sidebar;
-	wrt($rt, `const sidebar = new Sidebar($rt, $twdb)\n`); $rt.prompt();
+	$rt.prompt();
 
-	const { Hello } = require(path.resolve(__dirname, './apps/hello.js'));
-	$rt.context.Hello = Hello;
-	wrt($rt, `const hello = new Hello($rt, $twdb)\n`); $rt.prompt();
+	// Launch REPL application in REPL context
+	//  source == JavaScript source filepath - relative to './repl' directory
+	//  exportsName == Name of application constructor - ie: 'exports.App = App' in source file
+	//  instanceName == variable assigned to 'new exportsName'
+	//  dbs == TiddlyWiki database to be assigned to application's '$tw'
+	function launch(source, exportsName, instanceName, dbs = $twdb) {
+		const dbsName = dbs.wiki.getTiddlerText('$:/SiteTitle');
+		$rtc[exportsName] = $rtc.require($rtc.path.resolve(__dirname, source))[exportsName];
+		$rtc[instanceName] = new $rtc[exportsName]($rt, dbs);
+		log(hue(` var ${instanceName} = new ${exportsName} app $tw == ${dbsName}`));
+	}
 
-	const { Lightswitch } = require(path.resolve(__dirname, './apps/lightswitch.js'));
-	$rt.context.Lightswitch = Lightswitch;
-	wrt($rt, `const lightswitch = new Lightswitch($rt, $twdb)\n`); $rt.prompt();
-
-	// Note: Docmgr $tw is $twdocs (not $twdb) 
-	const { Docsmgr } = require(path.resolve(__dirname, './apps/docsmgr.js'));
-	$rt.context.Docsmgr = Docsmgr; 
-	wrt($rt, `const docsmgr = new Docsmgr($rt, $twdocs)\n`); $rt.prompt();
-
-	const { PluginMaker } = require(path.resolve(__dirname, './apps/pluginmaker.js'));
-	$rt.context.PluginMaker = PluginMaker;
-	wrt($rt, `const pluginMaker = new PluginMaker($rt, $twdb)\n`); $rt.prompt();
-
-	const { Dice } = require(path.resolve(__dirname, './apps/dice.js'));
-	$rt.context.Dice = Dice;
-	wrt($rt, `const dice = new Dice($rt, $twdb)\n`); $rt.prompt();
-
-	const { Iconic } = require(path.resolve(__dirname, './apps/iconic.js'));
-	$rt.context.Iconic = Iconic;
-	wrt($rt, `const iconic = new Iconic($rt, $twdb)\n`); $rt.prompt();
-
-	const { Counter } = require(path.resolve(__dirname, './apps/counter.js'));
-	$rt.context.Counter = Counter;
-	wrt($rt, `const counter = new Counter($rt, $twdb)\n`); $rt.prompt();
-
-	const { Puller } = require(path.resolve(__dirname, './apps/puller.js'));
-	$rt.context.Puller = Puller;
-	wrt($rt, `const puller = new Puller($rt, $twdb)\n`); $rt.prompt();
-
-	// Restore original REPL prompt
-	$rt.setPrompt(promptText); $rt.prompt();
-	// --------------------------------
 }
 
+// Add application here to display to user
 const appTiddler = {
-	title: 'REPL Applications',
+	title: 'Server Applications',
 	type: 'text/vnd.tiddlywiki',
 	text: '' +
 `The applications available on this server:
@@ -109,9 +95,9 @@ Drag/drop, import, save, restart - plugin:
 };
 
 // Prevent changes to Webserver wiki unless --listen param 'unlock=yes'
-function lockdownWebServer($rt, $tw) {
+function lockdownWebServer($rtc, $tw) {
 	// 'unlock' custom param https://tiddlywiki.com/static/NamedCommandParameters.html
-	if ($rt.context.$webserver.get('unlock') !== 'yes') {
+	if ($rtc.$webserver.get('unlock') !== 'yes') {
 		// Overload add and delete tiddler functions to do nothing
 		$tw.wiki.addTiddler({
 			title: '$/poc2go/server/lock/status',
@@ -119,11 +105,12 @@ function lockdownWebServer($rt, $tw) {
 		});
 		$tw.wiki.addTiddler = () => { } 
 		$tw.wiki.deleteTiddler = () => { } 
+		log(hue('TiddlyWiki WebServer ($tw) is locked',9));
 	} else {
 		$tw.wiki.addTiddler({
 			title: '$/poc2go/server/lock/status',
 			text: '<strong>Server is unlocked</strong>'
 		});
+		log(hue('TiddlyWiki WebServer ($tw) is unlocked!!!',214));
 	}
 }
-

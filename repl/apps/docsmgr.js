@@ -41,8 +41,8 @@ function Docsmgr(_$rt, _$tw) {
   this.topic = 'docsmgr';
   this.title = 'Docsmgr Tiddler'
 
-  this.userPluginTitle = '$:/temp/plugins/tw5-repl-apps/user/docs';
-  this.devPluginTitle = '$:/temp/plugins/tw5-repl-apps/dev/docs';
+  this.userPluginTitle = '$:/temp/plugins/tw5-repl-apps/user';
+  this.devPluginTitle  = '$:/temp/plugins/tw5-repl-apps/dev';
 
   // Register this module as a WebSocket message receiver
   $tw.repl.wss.addReceiver(this);
@@ -109,7 +109,7 @@ Docsmgr.prototype.devDocsPlugin = function (request) {
     tiddlersFilter: '[tag[dev-plugin]]',
     name: 'Developer Docs',
     description: 'TW5-REPL-Apps developer documentation',
-    list: 'readme license credits',
+    list: 'readme learn license credits',
     author: 'poc2go',
     // stability: 'STABILITY_2_STABLE',
     version: '1.0.0',

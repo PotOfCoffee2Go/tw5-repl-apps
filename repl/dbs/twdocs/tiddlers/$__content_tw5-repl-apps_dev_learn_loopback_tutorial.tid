@@ -1,0 +1,18 @@
+title: $:/content/tw5-repl-apps/dev/learn/loopback/tutorial
+caption: tutorial
+created: 20260724174308430
+creator: poc2go
+modified: 20261206131437694
+modifier: poc2go
+tags: dev-plugin
+type: text/vnd.tiddlywiki
+
+Loopback Tutorial
+
+You will build a small application during this tutorial which returns a tiddler showing the WebSocket request received by the app. It also displays the request on the server's console. Ultimately, will make into a 'utility' function being a handy tool for use during the application development cycle.
+
+This tutorial does assume basic knowledge of TiddlyWiki WikiText and Node.js flavor of JavaScript. The techniques you’ll learn in the tutorial are fundamental to building any TW5-REPL-App, and fully understanding it will give you a deep understanding of making your own applications.
+
+The tutorial is designed for people who prefer to learn by doing and want to quickly try making something tangible. Much of the code already exists, easing copy/pasting/saving stuff.
+
+If you prefer just read through the tutorial, or view <$button to="Lightswitch code" actions=<<websocket 'lightswitch' codeDocs>> > Light Switch </$button> code docs which is a simple application that is heavily (overly ;) documented application.

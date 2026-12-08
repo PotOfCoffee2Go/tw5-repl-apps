@@ -1,0 +1,29 @@
+title: $:/content/tw5-repl-apps/dev/learn/prerequisite
+caption: prerequisites
+created: 20260724174308430
+creator: poc2go
+modified: 20261206131414751
+modifier: poc2go
+tags: dev-plugin
+type: text/vnd.tiddlywiki
+
+Before writing a server app will need to have the server framework on your computer to run the app.
+
+Assuming Git, Node.js, and TiddlyWiki are already installed... clone the TW5-REPL-Apps framework and start it up.
+
+```
+git clone https://gitnub
+cd tw5-repl-apps
+npm install
+tiddlywiki server --listen port=8080 host=0.0.0.0
+```
+
+Will see server startup info ending in a 'server >' REPL command prompt.
+
+<hr class="ptg-hr"/>
+
+The HTTP link to the server @@.ptg-mono http://localhost:8080@@ is a standard TiddlyWiki [[WebServer|https://tiddlywiki.com/static/WebServer.html]] using the [[WebServer API|https://tiddlywiki.com/static/WebServer%2520API.html]]. The 'delete tiddler' and 'put tiddler' routes are disabled, thus the server-side wiki can not be updated. Am calling this '''locked'''.
+
+<<.note "Will see the server TiddlyWiki ($tw) is 'locked'<br/>This is a good thing when facing the web.<br/>The server must be restarted for app changes to take effect.">>
+
+The WebSocket link @@.ptg-mono ws:&#47;&#47;localhost:8080@@ to the server is a WebSocket Server implemented by the plugin 'WebSocketServer'. This connection is used to access the server-side applications. Browsers allow cross-origin 'ws(s):' connections, making it possible for any web page HTML file, single-file, or 'TiddlyWiki on Node.js' wiki to connect to the server.

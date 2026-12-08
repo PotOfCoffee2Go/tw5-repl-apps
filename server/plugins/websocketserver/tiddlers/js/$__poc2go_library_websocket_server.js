@@ -27,10 +27,11 @@ const hue = (txt, code=214) => `\x1b[38;5;${code}m${txt}\x1b[0m`;
 //  to keep track of WebSocket encryption or routing
 // These functions are passed to the REPL App 'message()' function
 function replies(ws, encrypt) {
-  return {
+  return { 
+    // Insure client wiki has time for story river to settle down before sending navigate
+    navToTitle:  (title)   => { setTimeout(() => ws.send(encrypt({navToTitle: title})), 250); },
     openStory :  (title)   => { ws.send(encrypt({openStory:    title})); },
     closeStory:  (title)   => { ws.send(encrypt({closeStory:   title})); },
-    navToTitle:  (title)   => { ws.send(encrypt({navToTitle:   title})); },
     deleteTitles:(titles)  => { ws.send(encrypt({deleteTitles: titles})); },
     writeToWiki: (tiddler) => { ws.send(encrypt({writeToWiki:  tiddler})); },
     addToWiki:   (tiddler) => { ws.send(encrypt({addToWiki:    tiddler})); },
@@ -110,17 +111,6 @@ function wssServer($rt, nodeServer) {
   log(hue(`WebSocket Serving on ws://${nodeServer.address().address}:${nodeServer.address().port}`,13));
   log(hue(`Assign REPL access to instances:`,104));
   log(hue(' $rt (REPLServer), $nodeserver (WebSocket server), $webserver (TW WebServer)',104));
-  log(hue(' Server-side: $tw (WebServer wiki), $twdb (App tiddler database)',104));
-
-  // - Check 'unlock' --listen paramater to allow updates
-  if ($rt.context.$webserver.get('unlock') !== 'yes') {
-    log(hue('TiddlyWiki WebServer ($tw) is locked',9));
-  } else {
-    log(hue('TiddlyWiki WebServer ($tw) is unlocked!!!',214));
-  }
-
-  log(hue(`Start Node.js applications in REPL context:`,2));
-  $rt.prompt();
 
   // Connected from browser - any type of wiki works - file://, content://, http(s)://, etc 
   wss.on('connection', (ws) => {

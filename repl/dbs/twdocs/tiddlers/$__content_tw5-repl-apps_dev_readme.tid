@@ -1,0 +1,13 @@
+title: $:/content/tw5-repl-apps/dev/readme
+caption: Readme
+created: 20260724174308430
+creator: poc2go
+list: $:/content/tw5-repl-apps/dev/readme/intro $:/content/tw5-repl-apps/dev/readme/folders
+modified: 20261206131656357
+modifier: poc2go
+tags: dev-plugin
+type: text/vnd.tiddlywiki
+
+Documentation for developers of server side TW5-REPL-Apps applications
+
+<<tabs "[list[$:/content/tw5-repl-apps/dev/readme!!list]]" "$:/content/tw5-repl-apps/dev/readme/intro" "$:/state/dev/readme-tabs" >>

@@ -1,0 +1,19 @@
+caption: client
+created: 20261206180050194
+creator: poc2go
+modified: 20261206180951618
+modifier: poc2go
+tags: dev-plugin
+title: $:/content/tw5-repl-apps/dev/readme/folders/client
+type: text/vnd.tiddlywiki
+
+<h2>client</h2>
+The purpose of the client wiki is to generate the WebSocketClient plugin. The plugin can be imported into any wiki, single-file or 'TiddlyWiki on Node.js' wiki giving that wiki WebSocket access to the server.
+
+This is also a 'TiddlyWiki on Node.js' (WebServer) TiddlyWiki. The server is started using the normal TiddlyWiki '&#45;&#45;listen' command:
+
+```
+tiddlywiki client --listen port=8081 host=0.0.0.0
+```
+
+Browser to http://localhost:8081 to see the current WebSocketClient plugin which can be dragged into other wikis. Normally, changes to the plugin are done from within the @@.ptg-mono 'client/plugins/websocketclient' [[TiddlyWikiFolders|https://tiddlywiki.com/static/TiddlyWikiFolders.html]] directory.

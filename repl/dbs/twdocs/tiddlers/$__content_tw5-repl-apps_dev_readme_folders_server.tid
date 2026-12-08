@@ -1,0 +1,25 @@
+caption: server
+created: 20261206175812137
+creator: poc2go
+modified: 20261206181035441
+modifier: poc2go
+tags: dev-plugin
+title: $:/content/tw5-repl-apps/dev/readme/folders/server
+type: text/vnd.tiddlywiki
+
+<h2>server</h2>
+
+This is a 'TiddlyWiki on Node.js' (WebServer) TiddlyWiki. The server is started using the normal TiddlyWiki @@.ptg-mono  '&#45;&#45;listen'@@ command:
+
+```
+tiddlywiki server --listen port=8080 host=0.0.0.0
+```
+
+The purpose of the server wiki is to provide client connections to the server-side applications. The connection is via WebSockets which allows both single-file and 'TiddlyWiki on Node.js' wikis access to the server.
+
+To access the server browse to http://localhost:8080.
+
+<<.note "The server is locked - not allowing updates from the browser<br/>The browser will periodically revert back to the server's locked configuration<br/>Any changes made browser-side are discarded">>
+
+The server HTTP(s) connection is used by the WebSocket WS(s) connection on the same port. If decide to have the server face the internet, this simplifies configuring the server on Internet Tunnel Providers which expect WebSocket connections to use the HTTP connection. Thus being 'locked' protects from evil doers connecting to the server from the web.
+

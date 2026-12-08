@@ -1,0 +1,13 @@
+caption: repl
+created: 20261206180356333
+creator: poc2go
+modified: 20261206181010315
+modifier: poc2go
+tags: dev-plugin
+title: $:/content/tw5-repl-apps/dev/readme/folders/repl
+type: text/vnd.tiddlywiki
+
+<h2>repl</h2>
+The purpose of the REPL directory is to implement server-side Node.js applications which act upon WebSocket messages from clients.
+<p/>
+All applications run within a Node.js REPL context, giving the benefit of improved error management, debugging, and allows interaction between all components of the system.
