@@ -81,13 +81,11 @@ function getTiddlers(request) {
 /*
 Process tiddlers received from the client wiki
 */
-// Remove socket from request - looks ugly
 // Create tiddler that is transcluded in the main tidder
-//  witch displays the result of the request for 'New ' tiddlers
-// Send the result tiddler to the client
+//  which displays the result of the request for 'New ' tiddlers
+// Send the result tiddler back to the client for display
 function gotTiddlers(request) {
   const { writeToWiki } = request;
-  delete request.ws; // keeps display cleaner
   const gotTiddler = {
     title: 'Got puller tiddler',
     created:  $tw.utils.stringifyDate(new Date()),
@@ -95,7 +93,7 @@ function gotTiddlers(request) {
     type: 'text/vnd.tiddlywiki',
     text: '<$button actions=<<websocket puller clear>> > Clear </$button><br/>\n' + 
       '\n```json\n' +
-      JSON.stringify(request, null, 2) +
+      JSON.stringify(request.tiddlers, null, 2) +
       '\n```\n'
   }
   writeToWiki(gotTiddler);

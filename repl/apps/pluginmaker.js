@@ -16,6 +16,8 @@ WikiText to call app:
 
 // Global
 var $rt, $tw, self;
+const path = require('node:path');
+const packPlugin = require(path.resolve( __dirname, '../utils/plugin.js')).packPlugin;
 
 /*
 Create plugin based on sender fields
@@ -43,16 +45,22 @@ PluginMaker.prototype.message = function (request) {
   // Request is not for us
   if (topic !== this.topic) { return false; }
   // No options - send an icon
-  if (!options || options === '(none)') { options = 'make'; }
-
-  // Join the 'icon' room - already joined? - is no problem
-  this.title = sender.pluginTitle || '$:/plugins/pluginmaker/default';
+  if (!options || options === '(none)') { options = 'init'; }
 
   // Process the requested option
   switch (options) {
-    // Make and navigate to the main generated plugin tiddler
+    // Send app main tiddler
+    case 'init':
+      var mainTiddler = init(request);
+      writeToWiki(mainTiddler);
+      navToTitle(mainTiddler);
+      return true;
+
+    // Make and navigate to the generated plugin tiddler
     case 'make':
-      writeToWiki(packPlugin(this.title, request));
+      var pluginTiddler = prepareAndPackPlugin(request);
+      writeToWiki(pluginTiddler);
+      navToTitle(pluginTiddler);
       return true;
 
     // Send tiddler 'PluginMaker code' of this JavaScript file 
@@ -67,14 +75,14 @@ PluginMaker.prototype.message = function (request) {
   }
 }
 
-
 // Pack a plugin from apps database (it's $tw is $twdb)
-function packPlugin(title, request) {
+function prepareAndPackPlugin(request) {
   const { sender } = request;
 
   // Set plugin tiddler fields from the sender
   var pluginTiddler = {
-    title: title,
+    title: sender.pluginTitle,
+    contentsFilter: sender.contentsFilter,
     name: sender.name,
     description: sender.description,
     author: sender.author,
@@ -82,35 +90,15 @@ function packPlugin(title, request) {
     stability: sender.stability,
     source: sender.source,
     list: sender.list,
-    "plugin-type": "plugin",
-    "core-version": ">=5.0.0",
-    type: "application/json"
   }
 
-  // Get the list of tiddlers
-  var tiddlers = $tw.wiki.filterTiddlers(sender.tiddlersFilter);
-  tiddlers.push('Temp plugin icon');
-  
-  // Pack up the tiddlers into a block of JSON
-  var plugins = {};
-  $tw.utils.each(tiddlers,function(title) {
-    var tiddler = $tw.wiki.getTiddler(title), fields = {};
-    $tw.utils.each(tiddler.fields,function (value,name) {
-      fields[name] = tiddler.getFieldString(name);
-    });
-    plugins[title] = fields;
-  });
+  return packPlugin($tw, pluginTiddler)
+}
 
-  // rename the icon
-  var jsonstr = JSON.stringify(plugins);
-  plugins = JSON.parse(jsonstr.replace(/Temp plugin icon/g, title + '/icon'));
-  
-  // Return the plugin tiddler
-  return Object.assign({},
-    pluginTiddler,
-    {text: JSON.stringify({tiddlers: plugins},null,4), version: sender.version},
-    $tw.wiki.getModificationFields()
-  );
+// Send the 'Plugin Maker' tiddler ($tw is $twdb)
+function init(request) {
+  var tiddler = JSON.parse($tw.wiki.getTiddlerAsJson('Plugin Maker'));
+  return tiddler;
 }
 
 exports.PluginMaker = PluginMaker;

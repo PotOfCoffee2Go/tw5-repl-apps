@@ -1,7 +1,7 @@
-created: 20261208064917329
+created: 20261211090032632
 creator: poc2go
-list: $:/plugins/poc2go/websocket/client
-modified: 20261208064917329
+list: $:/tw5-repl-apps/ws/url $:/plugins/poc2go/websocket/client
+modified: 20261211090032632
 modifier: poc2go
 title: $:/StoryList
 type: text/vnd.tiddlywiki

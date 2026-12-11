@@ -17,7 +17,9 @@ var $twdocs; // Apps tiddler database
   // Boot the database so apps can use TW functions
   $twdocs = require('tiddlywiki').TiddlyWiki();
   $twdocs.boot.argv = [require('node:path').resolve(__dirname, 'twdocs')];
-  $twdocs.boot.boot(() => { }) // after boot finished
+  $twdocs.boot.boot(() => {
+    $twdocs.syncer.logger.enable = false; // Stop dispatch msgs
+  })
 })();
 
 exports.$twdocs = $twdocs;

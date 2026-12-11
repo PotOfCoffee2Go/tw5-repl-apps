@@ -8,9 +8,19 @@ type: text/vnd.tiddlywiki
 
 <h2> Introduction </h2>
 
-Installing WebSocketClient is to drag/drop the plugin to any wiki, save and reload.
+Installing WebSocketClient is a drag/drop of the plugin into any wiki, save and reload. See the <<client-nav-install 'single-file' '$:/content/websocket/client/install/single'>> or <<client-nav-install 'on Node.js' '$:/content/websocket/client/install/nodejs'>> tabs for more possible install options.
 
-For more details see TiddlyWiki instructions to [[Manually installing WebSocketClient plugin]].
+# Create a backup of your current TiddlyWiki HTML file ([[just in case|https://tiddlywiki.com/static/The%2520First%2520Rule%2520of%2520Using%2520TiddlyWiki.html]])
 
-Summaries of installing on a <<client-nav-install 'single-file' '$:/content/websocket/client/install/single'>> wiki and TiddlyWiki <<client-nav-install 'on Node.js' '$:/content/websocket/client/install/nodejs'>> are provided in the tabs above.
- 
+# Open your TiddlyWiki in a browser
+
+# Drag the link <span style="font-size:1.2em;">$:/plugins/poc2go/websocket/client</span> to the browser window containing your TiddlyWiki
+
+# Import the $:/plugins/poc2go/websocket/client shown in the '~$:/Import' tiddler
+
+# Save your TiddlyWiki (<<.icon $:/core/images/save-button-dynamic>>)
+## If 'TiddlyWiki' on Node.js' - go to terminal and restart (&#45;&#45;listen) the server 
+
+# Refresh (reload) the window so that TiddlyWiki completes installation of the plugin <<.icon $:/core/images/refresh-button>>
+
+# The plugin should now be available for use

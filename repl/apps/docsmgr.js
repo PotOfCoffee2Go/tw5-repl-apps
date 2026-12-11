@@ -90,7 +90,7 @@ Docsmgr.prototype.userDocsPlugin = function (request) {
   // Create and send docs plugin from database to client
   var plugin = {
     title: this.userPluginTitle,
-    tiddlersFilter: '[tag[user-plugin]]',
+    contentsFilter: '[tag[user-plugin]]',
     name: 'User Docs',
     description: 'TW5-REPL-Apps user documentation',
     list: 'readme license credits',
@@ -106,7 +106,7 @@ Docsmgr.prototype.devDocsPlugin = function (request) {
   // Create and send docs plugin from database to client
   var plugin = {
     title: this.devPluginTitle,
-    tiddlersFilter: '[tag[dev-plugin]]',
+    contentsFilter: '[tag[dev-plugin]]',
     name: 'Developer Docs',
     description: 'TW5-REPL-Apps developer documentation',
     list: 'readme learn license credits',

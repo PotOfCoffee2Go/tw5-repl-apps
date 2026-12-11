@@ -13,18 +13,19 @@ __<<text>>__
 </$button>
 \end
 
-\procedure client-nav-install(text,subtitle)
-<$button class="tc-btn-invisible tc-tiddlylink ptg-mono" to="$:/plugins/poc2go/websocket/client">
+\procedure client-nav-install(text,subTiddler)
+<!-- $button class="tc-btn-invisible tc-tiddlylink ptg-mono" to="$:/plugins/poc2go/websocket/client" -->
+<$button class="tc-btn-invisible tc-tiddlylink ptg-mono">
 <$action-setfield $tiddler="$:/state/plugin-info-278046488-$:/plugins/poc2go/websocket/client---1234451633" text="install"/>
-<$action-setfield $tiddler="$:/state/websocket/client/install-tabs--1167847394" text=<<subtitle>> />
+<$action-setfield $tiddler="$:/state/websocket/client/install-tabs--1167847394" text=<<subTiddler>> />
 __<<text>>__
 </$button>
 \end
 
-\procedure client-nav-usage(text,subtitle)
+\procedure client-nav-usage(text,subTiddler)
 <$button class="tc-btn-invisible tc-tiddlylink ptg-mono" to="$:/plugins/poc2go/websocket/client">
 <$action-setfield $tiddler="$:/state/plugin-info-278046488-$:/plugins/poc2go/websocket/client---1234451633" text="usage"/>
-<$action-setfield $tiddler="$:/state/websocket/client/usage-tabs--458783964" text=<<subtitle>> />
+<$action-setfield $tiddler="$:/state/websocket/client/usage-tabs--458783964" text=<<subTiddler>> />
 __<<text>>__
 </$button>
 \end

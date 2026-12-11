@@ -1,0 +1,27 @@
+author: poc2go
+contentsFilter: [prefix[$:/plugins/twdb/example]]
+created: 20261210194426660
+description: Example of a plugin from $twdb wiki
+list: readme license
+modified: 20261211001547882
+name: Sample Temp Plugin
+pluginTitle: $:/plugins/twdb/example
+source: https://about.example.com
+stability: STABILITY_1_EXPERIMENTAL
+tags: 
+title: Plugin Maker
+type: text/vnd.tiddlywiki
+version: 1.1.0
+
+|tc-table-no-border|k
+|Plugin Title |<$edit-text tiddler="Plugin Maker" field="pluginTitle" tag="input" size=40 />|
+|Contents Filter |<$edit-text tiddler="Plugin Maker" field="contentsFilter" tag="input" size=40 />|
+|Name |<$edit-text tiddler="Plugin Maker" field="name" tag="input" size=40 />|
+|Description |<$edit-text tiddler="Plugin Maker" field="description" tag="input" size=40 />|
+|Author |<$edit-text tiddler="Plugin Maker" field="author" tag="input" size=40 />|
+|Version |<$edit-text tiddler="Plugin Maker" field="version" tag="input" size=40 />|
+|Stability |<$edit-text tiddler="Plugin Maker" field="stability" tag="input" size=40 />|
+|Source |<$edit-text tiddler="Plugin Maker" field="source" tag="input" size=40 />|
+|List |<$edit-text tiddler="Plugin Maker" field="list" tag="input" size=40 />|
+
+<$button actions=<<websocket pluginmaker make>> > Make Plugin </$button>

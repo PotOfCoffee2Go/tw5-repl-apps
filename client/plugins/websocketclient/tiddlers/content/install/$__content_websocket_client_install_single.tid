@@ -11,17 +11,21 @@ type: text/vnd.tiddlywiki
 
 Brain-dead simple ...
 
- * Open https://potofcoffee2go.github.io/Game-of-Life.html
- **  (is https://tiddlyWiki.com/empty.html with the plugin)
+ * Open https://potofcoffee2go.github.io/emptywebsocketclient.html
+ ** is https://tiddlyWiki.com/empty.html with the plugin
+ ** and a few of my fav settings
  * Will see connection status in the sidebar
- * Save locally, or not - can use as is
+ * __Can use as is__
+ * ''To save changes''
+ ** Save wiki onto local disk drive
+ ** Open the saved HTML file 
 
 <hr class="ptg-hr"/>
 
-To manually do above ...
+To manually create new single-file wiki...
 
  * Open https://tiddlyWiki.com/empty.html
- * Drag/drop $:/plugins/poc2go/websocket/client into it
+ * Drag/drop <span style="font-size:1.2em;">$:/plugins/poc2go/websocket/client</span> into it
  * When asked - import it
  * Save file on your local drive
  * Open the saved HTML file 
@@ -35,5 +39,17 @@ Existing single-file wiki ...
  * Save file on your local drive
  * Open the saved HTML file 
  * Will see connection status in the sidebar
+
+<hr class="ptg-hr"/>
+
+Deliver single-wiki on local network via HTTP...
+
+ * Save a wiki locally using one of above
+ * Open terminal in directory containing wiki HTML file
+ * `npx http-server -p 0`
+ ** '-p 0' uses next available port starting at 8080
+ * In browser navigate to link displayed under @@.ptg-mono 'Available on:'@@
+
+<<.warning "Should only use on trusted local network<br/>see `npx http-server --help` for more server options">>
 
 </div>

@@ -1,5 +1,5 @@
 /*\
-title: ./repl/apps/lightswitch.js
+title: ./repl/apps/light.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
@@ -7,13 +7,13 @@ Click a switch to turn a light on or off
 * barebones interface to wikis connected via WebSocket server
 * ''heavily'' commented to assist developers new to TW5 REPL Apps
 
-To start 'lightswitch' app - at REPL prompt:
-`const { Lightswitch } = require($tw.repl.path + '/repl/apps/lightswitch.js')`
-`const lightswitch = new Lightswitch($rt, $twdb)`
+To start 'light' app - at REPL prompt:
+`const { Light } = require($tw.repl.path + '/repl/apps/light.js')`
+`const light = new Light($rt, $twdb)`
  * curently automated - see ./repl/startup.js
 
 WikiText macro to call app:
-`<$button actions=<<websocket lightswitch on>> > Flip switch on </$button>`
+`<$button actions=<<websocket light on>> > Flip switch on </$button>`
 
 <hr class="ptg-hr">
 
@@ -52,7 +52,7 @@ See [[$:/plugins/poc2go/websocket/client⇑|$:/plugins/poc2go/websocket/client]]
 "use strict";
 
 /*
-<details><summary><span style="font-size:1.1em;"> ''Lightswitch'' TW5 REPL App Summary </span></summary>
+<details><summary><span style="font-size:1.1em;"> ''Light'' TW5 REPL App Summary </span></summary>
 This app demonstrates getting WebSocket messages and sending tiddlers back to client
 wikis. It is overly documented ;} to assist developers in learning the basics of
 making a TW5-REPL App.
@@ -70,7 +70,7 @@ var $rt, $tw, self;
 // The app constructor should assign the handy global variables.
 //
 // From client's macro call:
-//  `<$button actions=<<websocket lightswitch on>> > Flip on </$button>`
+//  `<$button actions=<<websocket light on>> > Flip on </$button>`
 // 'this.topic' is the second parameter of TiddlyWiki websocket macro
 // It identifies this TW5 REPL Application 
 //
@@ -81,11 +81,11 @@ var $rt, $tw, self;
 // There is a rarely used '$tw.repl.wss.removeReceiver(this)' which will
 //  remove this app from receiving further WebSocket events and messages.
 //</details>
-function Lightswitch(_$rt, _$tw) {
+function Light(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw; self = this;
 
   // Two common variables - topic and tiddler title
-  this.topic = 'lightswitch';
+  this.topic = 'light';
   this.title = 'Light Switch';
 
   // Register this app as a WebSocket message receiver
@@ -113,9 +113,9 @@ The reply function 'writeToWiki(tiddler)' is by far the most commonly used
 // Entry point that receives requests from client wikis
 // return true == processed, false == not processed 
 //
-// `<$button actions=<<websocket lightswitch on>> > Flip switch on </$button>`
+// `<$button actions=<<websocket light on>> > Flip switch on </$button>`
 //   request.route   == 'websocket'
-//   request.topic   == 'lightswitch'
+//   request.topic   == 'light'
 //   request.options == 'on'
 //   request.sender is JS object of fields from tiddler sending request- [[currentTiddler|https://tiddlywiki.com/static/currentTiddler%2520Variable.html]]
 //
@@ -127,7 +127,7 @@ The reply function 'writeToWiki(tiddler)' is by far the most commonly used
 //  Is this JavaScript file - you are reading right now!
 // 'srcCodeTiddler()' returns marked-up tiddler of this current JavaScript file
 //</details>
-Lightswitch.prototype.message = function (request) {
+Light.prototype.message = function (request) {
   // console.log('--- message ---'); console.dir(request, { depth:0}); $rt.prompt();
   var { topic, options, writeToWiki, navToTitle } = request;
 
@@ -144,12 +144,12 @@ Lightswitch.prototype.message = function (request) {
     case 'on':
     case 'off':
       return flipSwitch(request);
-    // Send tiddler 'Lightswitch code' of this JavaScript file 
+    // Send tiddler 'Light code' of this JavaScript file 
     case 'codeDocs':
     case 'codeOnly':
       const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
       writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
-      navToTitle('Lightswitch code');
+      navToTitle('Light code');
       return true;
     default: return false;
   }
@@ -159,7 +159,7 @@ Lightswitch.prototype.message = function (request) {
 Above is the basic framework of a TW5-REPL app.
 
 There are no changes needed client side other than calling the macro:
- `<<websocket lightswitch on>>`
+ `<<websocket light on>>`
 
 The following functions implement the light switch tiddler
 */
@@ -213,12 +213,12 @@ Is heavily, overly! commented to help developers new to TW5 REPL Apps.
 // AUTHOR: Vlad Cristea
 //
 // The light switch icons are wrapped as buttons to flip the switch
-// * when 'on'&nbsp; calls `<<websocket lightswitch off>>`
-// * when 'off' calls `<<websocket lightswitch on>>`
+// * when 'on'&nbsp; calls `<<websocket light off>>`
+// * when 'off' calls `<<websocket light on>>`
 //</details>
 const lightSwitchOn = '' +
 `<div style="flex:25%;background:black;height:90px;max-width:80px;margin:0 1em 0 1em;padding:1.5em 1em 1em 1em;border:1px solid #808080;border-radius:8px;">
-<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket lightswitch off>> >
+<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket light off>> >
 <svg fill="#ffffff" width="48px" height="48px" viewBox="-2 0 19 19" xmlns="http://www.w3.org/2000/svg" class="cf-icon-svg"><path d="M7.498 17.1a7.128 7.128 0 0 1-.98-.068 7.455 7.455 0 0 1-1.795-.483 7.26 7.26 0 0 1-3.028-2.332A7.188 7.188 0 0 1 .73 12.52a7.304 7.304 0 0 1 .972-7.128 7.221 7.221 0 0 1 1.387-1.385 1.03 1.03 0 0 1 1.247 1.638 5.176 5.176 0 0 0-.993.989 5.313 5.313 0 0 0-.678 1.181 5.23 5.23 0 0 0-.348 1.292 5.22 5.22 0 0 0 .326 2.653 5.139 5.139 0 0 0 .69 1.212 5.205 5.205 0 0 0 .992.996 5.257 5.257 0 0 0 1.178.677 5.37 5.37 0 0 0 1.297.35 5.075 5.075 0 0 0 1.332.008 5.406 5.406 0 0 0 1.32-.343 5.289 5.289 0 0 0 2.211-1.682 5.18 5.18 0 0 0 1.02-2.465 5.2 5.2 0 0 0 .01-1.336 5.315 5.315 0 0 0-.343-1.318 5.195 5.195 0 0 0-.695-1.222 5.134 5.134 0 0 0-.987-.989 1.03 1.03 0 1 1 1.24-1.643 7.186 7.186 0 0 1 1.384 1.386 7.259 7.259 0 0 1 .97 1.706 7.413 7.413 0 0 1 .473 1.827 7.296 7.296 0 0 1-4.522 7.65 7.476 7.476 0 0 1-1.825.471 7.203 7.203 0 0 1-.89.056zM7.5 9.613a1.03 1.03 0 0 1-1.03-1.029V2.522a1.03 1.03 0 0 1 2.06 0v6.062a1.03 1.03 0 0 1-1.03 1.03z"/></svg>
 </$button>
 </div>
@@ -226,7 +226,7 @@ const lightSwitchOn = '' +
 
 const lightSwitchOff = '' +
 `<div style="flex:25%;background:black;height:90px;max-width:80px;margin:0 1em 0 1em;padding:1.5em 1em 1em 1em;border:1px solid #808080;border-radius:8px;">
-<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket lightswitch on>> >
+<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket light on>> >
 <svg style="-webkit-transform: scaleY(-1);transform: scaleY(-1);" fill="#ffffff" width="48px" height="48px" viewBox="-2 0 19 19" xmlns="http://www.w3.org/2000/svg" class="cf-icon-svg"><path d="M7.498 17.1a7.128 7.128 0 0 1-.98-.068 7.455 7.455 0 0 1-1.795-.483 7.26 7.26 0 0 1-3.028-2.332A7.188 7.188 0 0 1 .73 12.52a7.304 7.304 0 0 1 .972-7.128 7.221 7.221 0 0 1 1.387-1.385 1.03 1.03 0 0 1 1.247 1.638 5.176 5.176 0 0 0-.993.989 5.313 5.313 0 0 0-.678 1.181 5.23 5.23 0 0 0-.348 1.292 5.22 5.22 0 0 0 .326 2.653 5.139 5.139 0 0 0 .69 1.212 5.205 5.205 0 0 0 .992.996 5.257 5.257 0 0 0 1.178.677 5.37 5.37 0 0 0 1.297.35 5.075 5.075 0 0 0 1.332.008 5.406 5.406 0 0 0 1.32-.343 5.289 5.289 0 0 0 2.211-1.682 5.18 5.18 0 0 0 1.02-2.465 5.2 5.2 0 0 0 .01-1.336 5.315 5.315 0 0 0-.343-1.318 5.195 5.195 0 0 0-.695-1.222 5.134 5.134 0 0 0-.987-.989 1.03 1.03 0 1 1 1.24-1.643 7.186 7.186 0 0 1 1.384 1.386 7.259 7.259 0 0 1 .97 1.706 7.413 7.413 0 0 1 .473 1.827 7.296 7.296 0 0 1-4.522 7.65 7.476 7.476 0 0 1-1.825.471 7.203 7.203 0 0 1-.89.056zM7.5 9.613a1.03 1.03 0 0 1-1.03-1.029V2.522a1.03 1.03 0 0 1 2.06 0v6.062a1.03 1.03 0 0 1-1.03 1.03z"/></svg>
 </$button>
 </div>`;
@@ -251,7 +251,7 @@ Export the app constructor
 That's it!
 Press [[Light Switch⇑|Light Switch]] to try it out!
 */
-exports.Lightswitch = Lightswitch;
+exports.Light = Light;
 
 /*
 A WebSocket message receiver can also provide functions called by the WebSocket
@@ -271,14 +271,14 @@ network resource cleanup upon disconnect.
 // The connection function is optional but can be used to send the app's main tiddler and
 // any supporting tiddlers required client-side
 //</details>
-Lightswitch.prototype.connection = function (connected) {
+Light.prototype.connection = function (connected) {
   // console.log('--- connection ---'); console.dir(connected, { depth:0}); $rt.prompt();
 }
 //<h2> close(disconnected) </h2>
 // Called when a client has disconnected from the server
 // Can be used to cleanup any app specific socket connection resources
 // Function is rarely needed and doesn't need to be defined if not in use.
-Lightswitch.prototype.close = function (disconnected) {
+Light.prototype.close = function (disconnected) {
   // console.log('--- disconnected ---'); console.dir(disconnected, { depth:0}); $rt.prompt();
 } 
 //<<.note "'''close(disconnect)''' can not reply to client wiki<br/> as websocket comms are all gone ;(">>

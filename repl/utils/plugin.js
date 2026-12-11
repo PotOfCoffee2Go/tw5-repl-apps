@@ -8,21 +8,22 @@ license: MIT
 Usage:
 
 ```js
-  var plugin = {
-    title: 'Dice resources',
-    title: '$:/temp/plugins/dice',
-    tiddlersFilter: '[tag[tra-dice]]',
-    name: 'Dice table',
-    description: 'Resources for Dice table',
-    list: 'readme',
-    author: 'poc2go',
-    version: '1.0.7',
-    stability: 'STABILITY_2_STABLE',
-    source: 'https://TBD'
-  };
+const path = require('node:path');
+const packPlugin = require(path.resolve( __dirname, './utils/plugin.js')).packPlugin;
 
-  const pluginTiddler = require($tw.repl.path + '/repl/utils/plugin.js').packPlugin($tw, plugin);
-  writeToWiki(pluginTiddler);
+var plugin = {
+  title: this.userPluginTitle,
+  tiddlersFilter: '[tag[user-plugin]]',
+  name: 'User Docs',
+  description: 'TW5-REPL-Apps user documentation',
+  list: 'readme license credits',
+  author: 'poc2go',
+  // stability: 'STABILITY_2_STABLE',
+  version: '1.0.0',
+}
+
+return packPlugin($tw, plugin);
+};
 ```
 
 */
@@ -34,7 +35,7 @@ function packPlugin($tw, sender) {
     { 'plugin-type': 'plugin', 'core-version': '>=5.0.0', type: 'application/json'});
 
   // Get the list of tiddlers - including the icon used for temp plugins
-  var tiddlers = $tw.wiki.filterTiddlers(sender.tiddlersFilter);
+  var tiddlers = $tw.wiki.filterTiddlers(sender.contentsFilter);
   
   // Pack up the tiddlers into a block of JSON
   var plugins = {};

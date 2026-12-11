@@ -109,7 +109,7 @@ function wssServer($rt, nodeServer) {
   // For pretty output (async stuff going on)
   //  - displaying this info here - upon WebSocket startup
   log(hue(`WebSocket Serving on ws://${nodeServer.address().address}:${nodeServer.address().port}`,13));
-  log(hue(`Assign REPL access to instances:`,104));
+  log(hue(`Assign REPL access to servers:`,104));
   log(hue(' $rt (REPLServer), $nodeserver (WebSocket server), $webserver (TW WebServer)',104));
 
   // Connected from browser - any type of wiki works - file://, content://, http(s)://, etc 
@@ -164,8 +164,6 @@ function wssServer($rt, nodeServer) {
   // --------------------------------------
   // Tag all WebSocket tiddlers with wshost
   function appendWsTag(reply) {
-    delete reply.ws; // if present - do not send socket object to client
-
     const wshost = $rt.context.$webserver.get('wshost'); 
     if (reply.writeToWiki) {
       if (!Array.isArray(reply.writeToWiki)) { reply.writeToWiki = [reply.writeToWiki]; }
@@ -180,6 +178,11 @@ function wssServer($rt, nodeServer) {
         reply.addToWiki[t].wshost = wshost;
       }
     }
+
+    if (reply.navToTitle && typeof reply.navToTitle === 'object' ) {
+      reply.navToTitle = reply.navToTitle.title;
+    }
+
     return reply;
   }
 
