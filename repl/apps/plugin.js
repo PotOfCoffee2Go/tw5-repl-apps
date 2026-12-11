@@ -1,15 +1,15 @@
 /*\
-title: ./repl/apps/pluginmaker.js
+title: ./repl/apps/plugin.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 
 To start app - at REPL prompt
-const { PluginMaker } = require($tw.repl.path + '/repl/apps/pluginmaker.js');
-const pluginMaker = new PluginMaker($rt, $twdb)
+const { Plugin } = require($tw.repl.path + '/repl/apps/plugin.js');
+const pluginMaker = new Plugin($rt, $twdb)
 *  (curently automated) see ./repl/startup.js
 
 WikiText to call app:
- `<$button actions=<<websocket pluginmaker>> > share an icon </$button>`
+ `<$button actions=<<websocket plugin>> > share an icon </$button>`
 
 \*/
 "use strict";
@@ -17,17 +17,17 @@ WikiText to call app:
 // Global
 var $rt, $tw, self;
 const path = require('node:path');
-const packPlugin = require(path.resolve( __dirname, '../utils/plugin.js')).packPlugin;
+const packPlugin = require(path.resolve(__dirname, '../utils/packplugin.js')).packPlugin;
 
 /*
 Create plugin based on sender fields
 */
 //<h3> Constructor </h3>
-function PluginMaker(_$rt, _$tw) {
+function Plugin(_$rt, _$tw) {
   $rt = _$rt; $tw = _$tw; self = this;
 
   // Macro topic and title of main tiddler
-  this.topic = 'pluginmaker';
+  this.topic = 'plugin';
   this.title = ''; // set in message(request)
   
   // Register this app as a WebSocket message receiver
@@ -38,7 +38,7 @@ Entry point to receive WebSocket requests
  return true == processed, false == skipped - not for this app 
 */
 //<h3> Receive WebSocket Messages </h3>
-PluginMaker.prototype.message = function (request) {
+Plugin.prototype.message = function (request) {
   const { topic, sender, navToTitle, writeToWiki } = request;
   var   { options } = request;
 
@@ -63,12 +63,12 @@ PluginMaker.prototype.message = function (request) {
       navToTitle(pluginTiddler);
       return true;
 
-    // Send tiddler 'PluginMaker code' of this JavaScript file 
+    // Send tiddler 'Plugin code' of this JavaScript file 
     case 'codeDocs':
     case 'codeOnly':
       const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
       writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
-      navToTitle('PluginMaker code');
+      navToTitle('Plugin code');
       return true;
 
     default: return false;
@@ -101,4 +101,4 @@ function init(request) {
   return tiddler;
 }
 
-exports.PluginMaker = PluginMaker;
+exports.Plugin = Plugin;

@@ -43,7 +43,7 @@ exports.startApps = function ($rt, $tw) {
 	launch($rt, './apps/loopback.js', 'Loopback', 'loopback');
 	launch($rt, './apps/light.js', 'Light', 'light');
 	launch($rt, './apps/docsmgr.js', 'Docsmgr', 'docsmgr', $twdocs);
-	launch($rt, './apps/pluginmaker.js', 'PluginMaker', 'pluginMaker');
+	launch($rt, './apps/plugin.js', 'Plugin', 'plugin');
 	launch($rt, './apps/dice.js', 'Dice', 'dice');
 	launch($rt, './apps/iconic.js', 'Iconic', 'iconic');
 	launch($rt, './apps/counter.js', 'Counter', 'counter');
@@ -82,7 +82,7 @@ const appTiddler = {
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket iconic>> > Iconic! </$button> |Broadcast a random TW icon|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket iconic codeDocs>> > Iconic code </$button> |More involved broadcast example|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket docsmgr user>> > User Docs </$button><br/><$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket docsmgr dev>> > Dev Docs </$button>|Documention|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket docsmgr codeDocs>> > Docmgr code </$button> |Custom TW database<br/>Example of dynamic (temporary) plugins|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket dice>> > Dice </$button>|Roll six-sided dice|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket dice codeDocs>> > Dice code </$button> |Intemediate level app also broadcast dice rolls to other clients|
-|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket pluginmaker>> > PluginMaker </$button>|Create a plugin|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket pluginmaker codeDocs>> >Plugin Maker code</$button> |Create plugin contents based on a filter|
+|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket plugin>> > PluginMaker </$button>|Create a plugin|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket plugin codeDocs>> >Plugin Maker code</$button> |Create plugin contents based on a filter|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket sidebar>> > Sidebar </$button>|Displays connection status|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket sidebar codeDocs>> >Sidebar code</$button> |Uses low-level broadcast functions|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket version>> > Version </$button>|Displays connection version|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket version codeDocs>> >Version code</$button> |Accesses server-side files|
 `

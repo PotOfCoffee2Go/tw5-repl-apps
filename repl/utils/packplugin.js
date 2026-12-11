@@ -1,5 +1,5 @@
 /*\
-title: ./repl/utils/plugin.js
+title: ./repl/utils/packplugin.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 \*/ 

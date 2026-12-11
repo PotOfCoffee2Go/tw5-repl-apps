@@ -25,7 +25,7 @@ var $rt, $tw, self;
 var $twdocs; // TiddlyWiki TW5-REPL-Apps documentation database
 
 const path = require('node:path');
-const packPlugin = require(path.resolve( __dirname, '../utils/plugin.js')).packPlugin;
+const packPlugin = require(path.resolve( __dirname, '../utils/packplugin.js')).packPlugin;
 
 //<h2> Constructor </h2>
 // Assign references to global values

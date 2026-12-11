@@ -3,7 +3,7 @@ contentsFilter: [prefix[$:/plugins/twdb/example]]
 created: 20261210194426660
 description: Example of a plugin from $twdb wiki
 list: readme license
-modified: 20261211001547882
+modified: 20261211175730179
 name: Sample Temp Plugin
 pluginTitle: $:/plugins/twdb/example
 source: https://about.example.com
@@ -24,4 +24,4 @@ version: 1.1.0
 |Source |<$edit-text tiddler="Plugin Maker" field="source" tag="input" size=40 />|
 |List |<$edit-text tiddler="Plugin Maker" field="list" tag="input" size=40 />|
 
-<$button actions=<<websocket pluginmaker make>> > Make Plugin </$button>
+<$button actions=<<websocket plugin make>> > Make Plugin </$button>
