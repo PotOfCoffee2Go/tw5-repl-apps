@@ -58,12 +58,17 @@ Version.prototype.message = function (request) {
 Version.prototype.mainTiddler = function (request) {
   const { writeToWiki, navToTitle } = request;
   // Send main tiddler to client
+  var updateBttn = ''
+  if ($rt.context.$webserver.get('wsversion')) {
+    updateBttn = `<$button actions=<<websocket version update>> > ` +
+      `Update </$button> to v${$rt.context.$webserver.get('wsversion')}\n\n`;
+  }
   writeToWiki({
     title: this.title,
     created:  $tw.utils.stringifyDate(new Date()),
     modified: $tw.utils.stringifyDate(new Date()),
     text: 'TW5-REPL-Apps Server Version\n\n' +
-      `<$button actions=<<websocket version update>> > Update </$button>\n\n` +
+      updateBttn +
       `Server-side:\n\n` +
       `TW5-REPL-Apps   @@.ptg-mono v${this.pkg.version}@@\n\n` +
       `WebSocketServer @@.ptg-mono Plugin v${this.wss.version}@@\n\n` +
