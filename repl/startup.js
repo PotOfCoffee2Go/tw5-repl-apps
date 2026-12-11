@@ -48,6 +48,7 @@ exports.startApps = function ($rt, $tw) {
 	launch($rt, './apps/iconic.js', 'Iconic', 'iconic');
 	launch($rt, './apps/counter.js', 'Counter', 'counter');
 	launch($rt, './apps/puller.js', 'Puller', 'puller');
+	launch($rt, './apps/version.js', 'Version', 'version');
 
 	// Lockdown WebServer's tiddlywiki ($tw) - will be using './repl/dbs/twdb' ($twdb) instead
 	// FROM THIS POINT - $tw (WebServer's wiki) will no longer accept updates!
@@ -83,11 +84,7 @@ const appTiddler = {
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket dice>> > Dice </$button>|Roll six-sided dice|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket dice codeDocs>> > Dice code </$button> |Intemediate level app also broadcast dice rolls to other clients|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket pluginmaker>> > PluginMaker </$button>|Create a plugin|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket pluginmaker codeDocs>> >Plugin Maker code</$button> |Create plugin contents based on a filter|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket sidebar>> > Sidebar </$button>|Displays connection status|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket sidebar codeDocs>> >Sidebar code</$button> |Uses low-level broadcast functions|
-
-To install into any TiddlyWiki (single file or edition)<br/>
-Drag/drop, import, save, restart - plugin:
-
- * [[WebSocketClient|$:/plugins/poc2go/websocket/client]] ~$:/plugins/poc2go/websocket
+|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket version>> > Version </$button>|Displays connection version|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket version codeDocs>> >Version code</$button> |Accesses server-side files|
 `
 };
 
