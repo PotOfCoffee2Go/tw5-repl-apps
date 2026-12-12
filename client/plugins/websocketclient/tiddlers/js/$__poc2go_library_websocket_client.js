@@ -55,11 +55,14 @@ const wsManualUrl = {
 		'New WebSocket URL: @@font-family:monospace; <$edit-text tiddler="$:/tw5-repl-apps/ws/url" \n' +
 		'field="wsUrl" size="30"/>@@\n\n' +
 		'<$button actions=<<websocket wsurl>> > Submit URL </$button>\n' +
+		'<$button actions=<<websocket wsurl clear>> > Reset </$button>\n' +
 		'\nExamples:\n\n' +
 		'|local system |ws:&#47;&#47;localhost:8080|\n' +
 		'|local network IP|ws:&#47;&#47;192.168.1.100:8080|\n' +
 		'|local hostname|ws:&#47;&#47;upstairs:8080|\n' +
-		'|internet domain|wss:&#47;&#47;poc2go.a.pinggy.link|\n'
+		'|internet tunnel|wss:&#47;&#47;apps.poc2go.net|\n' +
+		'|internet tunnel|wss:&#47;&#47;poc2go.a.pinggy.link|\n' +
+		'|internet domain|wss:&#47;&#47;apps.poc2go.cv|\n'
 }
 
 // Remove any server tiddlers from prior session 

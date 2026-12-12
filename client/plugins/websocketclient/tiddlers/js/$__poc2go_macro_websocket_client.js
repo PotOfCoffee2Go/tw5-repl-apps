@@ -70,8 +70,14 @@ if ($tw.browser) {
 			// Got request to set WebSocket url from tiddler to localStorage
 			//  set localStorage then attempt connection to new URL
 			if (topic === 'wsurl') {
-				const wsurl = $tw.wiki.getTiddler('$:/tw5-repl-apps/ws/url').fields['wsUrl'];
-				localStorage.setItem('wsurl', wsurl);
+				if (options === 'clear') {
+					localStorage.clear();
+					$tw.wiki.setText('$:/tw5-repl-apps/ws/url', 'currentWsUrl', null, '');
+					$tw.wiki.setText('$:/tw5-repl-apps/ws/url', 'wsUrl', null, '');
+				} else {
+					const wsurl = $tw.wiki.getTiddler('$:/tw5-repl-apps/ws/url').fields['wsUrl'];
+					localStorage.setItem('wsurl', wsurl);
+				}
 				window.onbeforeunload = null; location.reload();
 				return;
 			}
