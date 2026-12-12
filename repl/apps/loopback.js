@@ -28,7 +28,7 @@ Loopback.prototype.message = function (request) {
   if (topic !== this.topic) { return false; }
 
   // Display request on server's console - (redisplay the prompt when done)
-  console.log('loopback request:'); console.dir(request); $rt.prompt();
+//  console.log('loopback request:'); console.dir(request); $rt.prompt();
 
   // Send main tiddler to client
   writeToWiki({

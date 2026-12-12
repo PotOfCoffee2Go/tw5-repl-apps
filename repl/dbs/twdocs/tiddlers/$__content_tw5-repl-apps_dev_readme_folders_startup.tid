@@ -1,0 +1,12 @@
+caption: startup
+created: 20261212150310870
+creator: poc2go
+modified: 20261212151312472
+modifier: poc2go
+tags: dev-plugin
+title: $:/content/tw5-repl-apps/dev/readme/folders/startup
+type: text/vnd.tiddlywiki
+
+<h2>repl/startup.js</h2>
+
+startup.js brings up the Node.js applications into the REPL context. Knowledge of how the REPL works is not required, but will need to get a basic understanding of how startup.js launches applications is required to launch your own applications on startup.

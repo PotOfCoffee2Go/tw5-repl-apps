@@ -1,7 +1,7 @@
 caption: server
 created: 20261206175812137
 creator: poc2go
-modified: 20261206181035441
+modified: 20261212145721022
 modifier: poc2go
 tags: dev-plugin
 title: $:/content/tw5-repl-apps/dev/readme/folders/server
@@ -17,7 +17,7 @@ tiddlywiki server --listen port=8080 host=0.0.0.0
 
 The purpose of the server wiki is to provide client connections to the server-side applications. The connection is via WebSockets which allows both single-file and 'TiddlyWiki on Node.js' wikis access to the server.
 
-To access the server browse to http://localhost:8080.
+Browser to http://localhost:8080 to see the current WebSocketServer plugin. The plugin requires the contents of the surrounding directories, so dropping plugin to another wiki will not work as expected. Normally changes to the plugin are done from within the @@.ptg-mono 'server/plugins/websocketserver' [[TiddlyWikiFolders|https://tiddlywiki.com/static/TiddlyWikiFolders.html]] directory.
 
 <<.note "The server is locked - not allowing updates from the browser<br/>The browser will periodically revert back to the server's locked configuration<br/>Any changes made browser-side are discarded">>
 

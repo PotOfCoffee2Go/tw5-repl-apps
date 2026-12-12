@@ -1,8 +1,8 @@
 caption: Folders
 created: 20260724174308430
 creator: poc2go
-list: $:/content/tw5-repl-apps/dev/readme/folders/server $:/content/tw5-repl-apps/dev/readme/folders/client $:/content/tw5-repl-apps/dev/readme/folders/repl
-modified: 20261206181316715
+list: $:/content/tw5-repl-apps/dev/readme/folders/server $:/content/tw5-repl-apps/dev/readme/folders/client $:/content/tw5-repl-apps/dev/readme/folders/repl $:/content/tw5-repl-apps/dev/readme/folders/startup $:/content/tw5-repl-apps/dev/readme/folders/apps
+modified: 20261212152942187
 modifier: poc2go
 tags: dev-plugin
 title: $:/content/tw5-repl-apps/dev/readme/folders

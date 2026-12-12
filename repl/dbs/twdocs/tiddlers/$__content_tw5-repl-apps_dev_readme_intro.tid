@@ -1,23 +1,25 @@
 caption: Introduction
 created: 20260724174308430
 creator: poc2go
-modified: 20261206201112196
+modified: 20261212143806534
 modifier: poc2go
 tags: dev-plugin
 title: $:/content/tw5-repl-apps/dev/readme/intro
 type: text/vnd.tiddlywiki
 
-The TW5-REPL-Apps project is a framework that exchanges tiddlers via WebSocket connections between server and client wikis. Connection to the server can be established by the plugins regardless of the type of wiki @@.ptg-mono (single-file or 'TiddlyWiki on Node.js')@@.
+TW5-REPL-Apps is a framework that uses TiddlyWiki as a web front-end that delivers tiddlers between connected client wikis controlled by a server built from standard Node.js modules ( applications). Connection to the server can be established by the plugins regardless of the type of wiki @@.ptg-mono (single-file or 'TiddlyWiki on Node.js')@@.
 
-> A WebSocket connection is used because the browser allows WebSocket connections regardless if the page is loaded as a @@.ptg-mono  ~file://, content:&#47;&#47;, or http(s):&#47;&#47;@@. Depending on the browser may popup asking for permissions - but if the user allows - all works fine.
+> A WebSocket connection is used because the browser allows WebSocket connections regardless if the page is loaded as a @@.ptg-mono  ~file://, content:&#47;&#47;, or http(s):&#47;&#47;@@. The browser may popup asking for permissions - but if the user allows - all works fine.
 
-It is assumed that the server will be running on the local network and face the internet using an Internet Tunnel Provider (such as [[Ngrok|https://ngrok.com/]], [[pinggy|https://pinggy.io/]], [[cloudflare|https://www.cloudflare.com/]], etc). 
+The server can run on the local network, internet tunnel provider (such as [[Ngrok|https://ngrok.com/]], [[pinggy|https://pinggy.io/]], [[cloudflare|https://www.cloudflare.com/]]), [[cpanel|https://www.cpanel.net/]] shared or dedicated host (such as [[fastcomet|https://www.fastcomet.com/]], [[namecheap|https://www.namecheap.com/]], //any with cpanel's 'Setup Node.js App' enabled//), or dedicated server (such as [[AWS|https://aws.amazon.com/]], [[Azure|https://azure.microsoft.com/en-us]]). Basically, anywhere that can handle Node.js HTTP server with WebSocket WSS requests. (which is just about... everybody).
 
-Server-side applications can control the story river, flow, and content (tiddlers) of each client wiki. By joining a 'room', server-side applications can update and exchange tiddlers between each client. 
+<<.note "I am not affiliated with any above.<br/>Just have used them successfully to run the server">>
 
-Details of sending responses back to the proper requesting client, WebSocket (re)connections, disconnections, and resource management are provided by the framework; and is of no concern to server-side applications. For edge cases - where an app might need to do some low-level comm stuff - the framework provides access to the WebSocket Server (see './repl/utils/rooms' module as an example).
+Server-side applications can control the story river, flow, and content (tiddlers) of each client wiki. Server-side applications can update and exchange tiddlers between all or selected clients by joining a 'room'. 
 
-''WebSocket'' messages are encrypted at a fundimental level using the TiddlyWiki provided @@.ptg-mono $tw.crypto@@ module. There is no way to disable encryption. A custom encryption key can be specified on server startup @@.ptg-mono (&#45;&#45;listen wskey=xxxyyyzzz)@@, otherwize a hard coded default encryption key is used by both server and client. 
+Details of sending responses back to the proper requesting client, WebSocket (re)connections, disconnections, and resource management are provided by the framework; and is of no concern to server-side applications. For edge cases - where an app might need to do some low-level comm stuff - the framework provides access to the connected socket as well as the WebSocket Server.
+
+WebSocket messages are encrypted at a fundamental level using the TiddlyWiki provided @@.ptg-mono $tw.crypto@@ module. There is no way to disable encryption. A custom encryption key can be specified on server startup @@.ptg-mono (&#45;&#45;listen wskey=xxxyyyzzz)@@, otherwize a hard coded default encryption key is used by both server and client. 
 
 <<.note "If the server is started with a custom encryption key<br/>The client user will be asked to enter the valid encryption key<br/>So they will need to know the valid key - by email, phone, text, snail mail, whatever...">>
 
