@@ -13,6 +13,8 @@ license: MIT
 const DEFAULT_WS_KEY = '_default_key_';
 // All tiddlers from WebSocket server are tagged
 const DEFAULT_WS_TAG = require('node:os').hostname();
+// WebSocket heartbeat 30 seconds
+const HEARTBEAT_INTERVAL = 30000;
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -115,6 +117,7 @@ function wssServer($rt, nodeServer) {
   // Connected from browser - any type of wiki works - file://, content://, http(s)://, etc 
   wss.on('connection', (ws) => {
     //log(hue('Client wiki socket connected',13)); $rt.prompt();
+    ws.isAlive = true;
 
     // Send a welcome message to the client (browser)
     ws.send('Welcome from server');
@@ -151,6 +154,9 @@ function wssServer($rt, nodeServer) {
       // log(hue(`Client wiki socket received: ${message}`,13)); $rt.prompt();
     });
 
+    // Listen for pong responses
+    ws.on('pong', () => { ws.isAlive = true; });
+
     // Close event handler
     ws.on('close', () => {
       var request = { ws, wsStatus: 'disconnected' };
@@ -160,6 +166,18 @@ function wssServer($rt, nodeServer) {
       //log(hue('Client wiki socket disconnected',13)); $rt.prompt();
     });
   });
+  
+  // Heartbeat ping all connections
+  const heartbeatInterval = setInterval(function() {
+    wss.clients.forEach(ws => {
+        if (ws.isAlive === false) { // Connection did not respond to last ping
+            log('Terminating dead connection');
+            return ws.terminate();
+        }
+        ws.isAlive = false; // Mark as potentially dead until pong received
+        ws.ping();          // Send ping frame
+    });
+  }, HEARTBEAT_INTERVAL);
 
   // --------------------------------------
   // Tag all WebSocket tiddlers with wshost

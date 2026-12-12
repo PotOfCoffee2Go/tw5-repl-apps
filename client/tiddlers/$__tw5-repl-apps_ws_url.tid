@@ -1,11 +1,11 @@
 created: 20261208051843602
 creator: poc2go
-currentWsUrl: ws:&#47;&#47;localhost:8080
-modified: 20261212032440145
+currentWsUrl: wss:&#47;&#47;apps.poc2go.cv
+modified: 20261212064044496
 modifier: poc2go
 title: $:/tw5-repl-apps/ws/url
 type: text/vnd.tiddlywiki
-wsUrl: ws://localhost:8080
+wsUrl: wss://apps.poc2go.cv
 
 WebSocket server URL - currently is: @@font-family:monospace; &nbsp;{{$:/tw5-repl-apps/ws/url!!currentWsUrl}}@@
 
