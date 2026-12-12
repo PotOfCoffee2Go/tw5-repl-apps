@@ -152,7 +152,7 @@ function dicePlugin (request) {
   // Create and send dice plugin from database to client
   var plugin = {
     title: '$:/temp/plugins/dice',
-    tiddlersFilter: '[tag[tra-dice]]',
+    contentsFilter: '[tag[tra-dice]]',
     name: 'Dice table',
     description: 'Resources for Dice table',
     list: 'readme',
@@ -161,7 +161,7 @@ function dicePlugin (request) {
     version: '1.0.9',
   }
 
-  return require($tw.repl.path + '/repl/utils/plugin.js').packPlugin($tw, plugin);
+  return require($tw.repl.path + '/repl/utils/packplugin.js').packPlugin($tw, plugin);
 }
 
 // The Dice Table tiddlers
