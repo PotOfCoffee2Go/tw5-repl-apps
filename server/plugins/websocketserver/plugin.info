@@ -3,7 +3,7 @@
   "name": "WebSocketServer",
   "description": "WebSocket Server running Node.js applications",
   "author": "poc2go",
-  "version": "1.6.8",
+  "version": "1.6.9",
   "source": "https://TBD",
   "list": "readme install usage license",
   "plugin-type": "plugin",
