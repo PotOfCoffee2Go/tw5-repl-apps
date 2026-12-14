@@ -23,10 +23,12 @@ function Version(_$rt, _$tw) {
   this.pkgPath = path.resolve(__dirname, '../../package.json');
   this.wssPath = path.resolve(__dirname, '../../server/plugins/websocketserver/plugin.info');
   this.wscPath = path.resolve(__dirname, '../../client/plugins/websocketclient/plugin.info');
+  this.cdePath = path.resolve(__dirname, '../dbs/twcode/plugins/codegen/plugin.info');
 
   this.pkg = fs.readJsonSync(this.pkgPath);
   this.wss = fs.readJsonSync(this.wssPath);
   this.wsc = fs.readJsonSync(this.wscPath);
+  this.cde = fs.readJsonSync(this.cdePath);
 };
 
 // Called by WebSocket Server with requests from clients
@@ -67,12 +69,12 @@ Version.prototype.mainTiddler = function (request) {
     title: this.title,
     created:  $tw.utils.stringifyDate(new Date()),
     modified: $tw.utils.stringifyDate(new Date()),
-    text: 'TW5-REPL-Apps Server Version\n\n' +
+    text: 'TW5-REPL-Apps Versions:\n\n' +
       updateBttn +
-      `Server-side:\n\n` +
-      `TW5-REPL-Apps   @@.ptg-mono v${this.pkg.version}@@\n\n` +
-      `WebSocketServer @@.ptg-mono Plugin v${this.wss.version}@@\n\n` +
-      `WebSocketClient @@.ptg-mono Plugin v${this.wsc.version}@@\n\n`
+      `|TW5-REPL-Apps   |Package |@@.ptg-mono v${this.pkg.version}@@|\n` +
+      `|WebSocketServer |Plugin  |@@.ptg-mono v${this.wss.version}@@|\n` +
+      `|WebSocketClient |Plugin  |@@.ptg-mono v${this.wsc.version}@@|\n` +
+      `|CodeGen         |Plugin  |@@.ptg-mono v${this.cde.version}@@|\n`
   })
 
   // Have client open and navigate to app's main tiddler
@@ -99,10 +101,12 @@ Version.prototype.updateVersions = function (request) {
   this.pkg.version = version;
   this.wss.version = version;
   this.wsc.version = version;
+  this.cde.version = version;
 
   fs.writeJsonSync(this.pkgPath, this.pkg, { spaces: 2 });
   fs.writeJsonSync(this.wssPath, this.wss, { spaces: 2 });
   fs.writeJsonSync(this.wscPath, this.wsc, { spaces: 2 });
+  fs.writeJsonSync(this.cdePath, this.cde, { spaces: 2 });
 
   this.mainTiddler(request);
 }

@@ -1,0 +1,10 @@
+title: $:/content/topic-generator/readme
+caption: Readme
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+list: $:/content/topic-generator/readme/intro $:/content/topic-generator/readme/heading $:/content/topic-generator/readme/properties
+type: text/vnd.tiddlywiki
+
+<<tabs "[list[$:/content/topic-generator/readme!!list]]" "$:/content/topic-generator/readme/intro" "$:/state/topic-generator/readme-tabs" >>

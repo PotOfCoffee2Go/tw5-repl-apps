@@ -34,11 +34,13 @@ Called when a WebSocket connects
 Update sidebar with connect time and number of users
 */
 Sidebar.prototype.connection = function (connected) {
-  const { writeToWiki, addToWiki } = connected;
+  const { writeToWiki, addToWiki, navToTitle} = connected;
   writeToWiki([ $tw.repl.appTiddler, sidebarSideBar(), connectDateTime() ]);
 
   this.join(connected);
   this.broadcast({title:'$:/temp/allclients/users', text: $tw.repl.wss.clients.size.toString()});
+
+  navToTitle($tw.repl.appTiddler);
 }
 
 /*

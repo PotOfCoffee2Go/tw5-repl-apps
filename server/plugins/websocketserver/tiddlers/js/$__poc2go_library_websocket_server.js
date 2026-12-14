@@ -140,7 +140,7 @@ function wssServer($rt, nodeServer) {
         var request = JSON.parse(decrypted);
 
         request.wsStatus = 'message';
-        request.messageId = require('node:crypto').randomBytes(8).toString('hex');
+        request.wsMessage = require('node:crypto').randomBytes(8).toString('hex');
         if (!request.sender) { request.sender = {}; }
 
         var clientRequest = { ...request, ...replies(ws, encrypt) };

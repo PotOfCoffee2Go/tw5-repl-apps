@@ -10,7 +10,7 @@ const dice = new Dice($rt, $twdb)
 
 \*/
 "use strict";
-// Global
+// Globals
 var $rt, $tw, self;
 
 // Dice roll library
@@ -19,42 +19,43 @@ var droll = require('droll'); // https://github.com/thebinarypenguin/droll
 // Dice notation - six sided die
 const notation = (nbrDice) => `${nbrDice}d6`;
 
-// Dice module - $rt is REPL runtime, $tw is server-side ./repl/dbs/twdb wiki
+/*
+Dice module constructor
+*/
 function Dice(_$rt, _$tw) {
+  // $rt is REPL runtime, $tw is ./repl/dbs/twdb wiki
   $rt = _$rt; $tw = _$tw; self = this;
 
   const { Rooms } = require($tw.repl.path + '/repl/utils/rooms.js');
   this.rooms = new Rooms($rt, $tw, '$:/temp/dice/roll');
 
-  this.othersRollHistory = [];
-  
   // Initialize
+  this.rollHistory = [];
   this.reset();
 
   // Register this module as a WebSocket message receiver
-  //  REPL framework calls 'connection, close, message'
-  //  funcions defined below
   $tw.repl.wss.addReceiver(this);
 };
 
-// Entry point - receive WebSocket request
+/*
+Entry point - receive WebSocket requests
+*/
 // 'message(request)' - return true == processed, false == not processed 
 Dice.prototype.message = function (request) {
-  // For example of ALL values and reply functions in 'request'
-  //  See './repl/apps/netstat.js'
   const { topic, sender, navToTitle, writeToWiki } = request;
   var   { options } = request;
   
   // Request is not for us
   if (topic !== this.topic) { return false; }
 
-  // No options
+  // if no options given in request
+  //  send plugin of dice resources and do a reset
   if (!options || options === '(none)') {
     writeToWiki(dicePlugin(request));
     options = 'reset'
   }
-  // Join this request to room 
-  //  specified in request.sender.room
+
+  // Join room to broadcast roll results 
   request.sender.room = 'history';
   this.rooms.join(request);
 
@@ -69,11 +70,11 @@ Dice.prototype.message = function (request) {
     case 'roll':  this.roll(request);       return true;
     case 'inc':   this.incNbrDice(request); return true;
     case 'dec':   this.decNbrDice(request); return true;
-    case 'color': this.color(request);      return true;
     case 'codeDocs':
     case 'codeOnly':
       const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
       writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
+      navToTitle('Dice code');
       return true;
     default: return false;
   }
@@ -148,6 +149,9 @@ Dice.prototype.decNbrDice = function (request) {
   this.clear(request);
 }
 
+/*
+Create and send plugin with tiddlers needed by Dice Table
+*/
 function dicePlugin (request) {
   // Create and send dice plugin from database to client
   var plugin = {
@@ -164,8 +168,9 @@ function dicePlugin (request) {
   return require($tw.repl.path + '/repl/utils/packplugin.js').packPlugin($tw, plugin);
 }
 
-// The Dice Table tiddlers
-
+/*
+The Dice Table tiddlers
+*/
 // Markup of the dice roll total
 const diceTotal = (drollResult) => `@@font-size:1.1em; =&nbsp;${drollResult.total}@@`;
 
@@ -185,7 +190,7 @@ computer. Most recent rolls will be displayed.
   return '';
 }
 
-// WikiText to broadcast
+// WikiText to broadcast to Dice players
 Dice.prototype.otherHistoryText = function (request) {
   const drollResult = this.lastDrollResult;
   var diceImages = drollResult.rolls.map(pip => `{{||$:/poc2go/die${pip.toString()}}}`);
@@ -194,18 +199,18 @@ Dice.prototype.otherHistoryText = function (request) {
     pipcolour: request.sender.pipcolour,
     text:'' +
 `<div style="width:40%;display:inline-block;"><table style="min-width:98%;max-width:98%;margin:4px 0 4px 0;"><tbody>
-<tr><td>@@.ptg-mono Roll: ${request.messageId.substring(0,8)}@@ - ${drollResult.rolls.length} Dice ${otherDiceTotal(drollResult)} </td></tr>
+<tr><td>@@.ptg-mono Roll: ${request.wsMessage.substring(0,8)}@@ - ${drollResult.rolls.length} Dice ${otherDiceTotal(drollResult)} </td></tr>
 <tr><td> <div class="ptg-dice-flex-container" style="min-height:50px;">${diceImages.join('')}</div> </td></tr>
 </tbody></table></div>`
   }
 
   // Add to front of history
-  this.othersRollHistory.unshift(myDiceRoll);
+  this.rollHistory.unshift(myDiceRoll);
 
   var sendHistory = [];
-  for (var i=0; i<this.othersRollHistory.length && i<6; i++) {
+  for (var i=0; i<this.rollHistory.length && i<6; i++) {
     sendHistory.push(
-      Object.assign({}, this.othersRollHistory[i], { title: this.rooms.broadcastTitle(request)+(i.toString()) })
+      Object.assign({}, this.rollHistory[i], { title: this.rooms.broadcastTitle(request)+(i.toString()) })
     )
   }
   this.rooms.broadcast(request, sendHistory);
@@ -219,13 +224,15 @@ Dice.prototype.otherHistoryText = function (request) {
   }
 }
 
-// Generate main tiddler (dice table) displaying the button bar and dice
+/*
+Generate main tiddler (dice table) displaying the button bar and dice
+*/
 Dice.prototype.diceRollTiddler = function (request) {
   const drollResult = this.lastDrollResult;
   var diceImages = drollResult.rolls.map(pip => `{{||$:/poc2go/die${pip.toString()}}}`);
   return {
     title: '$:/poc2go/dice/roll',
-    messageId: request.messageId,
+    wsMessage: request.wsMessage,
     icon: '/files/dice/redpip/6.png',
     lastResult: JSON.stringify(drollResult),
     total: drollResult.total,

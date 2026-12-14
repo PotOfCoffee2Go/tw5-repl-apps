@@ -80,16 +80,14 @@ function prepareAndPackPlugin(request) {
   const { sender } = request;
 
   // Set plugin tiddler fields from the sender
+  const {
+    pluginTitle, contentsFilter, name, description,
+    author, version, stability, source, list
+  } = sender;
+
   var pluginTiddler = {
-    title: sender.pluginTitle,
-    contentsFilter: sender.contentsFilter,
-    name: sender.name,
-    description: sender.description,
-    author: sender.author,
-    version: sender.version,
-    stability: sender.stability,
-    source: sender.source,
-    list: sender.list,
+    title: pluginTitle, contentsFilter, name, description,
+    author, version, stability, source, list
   }
 
   return packPlugin($tw, pluginTiddler)

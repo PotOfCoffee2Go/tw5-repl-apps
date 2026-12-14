@@ -1,0 +1,13 @@
+title: $:/content/topic-generator/readme/intro
+caption: intro
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+<strong> Introduction </strong>
+
+The JavaScript interface framework to a client wiki is the same code for any topic. The constructor name, instance name, and message routing functions differ between topics - but the contents of the functions are similar.
+
+The CodeGen tiddler is sent to the server which generates a template for you to update with the unique tasks the topic in to perform.

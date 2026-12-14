@@ -1,5 +1,5 @@
 /*\
-title: ./repl/twdocs.js
+title: ./repl/dbs/twdocs.js
 author: poc2go @ https://talk.tiddlywiki.org/
 license: MIT
 

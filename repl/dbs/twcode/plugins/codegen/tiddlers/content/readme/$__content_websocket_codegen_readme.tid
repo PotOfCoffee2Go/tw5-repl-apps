@@ -1,0 +1,14 @@
+title: $:/content/websocket/codegen/readme
+caption: Readme
+created: 20260724175221626
+creator: poc2go
+modified: 20261126215713669
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+<h3> Welcome </h3>
+
+This plug generates starter JavaScript code for a TW5-REPL-Apps `<<websocket topic>>`. 
+
+{{Topic Generator}}
+

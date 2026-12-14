@@ -1,0 +1,12 @@
+{
+  "title": "$:/plugins/poc2go/websocket/codegen",
+  "name": "WebSocketCodeGen",
+  "description": "WebSocket app code generator",
+  "author": "poc2go",
+  "version": "1.8.0",
+  "source": "https://TBD",
+  "list": "readme usage license",
+  "plugin-type": "plugin",
+  "stability": "STABILITY_2_STABLE",
+  "core-version": ">=5.0.0"
+}

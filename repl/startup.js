@@ -37,6 +37,11 @@ exports.startApps = function ($rt, $tw) {
 	$rtc.$twdocs = $twdocs; $twdocs.repl = $tw.repl; $tw.repl.appTiddler = appTiddler;
 	log(hue(` $twdocs dbs startup successful`,214));
 
+	// References to $twcode - TiddlyWiki wiki used by CodeGen app
+	const $twcode = require(path.resolve(__dirname, './dbs/twcode.js')).$twcode;
+	$rtc.$twcode = $twcode; $twcode.repl = $tw.repl; $tw.repl.appTiddler = appTiddler;
+	log(hue(` $twcode dbs startup successful`,214));
+
 	// ---------       Startup Apps        ---------
 	log(hue(`Load applications:`));
 	launch($rt, './apps/sidebar.js', 'Sidebar', 'sidebar');
@@ -62,6 +67,7 @@ exports.startApps = function ($rt, $tw) {
 	$rtc.$commander = $rtc.require(path.resolve( __dirname, './utils/commander.js')).commander;
 	$rt.history.push(`$commander($rt, $twdb,   ['--listen','port=8180','host=0.0.0.0']) // Start WebServer for $twdb`);
 	$rt.history.push(`$commander($rt, $twdocs, ['--listen','port=8181','host=0.0.0.0']) // Start WebServer for $twdocs`);
+	$rt.history.push(`$commander($rt, $twcode, ['--listen','port=8182','host=0.0.0.0']) // Start WebServer for $twcode`);
 	log(hue(`Press up-arrow to see a few handy commands`,104));
 
 	$rt.prompt();
@@ -77,6 +83,7 @@ const appTiddler = {
 
 | Application | Description | Code |<|h
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket light>> > Light Switch </$button>|Turn a light on or off|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket light codeDocs>> >Light switch code</$button> |Heavily commented|
+|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket loopback>> > Loopback </$button>|Display message received by server|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket loopback codeDocs>> >Loopback code</$button> |Has a tutorial|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket puller>> > Puller </$button>|Gets tiddlers from client wiki|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket puller codeDocs>> >Puller code</$button> |Is a simple App - great as a template|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket counter>> > Counter </$button> |Broadcast counter|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket counter codeDocs>> > Counter code </$button> |Basic broadcasting example|
 |<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket iconic>> > Iconic! </$button> |Broadcast a random TW icon|<$button class="tc-btn-invisible tc-tiddlylink" actions=<<websocket iconic codeDocs>> > Iconic code </$button> |More involved broadcast example|
@@ -92,17 +99,17 @@ const appTiddler = {
 //  $rt == REPL runtime
 //  source == JavaScript source filepath - relative to './repl' directory
 //  exportsName == Name of application constructor - ie: 'exports.App = App' in source file
-//  instanceName == variable assigned to 'new exportsName'
+//  topic == variable assigned to 'new exportsName'
 //  dbs == TiddlyWiki database to be assigned to application's '$tw' (default is $twdb)
-function launch($rt, source, exportsName, instanceName, dbs) {
+function launch($rt, source, construct, topic, dbs) {
 	const $rtc = $rt.context;
 	dbs = dbs || $rtc.$twdb;
 	const dbsName = dbs.wiki.getTiddlerText('$:/SiteTitle');
-	var spaces = 29 - (12 + instanceName.length + exportsName.length); spaces = spaces < 1 ? 1 : spaces;
+	var spaces = 29 - (12 + topic.length + construct.length); spaces = spaces < 1 ? 1 : spaces;
 
-	$rtc[exportsName] = $rtc.require($rtc.path.resolve(__dirname, source))[exportsName];
-	$rtc[instanceName] = new $rtc[exportsName]($rt, dbs);
-	log(hue(` var ${instanceName} = new ${exportsName};${' '.repeat(spaces)}// $tw is ${dbsName}`));
+	$rtc[construct] = $rtc.require($rtc.path.resolve(__dirname, source))[construct];
+	$rtc[topic] = new $rtc[construct]($rt, dbs);
+	log(hue(` var ${topic} = new ${construct};${' '.repeat(spaces)}// $tw is ${dbsName}`));
 }
 
 // Prevent changes to Webserver wiki unless --listen param 'unlock=yes'

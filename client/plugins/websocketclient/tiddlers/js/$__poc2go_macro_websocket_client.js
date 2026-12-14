@@ -19,6 +19,9 @@ const route = 'websocket';
 //  $:/poc2go/library/websocket/server.js!!!
 const DEFAULT_WS_KEY = '_default_key_'
 
+// Remains same until web page (tab) is reloaded
+const wsPage = [...Array(16)].map(() => Math.floor(Math.random() * 16).toString(16)).join('');
+
 // Client side TiddlyWiki communicates with server-side REPL
 if ($tw.browser) {
 	// WikiText Macro <<websocket topic options>> calls this JavaScript code
@@ -91,7 +94,7 @@ if ($tw.browser) {
 
 			// Send request to REPL over WebSocket
 			var encrypted = $tw.crypto.encrypt(
-				JSON.stringify({ route, topic, options, sender }), localStorage.getItem("wskey")
+				JSON.stringify({ route, topic, options, sender, wsPage }), localStorage.getItem("wskey")
 			);
 			$tw.repl.ws.send(encrypted);
 		}
