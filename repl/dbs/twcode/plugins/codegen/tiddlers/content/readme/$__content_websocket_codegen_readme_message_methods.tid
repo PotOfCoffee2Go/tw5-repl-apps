@@ -1,0 +1,22 @@
+title: $:/content/websocket/codegen/readme/message/methods
+caption: methods
+created: 20260724175221626
+creator: poc2go
+modified: 20261126215713669
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+Methods
+
+Client wikis use the websocket macro `<<websocket topic options>>` to call tasks to be prformed by the server. The server processes the request and interacts with client(s) by calling the framework functions:
+
+|navToTitle(title) |Open and Navagate to tiddler title in story river |
+|openStory (title) |Open tiddler title in story river but do not navigate to it |
+|closeStory(title) |Close tiddler title from the story river |
+|deleteTitles(titles) |Delete tiddler titles from client wiki |
+|writeToWiki(tiddler) |Add/update tiddler to client wiki |
+|addToWiki(tiddler) |Add tiddler to client wiki unless already present |
+|getFromWiki(tiddler) |Get tiddlers from client wiki that match a filter |
+|getWebSocket() |Get the client WebSocket (ws) |
+
+<<.note "Functions that take a 'tiddler'<br/>can also process an array of tiddlers">>

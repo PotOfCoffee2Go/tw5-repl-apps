@@ -40,8 +40,6 @@ if ($tw.node) {
 		log('Node.js:', (hue(`${process.version}`)+','),
 			'TiddlyWiki:', (hue(`v${$tw.version}`)+','),
 			wsVersion);
-		
-		process.stdout.write(hue('TiddlyWiki ',3));
 	}
 
 	function repl() {
@@ -78,10 +76,16 @@ if ($tw.node) {
 				//  start the WebSocket server handler
 				//  load REPL application modules
 				displayVersions($rt);
+				// Hack to prevent TW WebServer from displaying it's startup
+				const prevLog = $tw.utils.log; $tw.utils.log = () => { };
 				setTimeout(() => {
+					$tw.utils.log = prevLog;
+					var address = nodeServer.address();
+					var url = "http://" + (address.family === "IPv6" ? "[" + address.address + "]" : address.address) + ":" + address.port;
+					$tw.utils.log("TiddlyWiki serving on " + url,"brown/orange");
 					wssServer($rt, nodeServer);
 					require($tw.repl.path + '/repl/startup.js').startApps($rt, $tw);
-				}, 100);
+				}, 200);
 		});
 	}
 	// start REPL

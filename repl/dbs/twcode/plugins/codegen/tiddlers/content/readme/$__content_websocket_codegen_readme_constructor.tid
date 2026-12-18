@@ -1,0 +1,32 @@
+title: $:/content/websocket/codegen/readme/constructor
+caption: constructor
+created: 20260724175221626
+creator: poc2go
+modified: 20261126215713669
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+<div style="float:left;width:330px;">
+
+aaaaaa cccc vvvvvaaaaaa cccc vvvvvaaaaaa cccc vvvvvaaaaaa cccc vvvvvaaaaaa cccc vvvvvaaaaaa cccc vvvvvaaaaaa cccc vvvvvaaaaaa cccc vvvvvaaaaaa cccc vvvvvaaaaaa cccc vvvvvaaaaaa cccc vvvvvaaaaaa cccc vvvvvaaaaaa cccc vvvvv
+
+</div>
+<div style="font-size:.85em;line-height:1.1em;margin:0 1em 0 1em;">
+
+```js
+// Constructor
+function Test(_$rt, _$tw) {
+  // Set handy global vars
+  $rt = _$rt; $tw = _$tw; self = this;
+
+  // Topic and tiddler title
+  this.topic = 'test';
+  this.title = 'Test';
+
+  // Register this app as a WebSocket message receiver
+  $tw.repl.wss.addReceiver(this);
+};
+
+```
+
+</div>

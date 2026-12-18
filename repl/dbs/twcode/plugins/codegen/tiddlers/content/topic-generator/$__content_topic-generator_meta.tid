@@ -1,0 +1,20 @@
+title: $:/content/topic-generator/meta
+caption: meta
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+<strong> Meta information</strong>
+
+<div style="max-width:85%;">
+
+This information is used to produce comments and basic code to interface WebSocket requests to your server-side app.
+
+Stability value should be one of:<br/>
+STABILITY_0_DEPRECATED<br/>STABILITY_1_EXPERIMENTAL<br/>STABILITY_2_STABLE<br/>STABILITY_3_LEGACY
+
+These stability levels are taken from the Node.js project - https://nodejs.org/api/documentation.html#stability-index.
+
+</div>

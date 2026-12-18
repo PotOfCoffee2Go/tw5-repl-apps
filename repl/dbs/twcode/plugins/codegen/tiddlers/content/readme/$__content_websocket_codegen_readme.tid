@@ -4,11 +4,9 @@ created: 20260724175221626
 creator: poc2go
 modified: 20261126215713669
 modifier: poc2go
+list: $:/content/websocket/codegen/readme/welcome $:/content/websocket/codegen/readme/constructor $:/content/websocket/codegen/readme/message $:/content/websocket/codegen/readme/broadcast
 type: text/vnd.tiddlywiki
 
-<h3> Welcome </h3>
+The purpose of the WebSocketCodeGen plugin is to produce starter code for your own TW5-REPL-App.
 
-This plug generates starter JavaScript code for a TW5-REPL-Apps `<<websocket topic>>`. 
-
-{{Topic Generator}}
-
+<<tabs "[list[$:/content/websocket/codegen/readme!!list]]" "$:/content/websocket/codegen/readme/welcome" "$:/state/websocket/codegen/readme-tabs" >>

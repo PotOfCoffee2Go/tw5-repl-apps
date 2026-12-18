@@ -1,0 +1,18 @@
+title: $:/content/topic-generator/properties
+caption: properties
+created: 20260724175221626
+creator: poc2go
+modified: 20260724190403326
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+<strong> Code Properties </strong>
+
+<div style="max-width:85%;">
+
+The generator uses the older JavaScript constructor functions and prototypes as generally used by TiddlyWiki (as opposed to the modern ''class'' syntax). 
+
+The ''options list'' are a list of options expected by the server. ''init'' is the default option`<<websocket topic>>` is same as `<<websocket topic init>>`. 
+
+</div>
+

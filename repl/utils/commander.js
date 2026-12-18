@@ -14,7 +14,6 @@ license: MIT
 // Call TW Commander with array of cmdz
 // return text of result
 function commander($rt, $tw, cmdz) {
-	var outText = '';
 	var commander = new $tw.Commander(
 		cmdz,
 		function(err) {

@@ -23,7 +23,7 @@ exports.startApps = function ($rt, $tw) {
 	// Add startup.js's directory path to REPL as '__dirname'
 	$rtc.__dirname = __dirname;
 
-	log('TW5-REPL-Apps startup...');
+	log('Application startup...');
 
 	// --------- TW Databases used by apps ---------
 	log(hue(`Boot TiddlyWiki Database wikis:`,214));
@@ -60,11 +60,12 @@ exports.startApps = function ($rt, $tw) {
 	//   $tw.wiki.addTiddler() and $tw.wiki.deleteTiddler() perform no operations
 	lockdownWebServer($rtc, $tw);
 
-	log('TW5-REPL-Apps server waiting for WebSocket requests...');
-
+	log('Applications waiting for WebSocket requests...');
 
 	// REPL's TW commander ex: $commander($rt, $twdb, ['--listen','port=8180'])
 	$rtc.$commander = $rtc.require(path.resolve( __dirname, './utils/commander.js')).commander;
+	$rt.write("$commander($rt, $twcode, ['--listen','port=8182','host=0.0.0.0'])\n")
+
 	$rt.history.push(`$commander($rt, $twdb,   ['--listen','port=8180','host=0.0.0.0']) // Start WebServer for $twdb`);
 	$rt.history.push(`$commander($rt, $twdocs, ['--listen','port=8181','host=0.0.0.0']) // Start WebServer for $twdocs`);
 	$rt.history.push(`$commander($rt, $twcode, ['--listen','port=8182','host=0.0.0.0']) // Start WebServer for $twcode`);

@@ -1,0 +1,31 @@
+title: $:/content/websocket/codegen/readme/welcome
+caption: welcome
+created: 20260724175221626
+creator: poc2go
+modified: 20261126215713669
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+<div style="float:left;width:330px;">
+
+The code generator creates a starter script for you to fill in the details of the unique tasks the app is to perform.
+
+</div>
+<div style="font-size:.85em;line-height:1.1em;margin:0 1em 0 1em;">
+
+```js
+/*\
+title: Test
+description: Test IDE
+source: ./repl/apps/test.js
+author: poc2go
+license: MIT
+version: 1.0.0
+stability: STABILITY_1_EXPERIMENTAL
+\*/
+"use strict";
+var $rt, $tw, self;
+
+```
+
+</div>

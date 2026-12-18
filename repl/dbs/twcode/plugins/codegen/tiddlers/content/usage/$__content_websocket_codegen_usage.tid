@@ -8,4 +8,9 @@ type: text/vnd.tiddlywiki
 
 !! Usage
 
-For CodeGen
+This plugin generates JavaScript code for a TW5-REPL-App topic `<<websocket topic>>`. 
+
+Fill out the form to produce starter JavaScript code for your server-side application.
+
+{{Topic Generator}}
+

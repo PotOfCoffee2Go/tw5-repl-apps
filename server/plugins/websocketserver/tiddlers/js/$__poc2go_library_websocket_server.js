@@ -110,7 +110,7 @@ function wssServer($rt, nodeServer) {
   // Display what is happening
   // For pretty output (async stuff going on)
   //  - displaying this info here - upon WebSocket startup
-  log(hue(`WebSocket Serving on ws://${nodeServer.address().address}:${nodeServer.address().port}`,13));
+  log(hue(`WebSocket  serving on   ws://${nodeServer.address().address}:${nodeServer.address().port}`,13));
   log(hue(`Assign REPL access to servers:`,104));
   log(hue(' $rt (REPLServer), $nodeserver (WebSocket server), $webserver (TW WebServer)',104));
 

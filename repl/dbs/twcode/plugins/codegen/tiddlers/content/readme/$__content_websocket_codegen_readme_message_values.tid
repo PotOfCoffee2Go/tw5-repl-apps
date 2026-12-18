@@ -1,0 +1,18 @@
+title: $:/content/websocket/codegen/readme/message/values
+caption: values
+created: 20260724175221626
+creator: poc2go
+modified: 20261126215713669
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+Values
+
+Client wikis use the websocket macro `<<websocket topic options>>` to call tasks to be prformed by the server. The server processes the request and interacts with client(s) by calling the framework functions:
+
+|route |'websocket |
+|topic |The topic - in this case 'test' |
+|options|The requested options |
+|sender|Fields of tiddler sending request |
+|wsMessage|Unique hex value of request|
+|wsPage|Unique hex value of browser tab|

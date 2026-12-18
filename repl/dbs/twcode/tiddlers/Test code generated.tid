@@ -1,0 +1,30 @@
+created: 20261216100634219
+creator: poc2go
+modified: 20261216100634219
+modifier: poc2go
+title: Test code generated
+type: text/vnd.tiddlywiki
+
+''Test starter code generated''
+
+See [[Test code template]] for starter code template.
+
+''To test:''
+
+* (Re)start server
+** ''tiddlywiki server --listen port=8080 host=0.0.0.0''
+* At prompt:
+** ''.editor''
+** copy/paste generated code
+** ''{ctrl-d}''
+
+''From client (that has WebSocket connection to server):''
+
+* Create tiddler with button to send request to server
+** `<$button actions=<<websocket test>> > test </$button>`
+* Press button
+** tiddler sent from server should open in story river
+
+''Deploy:''
+
+Create/copy code into ''./repl/apps/test.js'' when ready to deploy.

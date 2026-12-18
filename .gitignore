@@ -1,2 +1,5 @@
 # npm modules directory
 node_modules
+
+# Ignore TiddlyWiki story lists
+\$__StoryList*

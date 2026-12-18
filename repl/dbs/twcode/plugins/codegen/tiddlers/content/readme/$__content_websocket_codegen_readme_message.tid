@@ -1,0 +1,56 @@
+title: $:/content/websocket/codegen/readme/message
+caption: message
+created: 20260724175221626
+creator: poc2go
+modified: 20261126215713669
+modifier: poc2go
+list: $:/content/websocket/codegen/readme/message/script $:/content/websocket/codegen/readme/message/values $:/content/websocket/codegen/readme/message/methods
+type: text/vnd.tiddlywiki
+
+<div style="float:left;width:330px;">
+
+WebSocket Message
+
+<<tabs "[list[$:/content/websocket/codegen/readme/message!!list]]" "$:/content/websocket/codegen/readme/message/script" "$:/state/websocket/codegen/readme/message-tabs" >>
+
+</div>
+<div style="font-size:.85em;line-height:1.1em;margin:0 1em 0 1em;">
+
+```js
+Loopback.prototype.message = function (request) {
+  // Values and functions in request we're going to use
+  const { topic, options, writeToWiki, navToTitle } = request;
+
+  // Request is not for us
+  if (topic !== this.topic) { return false; }
+
+  // Display request on server's console - (redisplay the prompt when done)
+  // console.log('loopback request:'); console.dir(request); $rt.prompt();
+
+  switch (options) {
+    case 'codeDocs':
+    case 'codeOnly':
+      const { srcCodeTiddler } = require($tw.repl.path + '/repl/utils/srcCodeTiddler.js');
+      writeToWiki(srcCodeTiddler(this, __filename, options === 'codeOnly'));
+      navToTitle('Loopback code');
+      return true;
+    default:  // Send main tiddler to client showing request values
+      writeToWiki({
+        title: this.title,
+        text: 'Loopback Message from client:\n\n' +
+          '`<$button actions=<<websocket loopback>> > send loopback request </$button>`\n\n' +
+          '<$button actions=<<websocket loopback>> > send loopback request </$button>&nbsp;' +
+          '<$button actions=<<websocket loopback codeDocs>> > code </$button>\n\n' +
+          '\n```json\n' +
+          JSON.stringify(request, null, 2) +
+          '\n```\n'
+       })
+      // Have client open and navigate to app's main tiddler
+      navToTitle(this.title);
+      return true;
+  }
+}
+```
+
+</div>
+<!-- /div -->

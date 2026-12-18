@@ -1,0 +1,40 @@
+title: $:/content/websocket/codegen/readme/broadcast
+caption: broadcast
+created: 20260724175221626
+creator: poc2go
+modified: 20261126215713669
+modifier: poc2go
+type: text/vnd.tiddlywiki
+
+<div style="float:left;width:330px;">
+
+An important feature of the server is ability for connected clients to communicate with each other.
+
+Information is broadcast to tiddlers (rooms) which are transacluded in a main tiddler for presentation.
+
+</div>
+<div style="font-size:.85em;line-height:1.1em;margin:0 1em 0 1em;">
+
+```js
+"use strict";
+const path = require('node:path');
+var $rt, $tw, self;
+
+// Constructor
+function Test(_$rt, _$tw) {
+  // Set handy global vars
+  $rt = _$rt; $tw = _$tw; self = this;
+
+  // Topic and tiddler title
+  this.topic = 'test';
+  this.title = 'Test';
+
+  // Broadcast title prefix
+  const { Rooms } = require(path.resolve(__dirname, '../utils/rooms.js'));
+  this.rooms = new Rooms($rt, $tw, '$:/temp/counter/');
+
+  // Register this app as a WebSocket message receiver
+  $tw.repl.wss.addReceiver(this);
+};
+```
+</div>
